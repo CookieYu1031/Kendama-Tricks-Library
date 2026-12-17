@@ -105,7 +105,7 @@ def check_exams(tricks):
                 index.setdefault(name.lower(), set()).add(tid)
     missing = []
     for line in read(EXAMS).split("\n"):
-        m = re.match(r"^\s*-\s*\d+\s*[:：]\s*(.+?)\s*$", line)
+        m = re.match(r"^\s*-\s*\d+\s*[:：]\s*(\S.*?)\s*$", line)
         if not m or "*" in m.group(1):
             continue
         name = m.group(1)
