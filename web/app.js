@@ -227,6 +227,13 @@
     save();
     applySettings();
   });
+  /* 內容比畫面高才可以滑動 */
+  const root = document.documentElement;
+  const lockScroll = () => root.classList.toggle("noscroll", app.offsetHeight <= window.innerHeight + 1);
+  new ResizeObserver(lockScroll).observe(app);
+  window.addEventListener("resize", lockScroll);
+  /* iOS Safari 不理會 user-scalable=no，另外擋掉縮放手勢 */
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
   /* 讓 iOS Safari 套用 :active 按壓回饋 */
   document.addEventListener("touchstart", () => {}, { passive: true });
 
