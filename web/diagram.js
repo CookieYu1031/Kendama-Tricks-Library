@@ -65,10 +65,10 @@
   ].join("");
   const markers = [["ken-03-joint", 201, 410], ["tama-02-no_hole", 626, 797]];
 
-  /* color(id) 回傳填色；wrap(id, markup) 決定是否加連結 */
+  /* color(id) 回傳色票色（濃淡由 CSS 決定）；wrap(id, markup) 決定是否加連結 */
   window.kendama = ({ color, wrap }) => {
     const body = shapes.map(([id, d]) => {
-      const shape = `<path d="${d}" fill="${color(id)}"/>`;
+      const shape = `<path class="fill" d="${d}" style="--tint:${color(id)}"/>`;
       return id ? wrap(id, shape) : shape;
     }).join("");
     const line = curve(string);
