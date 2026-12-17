@@ -380,6 +380,11 @@ def sync():
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1),
                      encoding="utf-8", newline="\n")
 
+    # 資料有效就順便更新網站
+    builder = ROOT / "scripts" / "build.py"
+    if builder.exists() and (ROOT / "web").is_dir():
+        subprocess.run([sys.executable, str(builder)])
+
 
 def run():
     try:
