@@ -69,7 +69,6 @@ header {
   position: sticky; top: 0; z-index: 3;
   display: flex; justify-content: space-between; align-items: center;
   padding: calc(env(safe-area-inset-top) + var(--u) * 20) calc(var(--u) * 26) calc(var(--u) * 18);
-  view-transition-name: nav;
 }
 /* 捲動邊緣：內容滑到標題下方時漸層模糊，不用分隔線 */
 header::before {
@@ -133,7 +132,6 @@ main.home { padding: 0 0 calc(var(--u) * 120 + env(safe-area-inset-bottom)); }
   height: calc(var(--u) * 62); padding: 0 calc(var(--u) * 32);
   width: max-content; white-space: nowrap; /* 避免日文等較長文字被擠到換行 */
   border-radius: 999px; font-size: calc(var(--u) * 24); font-weight: 600;
-  view-transition-name: tabbar;
 }
 .bar span { opacity: .35; }
 .bar a { display: flex; padding: 6px; margin: -6px; }
