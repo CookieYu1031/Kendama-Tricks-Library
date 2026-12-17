@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 AREAS = ROOT / "data" / "tags"
 TRICKS = ROOT / "data" / "tricks"
 IMAGES = ROOT / "images"
+EXAMS = ROOT / "data" / "exams.md"
 STATE = ROOT / "scripts" / ".sync-state.json"
 
 HOLDS = {"ken": "持劍", "tama": "持球", "string": "持線"}
@@ -90,6 +91,31 @@ def check_videos(tid, front):
             print(f"  警告 {tid}.md：video{n} 格式應為「標題 | 網址」")
         elif width > 6:
             print(f"  警告 {tid}.md：video{n} 標題「{title}」超過 3 全形字")
+
+
+def check_exams(tricks):
+    """exams.md 只讀不改：填的招式名要能對到招式檔。含 * 的行是特殊項目，略過。"""
+    if not EXAMS.exists():
+        return
+    index = {}
+    for tid, t in tricks.items():
+        names = [tid] + [get(t["front"], k) for k in ("tw", "jp", "en", "cn", "hk")]
+        for name in names + split_list(get(t["front"], "alias")):
+            if name:
+                index.setdefault(name.lower(), set()).add(tid)
+    missing = []
+    for line in read(EXAMS).split("\n"):
+        m = re.match(r"^\s*-\s*\d+\s*[:：]\s*(.+?)\s*$", line)
+        if not m or "*" in m.group(1):
+            continue
+        name = m.group(1)
+        found = index.get(name.lower(), set())
+        if not found and name not in missing:
+            missing.append(name)
+        elif len(found) > 1:
+            print(f"  警告 exams.md：「{name}」對到多個招式 {sorted(found)}，請改填 id")
+    if missing:
+        print("  警告 exams.md：還沒有招式檔的名稱：" + "、".join(missing))
 
 
 def load_area(path):
@@ -271,7 +297,7 @@ def sync():
         names = split_list(get(tricks[tid]["front"], "category"))
         return next((by_name[n] for n in names if n in by_name), None)
 
-    for aid in areas:
+    for aid in [*areas, "other"]:
         (TRICKS / aid).mkdir(exist_ok=True)
         (IMAGES / aid).mkdir(parents=True, exist_ok=True)
     for tid, t in tricks.items():
@@ -279,8 +305,10 @@ def sync():
         if not folder:
             folder = next((first_area(base) for base, children in kids.items()
                            if tid in children and base in tricks and first_area(base)), None)
-        target = (TRICKS / folder if folder else TRICKS) / f"{tid}.md"
+        # 沒有類型也不是延伸招（多半是檢定專用招）放 other
+        target = TRICKS / (folder or "other") / f"{tid}.md"
         if t["path"] != target:
+            target.parent.mkdir(exist_ok=True)
             t["path"].replace(target)
             t["path"] = target
             print(f"  移到 {target.relative_to(ROOT).as_posix()}")
@@ -343,6 +371,8 @@ def sync():
     for base in sorted(lost):
         print(f"  注意：{base} 已不在任何類別，它的延伸招清單一併移除")
 
+    check_exams(tricks)
+
     state = {"pairs": sorted(map(list, pairs)),
              "kids": sorted({tuple(k) for k in new_kids}),
              "hold": {t: h for t, h in sorted(hold.items())},
@@ -362,7 +392,8 @@ def run():
 
 def snapshot():
     return {p: p.stat().st_mtime_ns for d in (AREAS, TRICKS, IMAGES)
-            for p in d.rglob("*") if p.is_file()}
+            for p in d.rglob("*") if p.is_file()} | (
+        {EXAMS: EXAMS.stat().st_mtime_ns} if EXAMS.exists() else {})
 
 
 def main():
