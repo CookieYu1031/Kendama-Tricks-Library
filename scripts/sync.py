@@ -15,7 +15,7 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-AREAS = ROOT / "data" / "areas"
+AREAS = ROOT / "data" / "tags"
 TRICKS = ROOT / "data" / "tricks"
 IMAGES = ROOT / "images"
 STATE = ROOT / "scripts" / ".sync-state.json"
@@ -124,6 +124,8 @@ def load_area(path):
 
 
 def load():
+    if not AREAS.is_dir():
+        raise DataError("找不到 data/tags 資料夾")
     areas = {p.stem: load_area(p) for p in sorted(AREAS.glob("*.md"))
              if not p.name.startswith("_")}
     tricks = {}
