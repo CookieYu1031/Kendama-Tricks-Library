@@ -64,7 +64,7 @@ header::before {
 .round svg { width: 52%; height: 52%; }
 button.round:not(.off):active { transform: scale(.92); }
 
-main { padding: 0 calc(var(--u) * 26) calc(var(--u) * 40 + env(safe-area-inset-bottom)); view-transition-name: page; min-height: 80vh; }
+main { padding: 0 calc(var(--u) * 26) calc(var(--u) * 40 + env(safe-area-inset-bottom)); }
 main.home { padding: 0 0 calc(var(--u) * 120 + env(safe-area-inset-bottom)); }
 
 /* ── 首頁部位圖 ── */
@@ -143,17 +143,19 @@ h2 { font-weight: 600; font-size: calc(var(--u) * 21); color: var(--ink-soft); m
 main h2 + .grid { margin-bottom: calc(var(--u) * 10); }
 .empty { text-align: center; margin-top: calc(var(--u) * 60); color: var(--ink-soft); font-size: calc(var(--u) * 19); }
 
-/* ── iOS push / pop 轉場 ── */
+/* ── iOS push / pop 轉場 ──
+   用整個畫面（root）做快照：大小位置固定，只會水平移動，不會因捲動或頁高不同而斜移 */
 ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--spring); }
-::view-transition-old(page), ::view-transition-new(page) { animation: none; mix-blend-mode: normal; height: auto; }
-html[data-move="push"]::view-transition-new(page) { animation: from-right .45s var(--spring) both; }
-html[data-move="push"]::view-transition-old(page) { animation: to-left .45s var(--spring) both; }
-html[data-move="pop"]::view-transition-new(page) { animation: from-left .45s var(--spring) both; }
-html[data-move="pop"]::view-transition-old(page) { animation: to-right .45s var(--spring) both; }
-@keyframes from-right { from { transform: translateX(100%); opacity: .4; } }
-@keyframes to-left { to { transform: translateX(-28%); opacity: 0; } }
-@keyframes from-left { from { transform: translateX(-28%); opacity: 0; } }
-@keyframes to-right { to { transform: translateX(100%); opacity: 0; } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-move="push"]::view-transition-new(root) { animation: from-right .45s var(--spring) both; box-shadow: -8px 0 24px rgba(30, 45, 75, .14); }
+html[data-move="push"]::view-transition-old(root) { animation: to-left .45s var(--spring) both; }
+/* 返回時離開的那頁要蓋在上面 */
+html[data-move="pop"]::view-transition-old(root) { z-index: 1; animation: to-right .45s var(--spring) both; box-shadow: -8px 0 24px rgba(30, 45, 75, .14); }
+html[data-move="pop"]::view-transition-new(root) { animation: from-left .45s var(--spring) both; }
+@keyframes from-right { from { transform: translateX(100%); } }
+@keyframes to-left { to { transform: translateX(-28%); } }
+@keyframes from-left { from { transform: translateX(-28%); } }
+@keyframes to-right { to { transform: translateX(100%); } }
 
 /* ── 無障礙 ── */
 @media (prefers-reduced-motion: reduce) {
