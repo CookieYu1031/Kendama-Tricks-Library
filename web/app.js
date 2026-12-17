@@ -1,7 +1,43 @@
 (() => {
   const { areas, tricks } = window.KTAP;
   const app = document.getElementById("app");
-  const HOLDS = { ken: "持劍", tama: "持球", string: "持線" };
+  const HOLDS = ["ken", "tama", "string"];
+
+  /* ── 設定：存在瀏覽器裡，預設深色、台灣中文 ── */
+  const STORE = "ktap-settings";
+  const settings = { theme: "dark", lang: "zh", variant: "tw", mirror: false };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE))); } catch { /* 私密瀏覽等情況沿用預設 */ }
+
+  const TEXT = {
+    zh: { ken: "持劍", tama: "持球", string: "持線", hint: "點擊部位／標籤查詢招式", ext: "延伸招式", video: "影片",
+          soon: "待繪", empty: "尚未收錄", exam: "檢", start: "初", settings: "設定", back: "返回", search: "搜尋（尚未開放）",
+          theme: "主題", dark: "深色", light: "淺色", lang: "語言", variant: "中文名稱", mirror: "左右鏡像",
+          mirrorNote: "招式圖左右翻轉，給左手持劍的人。部位圖不翻轉。" },
+    ja: { ken: "けん持ち", tama: "玉持ち", string: "糸持ち", hint: "部位・タグから技を検索", ext: "派生技", video: "動画",
+          soon: "準備中", empty: "未収録", exam: "検定", start: "初級", settings: "設定", back: "戻る", search: "検索（準備中）",
+          theme: "テーマ", dark: "ダーク", light: "ライト", lang: "言語", variant: "中国語名", mirror: "左右反転",
+          mirrorNote: "技のイラストを左右反転します（左利き向け）。部位図は反転しません。" },
+    en: { ken: "Ken grip", tama: "Tama grip", string: "String grip", hint: "Tap a part or tag to find tricks", ext: "Variations", video: "Video",
+          soon: "Soon", empty: "Nothing yet", exam: "Exam", start: "Start", settings: "Settings", back: "Back", search: "Search (coming soon)",
+          theme: "Theme", dark: "Dark", light: "Light", lang: "Language", variant: "Chinese names", mirror: "Mirror",
+          mirrorNote: "Flips trick pictures for left-handed players. The part diagram is not flipped." },
+  };
+  const tr = (key) => TEXT[settings.lang][key];
+  /* 缺值順序：中文先退回台灣名再退英文；日文先退英文 */
+  const pick = (...names) => names.find(Boolean) || "—";
+  const trickName = (t) => settings.lang === "ja" ? pick(t.jp, t.en, t.tw)
+    : settings.lang === "en" ? pick(t.en, t.tw, t.jp)
+    : pick(t[settings.variant], t.tw, t.en);
+  const areaName = (a) => settings.lang === "ja" ? pick(a.jp, a.en, a.tw)
+    : settings.lang === "en" ? pick(a.en, a.tw) : pick(a.tw, a.en);
+
+  function applySettings() {
+    const root = document.documentElement;
+    root.dataset.theme = settings.theme;
+    root.dataset.mirror = settings.mirror ? "on" : "off";
+    root.lang = { zh: "zh-Hant", ja: "ja", en: "en" }[settings.lang];
+    document.querySelector('meta[name="theme-color"]').content = settings.theme === "dark" ? "#1b2a37" : "#d6dee6";
+  }
 
   /* 色票：木色為底，各部位用低彩度的寶石色區分 */
   const WOOD = "#efdcb9";
@@ -40,14 +76,14 @@
 
   const header = (title, tint, right) =>
     `<header><a class="title glass ${tint ? "tinted" : ""}" href="#/" data-pop ${tint ? `style="--tint:${tint}"` : ""}>${esc(title)}</a>${right}</header>`;
-  const backButton = `<button class="round glass" data-back aria-label="返回">${icons.back}</button>`;
+  const backButton = () => `<button class="round glass" data-back aria-label="${tr("back")}">${icons.back}</button>`;
 
   const picture = (t) => t.image
     ? `<img src="${esc(t.image)}" alt="" loading="lazy">`
-    : `<span class="noimg">待繪</span>`;
+    : `<span class="noimg">${tr("soon")}</span>`;
   const card = (tid, from) => {
     const t = tricks[tid];
-    return `<a class="card press" href="#/trick/${tid}/${encodeURIComponent(from || "")}">${picture(t)}<b>${esc(t.tw || t.en)}</b></a>`;
+    return `<a class="card press" href="#/trick/${tid}/${encodeURIComponent(from || "")}">${picture(t)}<b>${esc(trickName(t))}</b></a>`;
   };
 
   /* 部位圖的 viewBox 與按鈕位置（沿用手機示意圖座標） */
@@ -69,14 +105,14 @@
     });
     const pills = PILLS.filter(([id]) => areas[id]).map(([id, x, y]) => {
       const style = `--tint:${color(id)};left:${(x / VIEW.w * 100).toFixed(2)}%;top:${((y - VIEW.y) / VIEW.h * 100).toFixed(2)}%`;
-      const inner = `<i></i>${esc(areas[id].tw)}`;
+      const inner = `<i></i>${esc(areaName(areas[id]))}`;
       return hasTricks(id)
         ? `<a class="pill glass press" style="${style}" href="${tagHref(id)}">${inner}</a>`
         : `<span class="pill glass off" style="${style}">${inner}</span>`;
     }).join("");
     return `<div class="stage">
-      <p class="hint">點擊部位／標籤查詢招式</p>
-      <svg class="diagram" viewBox="0 ${VIEW.y} ${VIEW.w} ${VIEW.h}" role="img" aria-label="劍玉部位圖">
+      <p class="hint">${tr("hint")}</p>
+      <svg class="diagram" viewBox="0 ${VIEW.y} ${VIEW.w} ${VIEW.h}" role="img" aria-label="kendama">
         <g transform="translate(58 213) scale(.508)">${shapes}</g>
       </svg>
       ${pills}
@@ -85,45 +121,61 @@
 
   function home() {
     const types = Object.keys(areas).filter((id) => id.startsWith("type-")).map((id) =>
-      `<a class="chip glass press ${hasTricks(id) ? "" : "off"}" href="${tagHref(id)}">${esc(areas[id].tw)}</a>`).join("");
-    /* 搜尋、檢定、初學、設定尚未實作，先變暗 */
-    return header("KTAP", "", `<button class="round glass off" aria-label="搜尋（尚未開放）">${icons.search}</button>`) +
+      `<a class="chip glass press ${hasTricks(id) ? "" : "off"}" href="${tagHref(id)}">${esc(areaName(areas[id]))}</a>`).join("");
+    /* 搜尋、檢定、初學尚未實作，先變暗 */
+    return header("KTAP", "", `<button class="round glass off" aria-label="${tr("search")}">${icons.search}</button>`) +
       `<main class="home">${diagram()}${types ? `<div class="types">${types}</div>` : ""}</main>` +
-      `<nav class="bar glass"><span>檢</span><span>初</span><span>${icons.gear}</span></nav>`;
+      `<nav class="bar glass"><span>${tr("exam")}</span><span>${tr("start")}</span><a class="press" href="#/settings" aria-label="${tr("settings")}">${icons.gear}</a></nav>`;
   }
 
   function list(id) {
     const a = areas[id];
-    const sections = Object.entries(HOLDS)
-      .filter(([hold]) => a.sections[hold].length)
-      .map(([hold, title]) => `<h2>${title}</h2><div class="grid">${a.sections[hold].map((t) => card(t, id)).join("")}</div>`)
+    const sections = HOLDS
+      .filter((hold) => a.sections[hold].length)
+      .map((hold) => `<h2>${tr(hold)}</h2><div class="grid">${a.sections[hold].map((t) => card(t, id)).join("")}</div>`)
       .join("");
-    return header(a.tw, color(id), backButton) +
-      `<main>${sections || '<p class="empty">尚未收錄</p>'}</main>`;
+    return header(areaName(a), color(id), backButton()) +
+      `<main>${sections || `<p class="empty">${tr("empty")}</p>`}</main>`;
   }
 
   function detail(tid, from) {
     const t = tricks[tid];
     const area = areas[from] ? from : areaOf(tid);
-    const names = [["TW", t.tw], ["JP", t.jp], ["EN", t.en]].map(([lang, name]) =>
+    const zh = settings.variant;
+    const names = [[zh.toUpperCase(), t[zh] || t.tw], ["JP", t.jp], ["EN", t.en]].map(([lang, name]) =>
       `<div class="name"><span>${lang}</span><strong>${esc(name || "—")}</strong></div>`).join("");
     const videos = t.videos.map((v) => v
-      ? `<a class="video glass press" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title || "影片")}</a>`
-      : `<span class="video glass off">影片</span>`).join("");
+      ? `<a class="video glass press" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title || tr("video"))}</a>`
+      : `<span class="video glass off">${tr("video")}</span>`).join("");
     const tags = t.tags.map((tag) => `<span class="chip glass">${esc(tag)}</span>`).join("");
     const ext = t.ext.map((id) => card(id, area)).join("");
-    return header(area ? areas[area].tw : "KTAP", area ? color(area) : "", backButton) +
+    return header(area ? areaName(areas[area]) : "KTAP", area ? color(area) : "", backButton()) +
       `<main><div class="names glass">${names}</div><div class="media"><div class="hero glass">${picture(t)}</div>${videos}</div>` +
       (tags ? `<div class="tags">${tags}</div>` : "") +
-      (ext ? `<h2>延伸招式</h2><div class="grid">${ext}</div>` : "") +
+      (ext ? `<h2>${tr("ext")}</h2><div class="grid">${ext}</div>` : "") +
       `</main>`;
   }
 
-  /* 網址格式：#/ 首頁、#/tag/<類型id> 清單、#/trick/<招式id>/<來源類型id> 詳情 */
+  /* 分段選擇器與開關 */
+  const segmented = (key, options) => `<div class="seg">${options.map(([value, label]) =>
+    `<button data-set="${key}" data-value="${value}" aria-pressed="${settings[key] === value}">${esc(label)}</button>`).join("")}</div>`;
+
+  function settingsPage() {
+    return header(tr("settings"), "", backButton()) + `<main>
+      <h2>${tr("theme")}</h2>${segmented("theme", [["dark", tr("dark")], ["light", tr("light")]])}
+      <h2>${tr("lang")}</h2>${segmented("lang", [["zh", "中文"], ["ja", "日本語"], ["en", "English"]])}
+      ${settings.lang === "zh" ? `<h2>${tr("variant")}</h2>${segmented("variant", [["tw", "台灣"], ["hk", "香港"], ["cn", "中國"]])}` : ""}
+      <label class="row glass"><span>${tr("mirror")}</span><input type="checkbox" role="switch" data-mirror ${settings.mirror ? "checked" : ""}></label>
+      <p class="note">${tr("mirrorNote")}</p>
+    </main>`;
+  }
+
+  /* 網址格式：#/ 首頁、#/tag/<類型id> 清單、#/trick/<招式id>/<來源類型id> 詳情、#/settings 設定 */
   function view() {
     const [, page, a, b] = location.hash.split("/").map(decodeURIComponent);
     if (page === "tag" && areas[a]) return list(a);
     if (page === "trick" && tricks[a]) return detail(a, b);
+    if (page === "settings") return settingsPage();
     return home();
   }
 
@@ -155,6 +207,24 @@
     const link = e.target.closest("a[href^='#']");
     if (link) direction = link.hasAttribute("data-pop") ? "pop" : "push";
   });
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* 存不了就只在本次生效 */ }
+  }
+  document.addEventListener("click", (e) => {
+    const option = e.target.closest("[data-set]");
+    if (!option) return;
+    settings[option.dataset.set] = option.dataset.value;
+    save();
+    const swap = () => { applySettings(); app.innerHTML = view(); };
+    if (document.startViewTransition) document.startViewTransition(swap);
+    else swap();
+  });
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches("[data-mirror]")) return;
+    settings.mirror = e.target.checked;
+    save();
+    applySettings();
+  });
   /* 讓 iOS Safari 套用 :active 按壓回饋 */
   document.addEventListener("touchstart", () => {}, { passive: true });
 
@@ -167,5 +237,6 @@
   });
   window.addEventListener("hashchange", render);
   history.replaceState({ depth: 0 }, "");
+  applySettings();
   render();
 })();

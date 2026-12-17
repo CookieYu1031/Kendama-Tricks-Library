@@ -23,12 +23,8 @@
   const string = [[238.3, 310], [246.5, 370], [254.5, 410], [262.5, 450], [271.5, 490], [281.5, 520], [294.5, 560], [309.5, 590], [325.5, 610], [358, 630], [386, 636.3], [420, 637.5], [460, 632.5], [490, 617.5], [517, 590], [532.5, 560], [532.5, 540], [523.5, 520], [512, 511.5], [490, 506], [460, 508.5], [445, 515], [425.5, 540], [419.5, 560], [424, 578], [439, 590], [460, 600], [486, 610], [505, 620], [522.5, 636], [532.5, 665], [532, 694]];
 
   const poly = (points) => `M${points}Z`;
-  const cupOuter = {
-    top: "1,210 78,198 78,264 1,264", mid: "1,264 78,264 78,426 1,426", bot: "1,426 78,426 78,494 1,482",
-    topR: "474,210 397,198 397,265 474,265", midR: "397,265 474,265 474,427 397,427", botR: "397,427 474,427 474,482 397,494",
-  };
 
-  /* [部位 id（null 表示木身）, 路徑] 依疊放順序 */
+  /* [部位 id（null 表示木身）, 路徑]：只填色，依疊放順序。相鄰色塊共用同一組座標 */
   const shapes = [
     ["ken-01-tip", poly("210,31 239,2 268,31 269,84 209,84")],
     ["ken-02-Spike", poly("209,84 269,84 273,295 205,295")],
@@ -39,21 +35,37 @@
     ["stilt-01-wing_stilt", poly("112,940 364,940 364,1017 112,1017")],
     ["cup-02-base_cup", `M122.5 1017${arc(353.5, 1017, 1)}Z`],
     [null, `M80 198${arc(397, 198)}L397 494${arc(80, 494)}Z`],
-    ["stilt-02-upper_rim_of_cup", poly(cupOuter.top)],
-    ["stilt-01-wing_stilt", poly(cupOuter.mid)],
-    ["stilt-03-lower_rim_of_cup", poly(cupOuter.bot)],
-    ["stilt-02-upper_rim_of_cup", poly(cupOuter.topR)],
-    ["stilt-01-wing_stilt", poly(cupOuter.midR)],
-    ["stilt-03-lower_rim_of_cup", poly(cupOuter.botR)],
+    ["stilt-02-upper_rim_of_cup", poly("1,210 80,198 80,264.5 1,264.5")],
+    ["stilt-01-wing_stilt", poly("1,264.5 80,264.5 80,426.5 1,426.5")],
+    ["stilt-03-lower_rim_of_cup", poly("1,426.5 80,426.5 80,494 1,482")],
+    ["stilt-02-upper_rim_of_cup", poly("476,210 397,198 397,264.5 476,264.5")],
+    ["stilt-01-wing_stilt", poly("397,264.5 476,264.5 476,426.5 397,426.5")],
+    ["stilt-03-lower_rim_of_cup", poly("397,426.5 476,426.5 476,482 397,494")],
     ["cup-01-big_small_cup", `M1 217${arc(1, 475, 1)}Z`],
-    ["cup-01-big_small_cup", `M474 217${arc(474, 475)}Z`],
+    ["cup-01-big_small_cup", `M476 217${arc(476, 475)}Z`],
     ["tama-01-tama_surface", "M461.7 1017A170.3 170.3 0 1 1 606 1017Z"],
     ["tama-03-hole", poly("501.3,986.7 505,783 534,755 563,783 566.3,986.7")],
     ["tama-04-bevel", poly("501.3,986.7 566.3,986.7 606,1017 461.7,1017")],
   ];
+
+  /* 輪廓另外畫一層，每條邊只出現一次，避免雙線或線條變粗 */
+  const outline = [
+    "M209 84L210 31L239 2L268 31L269 84Z",
+    "M209 84L205.15 286.4M269 84L272.85 286.3",
+    "M204.35 405.7L188 604L290 604L273.7 405.9",
+    "M188 604L163 761M290 604L315 761M157 797L128 940M319 797L348 940",
+    "M132 761H344V797H132Z",
+    "M112 940H364V1017H112Z",
+    `M122.5 1017${arc(353.5, 1017, 1)}`,
+    `M80 198${arc(397, 198)}L397 494${arc(80, 494)}Z`,
+    `M80 198L1 210V482L80 494M35.1 264.5H80M35.6 426.5H80M1 217${arc(1, 475, 1)}`,
+    `M397 198L476 210V482L397 494M441.9 264.5H397M441.4 426.5H397M476 217${arc(476, 475)}`,
+    "M461.7 1017A170.3 170.3 0 1 1 606 1017Z",
+    "M501.3 986.7L505 783L534 755L563 783L566.3 986.7ZM501.3 986.7L461.7 1017M566.3 986.7L606 1017",
+  ].join("");
   const markers = [["ken-03-joint", 201, 410], ["tama-02-no_hole", 626, 797]];
 
-  /* opts.color(id) 回傳填色；opts.wrap(id, markup) 決定是否加連結 */
+  /* color(id) 回傳填色；wrap(id, markup) 決定是否加連結 */
   window.kendama = ({ color, wrap }) => {
     const body = shapes.map(([id, d]) => {
       const shape = `<path d="${d}" fill="${color(id)}"/>`;
@@ -61,8 +73,9 @@
     }).join("");
     const line = curve(string);
     return body +
+      `<path class="outline" d="${outline}" fill="none"/>` +
       `<path class="string" d="${line}" fill="none"/>` +
-      wrap("string", `<path d="${line}" fill="none" stroke="transparent" stroke-width="36"/>`) +
+      wrap("string", `<path class="hit" d="${line}" fill="none"/>`) +
       `<circle class="dot" cx="238.3" cy="310" r="4.5"/><ellipse class="dot" cx="532" cy="694" rx="4.5" ry="2.5"/>` +
       markers.map(([id, x, y]) =>
         wrap(id, `<circle class="marker" cx="${x}" cy="${y}" r="23" stroke-dasharray="10 7"/>`)).join("");
