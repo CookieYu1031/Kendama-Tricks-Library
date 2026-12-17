@@ -1,81 +1,70 @@
-/* 首頁部位圖。圖形座標沿用「劍玉部位圖.png」，按鈕座標沿用手機示意圖。 */
-window.COLORS = {
-  "ken-01-tip": "#bbf3e0",
-  "ken-02-Spike": "#dad0fc",
-  "ken-03-joint": "#b2bcc6",
-  "ken-04-body": "#eed0fc",
-  "cup-01-big_small_cup": "#ffe699",
-  "cup-02-base_cup": "#ffe699",
-  "stilt-01-wing_stilt": "#f8cbad",
-  "stilt-02-upper_rim_of_cup": "#c5e0b4",
-  "stilt-03-lower_rim_of_cup": "#bdd7ee",
-  "string": "#b2bcc6",
-  "tama-01-tama_surface": "#f9adad",
-  "tama-02-no_hole": "#b2bcc6",
-  "tama-03-hole": "#ffe1e1",
-  "tama-04-bevel": "#eed0fc",
-};
+/* 首頁部位圖。座標是「劍玉部位圖.png」（705×1018）的像素座標，弧線為正圓弧，線的走向取自原圖輪廓點。 */
+(() => {
+  /* 通過所有點的平滑曲線（centripetal Catmull-Rom 轉三次貝茲） */
+  function spline(p) {
+    const at = (i) => p[Math.max(0, Math.min(p.length - 1, i))];
+    const dist = (a, b) => Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1e-6;
+    let d = "";
+    for (let i = 0; i < p.length - 1; i++) {
+      const [p0, p1, p2, p3] = [at(i - 1), p[i], p[i + 1], at(i + 2)];
+      const d1 = dist(p0, p1), d2 = dist(p1, p2), d3 = dist(p2, p3);
+      const c = [0, 1].map((k) => p1[k] + (d1 * d1 * p2[k] - d2 * d2 * p0[k] + (d2 * d2 - d1 * d1) * p1[k]) / (3 * d1 * (d1 + d2)));
+      const e = [0, 1].map((k) => p2[k] + (d3 * d3 * p1[k] - d2 * d2 * p3[k] + (d2 * d2 - d3 * d3) * p2[k]) / (3 * d3 * (d3 + d2)));
+      d += `C${[...c, ...e, ...p2].map((v) => v.toFixed(1)).join(" ")}`;
+    }
+    return d;
+  }
+  const curve = (p) => `M${p[0]}${spline(p)}`;
 
-window.drawDiagram = function (areas, hasTricks, esc) {
-  const C = window.COLORS;
-  const cream = "#fff2cc";
-  const link = (id, inner, cls = "") =>
-    hasTricks(id)
-      ? `<a class="${cls}" href="#/tag/${encodeURIComponent(id)}" aria-label="${esc(areas[id].tw)}">${inner}</a>`
-      : `<g class="${cls} off">${inner}</g>`;
-  /* 圖上的色塊：沒有招式時仍照常上色，只是不能點 */
-  const part = (id, shape) =>
-    hasTricks(id) ? `<a href="#/tag/${encodeURIComponent(id)}">${shape}</a>` : shape;
-  const poly = (points, fill) => `<polygon points="${points}" fill="${fill}"/>`;
-  const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
-  const c = (id) => C[id];
+  /* 原圖的弧線都是圓形裁切出來的，半徑相同 */
+  const R = 183;
+  const arc = (x, y, sweep = 0) => `A${R} ${R} 0 0 ${sweep} ${x} ${y}`;
 
-  const string = "M238 310C260 450 280 560 320 605S420 638 460 634S532 590 532 570S528 515 510 509S460 505 445 516S412 565 425 580S500 610 520 630S534 670 532 693";
+  const string = [[238.3, 310], [246.5, 370], [254.5, 410], [262.5, 450], [271.5, 490], [281.5, 520], [294.5, 560], [309.5, 590], [325.5, 610], [358, 630], [386, 636.3], [420, 637.5], [460, 632.5], [490, 617.5], [517, 590], [532.5, 560], [532.5, 540], [523.5, 520], [512, 511.5], [490, 506], [460, 508.5], [445, 515], [425.5, 540], [419.5, 560], [424, 578], [439, 590], [460, 600], [486, 610], [505, 620], [522.5, 636], [532.5, 665], [532, 694]];
 
-  const drawing = [
-    part("ken-01-tip", poly("210,30 239,2 268,30 269,84 209,84", c("ken-01-tip"))),
-    part("ken-02-Spike", poly("209,84 269,84 273,295 205,295", c("ken-02-Spike"))),
-    part("ken-04-body", poly("204,400 274,400 290,604 188,604", c("ken-04-body"))),
-    poly("188,604 290,604 315,761 163,761", cream),
-    poly("157,797 319,797 348,940 128,940", cream),
-    part("stilt-01-wing_stilt", `<rect x="132" y="761" width="212" height="36" fill="${c("stilt-01-wing_stilt")}"/>`),
-    part("stilt-01-wing_stilt", `<rect x="112" y="940" width="252" height="77" fill="${c("stilt-01-wing_stilt")}"/>`),
-    part("cup-02-base_cup", path("M122 1017A183 183 0 0 1 354 1017Z", c("cup-02-base_cup"))),
-    path("M80 198A183 183 0 0 0 397 198V494A183 183 0 0 0 80 494Z", cream),
-    ...[["1,210 78,198 78,264 1,264", "1,426 78,426 78,494 1,482", 1, 264],
-        ["474,210 397,198 397,264 474,264", "474,426 397,426 397,494 474,482", 397, 264]]
-      .flatMap(([top, bottom, x, y]) => [
-        part("stilt-02-upper_rim_of_cup", poly(top, c("stilt-02-upper_rim_of_cup"))),
-        part("stilt-01-wing_stilt", `<rect x="${x}" y="${y}" width="77" height="162" fill="${c("stilt-01-wing_stilt")}"/>`),
-        part("stilt-03-lower_rim_of_cup", poly(bottom, c("stilt-03-lower_rim_of_cup"))),
-      ]),
-    part("cup-01-big_small_cup", path("M1 217A183 183 0 0 1 1 475Z", c("cup-01-big_small_cup"))),
-    part("cup-01-big_small_cup", path("M474 217A183 183 0 0 0 474 475Z", c("cup-01-big_small_cup"))),
-    part("tama-01-tama_surface", path("M462 1017A170 170 0 1 1 606 1017Z", c("tama-01-tama_surface"))),
-    part("tama-03-hole", poly("501,987 505,783 534,755 563,783 566,987", c("tama-03-hole"))),
-    part("tama-04-bevel", poly("501,987 566,987 606,1017 462,1017", c("tama-04-bevel"))),
-    `<path d="${string}" fill="none"/>`,
-    part("string", `<path d="${string}" fill="none" stroke="transparent" stroke-width="36"/>`),
-    `<circle cx="238" cy="310" r="4" fill="#000"/>`,
-    ...[["ken-03-joint", 201, 410], ["tama-02-no_hole", 626, 797]].map(([id, x, y]) =>
-      part(id, `<circle cx="${x}" cy="${y}" r="23" fill="#8884" stroke-dasharray="10 7"/>`)),
-  ].join("");
+  const poly = (points) => `M${points}Z`;
+  const cupOuter = {
+    top: "1,210 78,198 78,264 1,264", mid: "1,264 78,264 78,426 1,426", bot: "1,426 78,426 78,494 1,482",
+    topR: "474,210 397,198 397,265 474,265", midR: "397,265 474,265 474,427 397,427", botR: "397,427 474,427 474,482 397,494",
+  };
 
-  const pills = [
-    ["ken-01-tip", 281, 235], ["ken-02-Spike", 281, 275],
-    ["stilt-02-upper_rim_of_cup", 384, 235], ["cup-01-big_small_cup", 383, 275],
-    ["stilt-03-lower_rim_of_cup", 383, 316], ["string", 383, 440],
-    ["tama-01-tama_surface", 383, 480], ["tama-02-no_hole", 383, 520],
-    ["ken-03-joint", 78, 520], ["ken-04-body", 78, 561],
-    ["stilt-01-wing_stilt", 76, 756], ["cup-02-base_cup", 177, 756],
-    ["tama-03-hole", 282, 756], ["tama-04-bevel", 384, 756],
-  ].filter(([id]) => areas[id]).map(([id, x, y]) =>
-    link(id, `<rect x="${x - 46}" y="${y - 18}" width="92" height="36" rx="18" fill="${c(id)}"/>` +
-             `<text x="${x}" y="${y}">${esc(areas[id].tw)}</text>`, "pill")).join("");
+  /* [部位 id（null 表示木身）, 路徑] 依疊放順序 */
+  const shapes = [
+    ["ken-01-tip", poly("210,31 239,2 268,31 269,84 209,84")],
+    ["ken-02-Spike", poly("209,84 269,84 273,295 205,295")],
+    ["ken-04-body", poly("206,385 272,385 290,604 188,604")],
+    [null, poly("188,604 290,604 315,761 163,761")],
+    [null, poly("157,797 319,797 348,940 128,940")],
+    ["stilt-01-wing_stilt", poly("132,761 344,761 344,797 132,797")],
+    ["stilt-01-wing_stilt", poly("112,940 364,940 364,1017 112,1017")],
+    ["cup-02-base_cup", `M122.5 1017${arc(353.5, 1017, 1)}Z`],
+    [null, `M80 198${arc(397, 198)}L397 494${arc(80, 494)}Z`],
+    ["stilt-02-upper_rim_of_cup", poly(cupOuter.top)],
+    ["stilt-01-wing_stilt", poly(cupOuter.mid)],
+    ["stilt-03-lower_rim_of_cup", poly(cupOuter.bot)],
+    ["stilt-02-upper_rim_of_cup", poly(cupOuter.topR)],
+    ["stilt-01-wing_stilt", poly(cupOuter.midR)],
+    ["stilt-03-lower_rim_of_cup", poly(cupOuter.botR)],
+    ["cup-01-big_small_cup", `M1 217${arc(1, 475, 1)}Z`],
+    ["cup-01-big_small_cup", `M474 217${arc(474, 475)}Z`],
+    ["tama-01-tama_surface", "M461.7 1017A170.3 170.3 0 1 1 606 1017Z"],
+    ["tama-03-hole", poly("501.3,986.7 505,783 534,755 563,783 566.3,986.7")],
+    ["tama-04-bevel", poly("501.3,986.7 566.3,986.7 606,1017 461.7,1017")],
+  ];
+  const markers = [["ken-03-joint", 201, 410], ["tama-02-no_hole", 626, 797]];
 
-  return `<svg class="diagram" viewBox="0 155 457 625" role="img" aria-label="劍玉部位圖">
-    <text class="hint" x="45" y="180">點擊部位/標籤查詢招式</text>
-    <g transform="translate(58 213) scale(.508)" stroke="#000" stroke-width="3.5">${drawing}</g>
-    ${pills}
-  </svg>`;
-};
+  /* opts.color(id) 回傳填色；opts.wrap(id, markup) 決定是否加連結 */
+  window.kendama = ({ color, wrap }) => {
+    const body = shapes.map(([id, d]) => {
+      const shape = `<path d="${d}" fill="${color(id)}"/>`;
+      return id ? wrap(id, shape) : shape;
+    }).join("");
+    const line = curve(string);
+    return body +
+      `<path class="string" d="${line}" fill="none"/>` +
+      wrap("string", `<path d="${line}" fill="none" stroke="transparent" stroke-width="36"/>`) +
+      `<circle class="dot" cx="238.3" cy="310" r="4.5"/><ellipse class="dot" cx="532" cy="694" rx="4.5" ry="2.5"/>` +
+      markers.map(([id, x, y]) =>
+        wrap(id, `<circle class="marker" cx="${x}" cy="${y}" r="23" stroke-dasharray="10 7"/>`)).join("");
+  };
+})();
