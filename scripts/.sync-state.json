@@ -37,6 +37,22 @@
    "penguin-catch"
   ],
   [
+   "stilt-01-wing_stilt",
+   "big-wing"
+  ],
+  [
+   "stilt-01-wing_stilt",
+   "handle-stall"
+  ],
+  [
+   "stilt-01-wing_stilt",
+   "ring-stall"
+  ],
+  [
+   "stilt-01-wing_stilt",
+   "small-wing"
+  ],
+  [
    "stilt-02-upper_rim_of_cup",
    "bird"
   ],
@@ -62,13 +78,17 @@
  "hold": {
   "base-cup": "ken",
   "big-cup": "ken",
+  "big-wing": "ken",
   "bird": "ken",
   "bird-flip": "ken",
   "candle-stick": "ken",
+  "handle-stall": "ken",
   "lighthouse": "tama",
   "lunar": "tama",
   "penguin-catch": "ken",
+  "ring-stall": "ken",
   "small-cup": "ken",
+  "small-wing": "ken",
   "swing-bird": "ken",
   "turntable": "ken",
   "vacuum": "tama"
@@ -76,13 +96,17 @@
  "text": {
   "base-cup": "---\nid: base-cup\ntw: 中皿\njp: 中皿\nen: Base Cup\ncn:\nhk:\nalias:\ncategory: 中皿\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "big-cup": "---\nid: big-cup\ntw: 大皿\njp: 大皿\nen: Big Cup\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
+  "big-wing": "---\nid: big-wing\ntw: 大皿極意\njp: 大皿極意\nen: Big Wing\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "bird": "---\nid: bird\ntw: 鶯\njp: うぐいす\nen: Bird\ncn:\nhk:\nalias: 鳥\ncategory: 皿上緣\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "bird-flip": "---\nid: bird-flip\ntw: 鶯上鶯\njp: \nen: Bird flip\ncn:\nhk:\nalias:\ncategory:\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "candle-stick": "---\nid: candle-stick\ntw: 蠟燭\njp: ろうそく\nen: Candle Stick\ncn:\nhk:\nalias: Candle\ncategory: 中皿\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
+  "handle-stall": "---\nid: handle-stall\ntw: 中皿極意\njp: 中皿極意\nen: Handle Stall\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "lighthouse": "---\nid: lighthouse\ntw: 燈台\njp: 灯台\nen: Lighthouse\ncn:\nhk:\nalias: LH\ncategory: 中皿; 球面\nhold: tama\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "lunar": "---\nid: lunar\ntw: 月面\njp: 月面着陸\nen: Lunar\ncn:\nhk:\nalias:\ncategory: 大小皿; 球面\nhold: tama\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "penguin-catch": "---\nid: penguin-catch\ntw: 企鵝\njp: ペンギン\nen: Penguin Catch\ncn:\nhk:\nalias: Penguin\ncategory: 中皿\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
+  "ring-stall": "---\nid: ring-stall\ntw: 止滑極意\njp: すべり止め極意\nen: Ring Stall\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "small-cup": "---\nid: small-cup\ntw: 小皿\njp: 小皿\nen: Small Cup\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
+  "small-wing": "---\nid: small-wing\ntw: 小皿極意\njp: 小皿極意\nen: Small Wing\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "swing-bird": "---\nid: swing-bird\ntw: 飛行鶯\njp: \nen: Swing Bird\ncn:\nhk:\nalias:\ncategory:\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "turntable": "---\nid: turntable\ntw: 茶壺\njp: ターンテーブル\nen: Turntable\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "vacuum": "---\nid: vacuum\ntw: 吸玉\njp: ひっつき虫\nen: Vacuum\ncn:\nhk: 玉吸\nalias:\ncategory: 大小皿\nhold: tama\ntags:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---"
