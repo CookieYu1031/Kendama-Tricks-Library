@@ -73,3 +73,19 @@
   .sheet-wrap[data-state="open"] .scrim { animation-duration: .25s; }
   .sheet-wrap[data-state="closing"] .scrim { animation-duration: .25s; }
 }
+
+/* 內容底部對齊：作者欄貼在二級介面最下方 */
+.sheet .body .col { min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+.sheet .author { margin-top: auto; padding-top: var(--gap); }
+
+/* 多欄（寬螢幕）時，二級介面寬度為兩欄＋間距，小工具網格由 4 欄變 8 欄；格子大小不變 */
+.sheet-wrap[data-wide] .pane.sheet {
+  --u: calc(var(--ph) * 9 / 19.5 / 460);
+  --hu: calc(var(--ph) * 9 / 19.5 / 460);
+  --r: calc(var(--u) * 24);
+  --gap: calc(var(--u) * 15);
+  --cell: calc((var(--u) * 404 - 3 * var(--gap)) / 4);
+  width: calc(var(--ph) * 9 / 19.5 * 2 + 10px);
+}
+.sheet-wrap[data-wide] .sheet .col { width: calc(var(--u) * 879); }
+.sheet-wrap[data-wide] .sheet .widgets { grid-template-columns: repeat(8, var(--cell)); }

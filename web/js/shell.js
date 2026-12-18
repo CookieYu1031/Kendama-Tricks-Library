@@ -146,6 +146,7 @@
 
   // 二級介面（設定）：疊在所有欄上，右上角 × 關閉
   function paintSheet(s) {
+    sheet.toggleAttribute("data-wide", isWide());
     var state = sheet.getAttribute("data-state");
     if (s.settings) {
       var lang = App.prefs.data.lang;

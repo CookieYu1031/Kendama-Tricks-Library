@@ -41,8 +41,10 @@
   grid-auto-rows: calc(var(--u) * 34);
   gap: calc(var(--u) * 7) var(--gap);
   justify-content: center;
+  pointer-events: none; /* 網格本身不攔截點擊，否則會蓋住下面的部位圖 */
 }
 .pill, .chip {
+  pointer-events: auto;
   position: relative;
   display: flex;
   align-items: center;
