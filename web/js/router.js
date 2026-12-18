@@ -38,7 +38,7 @@
   // 這個 entry 能不能接在 prev 後面（prev 為 null 代表第 2 欄）
   function fits(e, prev) {
     if (!prev) return !!LIST[e.type];
-    if (prev.type === "tag" || prev.type === "search") return e.type === "trick";
+    if (prev.type === "tag" || prev.type === "search" || prev.type === "trick") return e.type === "trick"; // 延伸招式一路向右加欄
     if (prev.type === "exam") return e.type === "level";
     if (prev.type === "level") return e.type === "trick";
     return false;

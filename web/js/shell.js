@@ -1,7 +1,7 @@
-// 畫面外殼：動態欄數（1–4 欄）、底部列、設定二級介面、轉場與捲動位置還原
+// 畫面外殼：動態欄數（1–5 欄）、底部列、設定二級介面、轉場與捲動位置還原
 (function () {
   var App = window.App;
-  var MAXCOLS = 4;
+  var MAXCOLS = 5;
   var panes = [];      // idx -> { el, page, slot, sig, bar, key }
   var scrolls = {};    // idx|key -> scrollTop
   var built = false;

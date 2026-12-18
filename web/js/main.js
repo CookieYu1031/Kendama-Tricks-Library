@@ -20,7 +20,6 @@
     else if (head === "trick") {
       var c = Math.max(0, srcIdx || 0);
       var base = s.stack.slice(0, c);
-      if (c > 0 && s.stack[c - 1] && s.stack[c - 1].type === "trick") base = s.stack.slice(0, c - 1);
       R.go(mk(base.concat([{ type: "trick", id: rest }])));
     }
     else if (v === "settings") {
