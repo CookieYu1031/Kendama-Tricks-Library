@@ -57,7 +57,7 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
   --u: calc(var(--bph) * 9 / 19.5 / 460);
   --bar-bottom: calc((var(--app-h, 100dvh) - var(--bph)) / 2 + var(--u) * 24);
 }
-#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: 24px; bottom: calc(var(--bar-bottom) + var(--u) * 58 + 28px); }
+#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px)); bottom: calc(var(--bar-bottom) + var(--u) * 58 + 28px); }
 
 /* 手機直向：影片滿寬置中；右下「建議旋轉螢幕」 */
 #player[data-mode="portrait"] {
