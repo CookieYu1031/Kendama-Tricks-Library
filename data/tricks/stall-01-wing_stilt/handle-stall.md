@@ -1,14 +1,15 @@
 ---
-id: small-wing
-tw: 小皿極意
-jp: 小皿極意
-en: Small Wing
+id: handle-stall
+tw: 中皿極意
+jp: 中皿極意
+en: Handle Stall
 cn:
 hk:
 alias:
 category: 極意
 hold: ken
 tags:
+note:
 video1:
 video2:
 video3:

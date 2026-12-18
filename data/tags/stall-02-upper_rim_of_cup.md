@@ -1,5 +1,5 @@
 ---
-id: stilt-02-upper_rim_of_cup
+id: stall-02-upper_rim_of_cup
 tw: 皿上緣
 jp: 皿の上縁
 en: Upper Rim

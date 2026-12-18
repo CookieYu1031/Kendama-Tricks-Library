@@ -1,14 +1,15 @@
 ---
-id: swing-bird
-tw: 飛行鶯
+id: bird-flip
+tw: 鶯上鶯
 jp: 
-en: Swing Bird
+en: Bird flip
 cn:
 hk:
 alias:
 category:
 hold: ken
 tags:
+note:
 video1:
 video2:
 video3:

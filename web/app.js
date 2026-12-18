@@ -9,15 +9,15 @@
   try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE))); } catch { /* 私密瀏覽等情況沿用預設 */ }
 
   const TEXT = {
-    zh: { ken: "持劍", tama: "持球", string: "持線", hint: "點擊部位／標籤查詢招式", ext: "延伸招式", video: "影片",
+    zh: { ken: "持劍", tama: "持球", string: "持線", hint: "點擊部位／標籤查詢招式", ext: "延伸招式", note: "備註：", video: "影片",
           empty: "尚未收錄", exam: "檢", start: "初", settings: "設定", back: "返回", search: "搜尋（尚未開放）",
           theme: "主題", dark: "深色", light: "淺色", lang: "語言", vivid: "顏色增強", mirror: "左右鏡像",
           mirrorNote: "招式圖左右翻轉，給左手持劍的人。部位圖不翻轉。" },
-    ja: { ken: "けん持ち", tama: "玉持ち", string: "糸持ち", hint: "部位・タグから技を検索", ext: "派生技", video: "動画",
+    ja: { ken: "けん持ち", tama: "玉持ち", string: "糸持ち", hint: "部位・タグから技を検索", ext: "派生技", note: "メモ：", video: "動画",
           empty: "未収録", exam: "検定", start: "初級", settings: "設定", back: "戻る", search: "検索（準備中）",
           theme: "テーマ", dark: "ダーク", light: "ライト", lang: "言語", vivid: "色を濃く", mirror: "左右反転",
           mirrorNote: "技のイラストを左右反転します（左利き向け）。部位図は反転しません。" },
-    en: { ken: "Ken grip", tama: "Tama grip", string: "String grip", hint: "Tap a part or tag to find tricks", ext: "Variations", video: "Video",
+    en: { ken: "Ken grip", tama: "Tama grip", string: "String grip", hint: "Tap a part or tag to find tricks", ext: "Variations", note: "Notes:", video: "Video",
           empty: "Nothing yet", exam: "Exam", start: "Start", settings: "Settings", back: "Back", search: "Search (coming soon)",
           theme: "Theme", dark: "Dark", light: "Light", lang: "Language", vivid: "Vivid colors", mirror: "Mirror",
           mirrorNote: "Flips trick pictures for left-handed players. The part diagram is not flipped." },
@@ -50,9 +50,9 @@
     "ken-04-body": "#c39bcb",
     "cup-01-big_small_cup": "#e5b454",
     "cup-02-base_cup": "#e5b454",
-    "stilt-01-wing_stilt": "#d8875f",
-    "stilt-02-upper_rim_of_cup": "#93b376",
-    "stilt-03-lower_rim_of_cup": "#739fc9",
+    "stall-01-wing_stilt": "#d8875f",
+    "stall-02-upper_rim_of_cup": "#93b376",
+    "stall-03-lower_rim_of_cup": "#739fc9",
     "string": GRAY,
     "tama-01-tama_surface": "#c9545c",
     "tama-02-no_hole": GRAY,
@@ -90,11 +90,11 @@
   const VIEW = { y: 155, w: 457, h: 625 };
   const PILLS = [
     ["ken-01-tip", 281, 235], ["ken-02-Spike", 281, 275],
-    ["stilt-02-upper_rim_of_cup", 384, 235], ["cup-01-big_small_cup", 383, 275],
-    ["stilt-03-lower_rim_of_cup", 383, 316], ["string", 383, 440],
+    ["stall-02-upper_rim_of_cup", 384, 235], ["cup-01-big_small_cup", 383, 275],
+    ["stall-03-lower_rim_of_cup", 383, 316], ["string", 383, 440],
     ["tama-01-tama_surface", 383, 480], ["tama-02-no_hole", 383, 520],
     ["ken-03-joint", 78, 520], ["ken-04-body", 78, 561],
-    ["stilt-01-wing_stilt", 76, 756], ["cup-02-base_cup", 177, 756],
+    ["stall-01-wing_stilt", 76, 756], ["cup-02-base_cup", 177, 756],
     ["tama-03-hole", 282, 756], ["tama-04-bevel", 384, 756],
   ];
 
@@ -150,6 +150,7 @@
     const ext = t.ext.map((id) => card(id, area)).join("");
     return header(area ? areaName(areas[area]) : "KTAP", area ? color(area) : "", backButton()) +
       `<main><div class="names glass">${names}</div><div class="media"><div class="hero glass">${picture(t)}</div>${videos}</div>` +
+      (t.note ? `<div class="memo glass"><span>${tr("note")}</span><p>${esc(t.note)}</p></div>` : "") +
       (tags ? `<div class="tags">${tags}</div>` : "") +
       (ext ? `<h2>${tr("ext")}</h2><div class="grid">${ext}</div>` : "") +
       `</main>`;

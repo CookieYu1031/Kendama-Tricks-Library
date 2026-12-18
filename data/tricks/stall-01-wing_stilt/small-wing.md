@@ -1,14 +1,15 @@
 ---
-id: big-wing
-tw: 大皿極意
-jp: 大皿極意
-en: Big Wing
+id: small-wing
+tw: 小皿極意
+jp: 小皿極意
+en: Small Wing
 cn:
 hk:
 alias:
 category: 極意
 hold: ken
 tags:
+note:
 video1:
 video2:
 video3:

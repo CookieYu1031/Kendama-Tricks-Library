@@ -1,13 +1,14 @@
 ---
-id: stilt-01-wing_stilt
+id: stall-01-wing_stilt
 tw: 極意
 jp: 極意
-en: Stilt
+en: Stall
 ---
 
 ## 持劍
-- big-wing 大皿極意
+- wing 大皿極意
 - small-wing 小皿極意
+- crescent-special 三日月極意
 - ring-stall 止滑極意
 - handle-stall 中皿極意
 

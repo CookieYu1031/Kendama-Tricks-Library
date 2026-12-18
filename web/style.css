@@ -166,6 +166,9 @@ h2 { font-weight: 600; font-size: calc(var(--u) * 21); color: var(--ink-soft); m
   display: flex; align-items: center; justify-content: center; text-align: center;
   border-radius: calc(var(--u) * 24); font-size: calc(var(--u) * 19); font-weight: 500;
 }
+.memo { min-height: calc(var(--u) * 92); margin-top: calc(var(--u) * 10); padding: calc(var(--u) * 12) calc(var(--u) * 22); border-radius: calc(var(--u) * 24); }
+.memo span { color: var(--ink-soft); font-size: calc(var(--u) * 17); font-weight: 600; }
+.memo p { margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * 17); line-height: 1.6; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .tags { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 12); }
 main h2 + .grid { margin-bottom: calc(var(--u) * 10); }
 .empty { text-align: center; margin-top: calc(var(--u) * 60); color: var(--ink-soft); font-size: calc(var(--u) * 19); }

@@ -25,6 +25,7 @@ def build():
         item = {k: sync.get(front, k) for k in ("tw", "jp", "en", "cn", "hk")}
         item["alias"] = sync.split_list(sync.get(front, "alias"))
         item["tags"] = sync.split_list(sync.get(front, "tags"))
+        item["note"] = sync.get(front, "note")
         item["videos"] = []
         for n in range(1, 5):
             title, _, url = (s.strip() for s in sync.get(front, f"video{n}").partition("|"))

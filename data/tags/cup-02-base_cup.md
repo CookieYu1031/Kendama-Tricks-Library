@@ -12,5 +12,6 @@ en: Base Cup
 
 ## 持球
 - lighthouse 燈台
+- anchor 船錨
 
 ## 持線
