@@ -132,3 +132,8 @@ html[data-lock]:not([data-pl]) .rotate-lock {
 @media (prefers-reduced-motion: reduce) {
   .pl-box, .pl-scrim, .pl-rot svg, .rotate-lock .rl-icon svg { animation: none; }
 }
+
+/* 平板加到主畫面：與底部列同樣離網頁底邊固定距離，影片讓出工具欄 */
+@media (display-mode: standalone) and (min-width: 520px) {
+  #player[data-mode="wide"] { --bar-bottom: max(env(safe-area-inset-bottom, 0px), 16px); }
+}

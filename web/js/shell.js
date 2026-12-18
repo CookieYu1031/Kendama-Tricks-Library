@@ -10,13 +10,8 @@
     var standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
     function setH() {
       var h;
-      if (standalone) {
-        // 平板的獨立視窗：網頁回報的高度比螢幕實際矮一截（底部露出一條空白），改用螢幕實際高度（依橫直向取短邊或長邊）
-        if (window.innerWidth < 520) return; // 手機由 CSS 的 lvh 處理
-        var sw = window.screen.width, sh = window.screen.height;
-        var real = window.innerWidth > window.innerHeight ? Math.min(sw, sh) : Math.max(sw, sh);
-        h = real > window.innerHeight && real - window.innerHeight < 100 ? real : window.innerHeight;
-      } else {
+      if (standalone) return; // 獨立視窗：網頁實際可用的範圍就是 innerHeight（螢幕底部另有系統保留的空白，網頁畫不到），維持 CSS 的 dvh
+      {
         h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
       }
       root.style.setProperty("--app-h", Math.round(h) + "px");
