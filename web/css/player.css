@@ -53,11 +53,11 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
 
 /* 寬螢幕：影片盡量放大，底部讓出工具欄 */
 #player[data-mode="wide"] {
-  --bph: min(calc(100dvh - 58px), 996.67px, calc(100vw * 19.5 / 9));
+  --bph: min(calc(var(--app-h, 100dvh) - 58px), 996.67px, calc(100vw * 19.5 / 9));
   --u: calc(var(--bph) * 9 / 19.5 / 460);
-  --bar-bottom: calc((100dvh - var(--bph)) / 2 + var(--u) * 24);
+  --bar-bottom: calc((var(--app-h, 100dvh) - var(--bph)) / 2 + var(--u) * 24);
 }
-#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: 24px; bottom: calc(var(--bar-bottom) + var(--u) * 58 + 18px); }
+#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: 24px; bottom: calc(var(--bar-bottom) + var(--u) * 58 + 28px); }
 
 /* 手機直向：影片滿寬置中；右下「建議旋轉螢幕」 */
 #player[data-mode="portrait"] {

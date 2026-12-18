@@ -1,7 +1,7 @@
 /* 版面：窗格、標題列、內容區、底部列定位、窄／寬螢幕切換 */
 #app {
   position: relative;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   display: flex;
   justify-content: center;
 }
@@ -101,20 +101,20 @@
 
 /* 底部列：固定在整個畫面底部正中央（不跟著欄位移動），距離與欄底部一致 */
 .barfix {
-  --bph: 100dvh;
+  --bph: var(--app-h, 100dvh);
   --u: calc(min(100vw, 460px) / 460);
   --bar-gap: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24);
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc((100dvh - var(--bph)) / 2);
+  bottom: calc((var(--app-h, 100dvh) - var(--bph)) / 2);
   z-index: 10;
   pointer-events: none;
 }
 .bar { pointer-events: auto; }
 @media (min-width: 520px) {
   .barfix {
-    --bph: min(calc(100dvh - 58px), 996.67px, calc(100vw * 19.5 / 9));
+    --bph: min(calc(var(--app-h, 100dvh) - 58px), 996.67px, calc(100vw * 19.5 / 9));
     --u: calc(var(--bph) * 9 / 19.5 / 460);
   }
 }
@@ -167,4 +167,9 @@
 /* 加入主畫面（獨立視窗）的平板／寬螢幕：播放器的遮罩也要延伸到最底，不然底部會露出一條頁面底色 */
 @media (display-mode: standalone) and (min-width: 520px) {
   #player { bottom: calc(100dvh - 100lvh); }
+}
+
+/* 平板／電腦：欄位本身已離螢幕底部留約 29px，底部列只留固定間距，不再額外加安全區（否則會浮得太高） */
+@media (min-width: 520px) {
+  .pane, .barfix { --bar-gap: calc(var(--u) * 24); }
 }

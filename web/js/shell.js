@@ -2,6 +2,22 @@
 (function () {
   var App = window.App;
   var MAXCOLS = 5;
+
+  // 實際可視高度：iPad 的 Chrome 等瀏覽器的 dvh 會把網址列、分頁列算進去，底部列就被擠到畫面外；
+  // 改用 innerHeight 量到的值（獨立視窗仍用 CSS 的 lvh 處理，不覆寫）
+  (function () {
+    var root = document.documentElement;
+    var standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    function setH() {
+      if (standalone) return;
+      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      root.style.setProperty("--app-h", Math.round(h) + "px");
+    }
+    setH();
+    window.addEventListener("resize", setH);
+    window.addEventListener("orientationchange", setH);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", setH);
+  })();
   var panes = [];      // idx -> { el, page, sig, key, id }
   var extras = {};     // "about"（排在最左）、"settings"（排在最右）：與一般欄相同的窗格
   var scrolls = {};    // idx|key -> scrollTop
