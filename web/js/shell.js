@@ -41,7 +41,7 @@
       info: t === "info",
       exam: t === "exam",
       search: t === "search",
-      gear: !!s.settings
+      gear: s.sheet === "settings"
     };
   }
 
@@ -131,9 +131,9 @@
       return;
     }
     var esc = App.util.esc;
-    var brand = mode === "n" || idx === 0; // 窄螢幕每頁都有 KTAP；多欄只有主頁欄有
+    var brand = mode === "n" || idx === 0; // 窄螢幕每頁都有 KTL；多欄只有主頁欄有
     var head = '<header class="top' + (brand ? "" : " sub") + '">' +
-      (brand ? '<h1 class="brand">KTAP</h1>' : "") +
+      (brand ? '<h1 class="brand"><button class="brand-btn" data-go="about" aria-label="' + esc(App.i18n.tr("aAbout")) + '">KTL</button></h1>' : "") +
       '<h2 class="ptitle">' + esc(view.title) + "</h2></header>";
     p.page.innerHTML = head + '<main class="body' + (view.cls ? " " + view.cls : "") + '"><div class="col">' + view.html + "</div></main>";
     if (!quiet) p.page.querySelector(".col").classList.add("enter"); // 進場動畫只掛在新內容上
@@ -148,12 +148,12 @@
   function paintSheet(s) {
     sheet.toggleAttribute("data-wide", isWide());
     var state = sheet.getAttribute("data-state");
-    if (s.settings) {
-      var lang = App.prefs.data.lang;
+    if (s.sheet) {
+      var lang = App.prefs.data.lang + "|" + s.sheet;
       if (state === "open" && sheetSig === lang) return;
       var old = sheet.querySelector(".body");
       var top = old ? old.scrollTop : 0;
-      var v = App.views.settings();
+      var v = s.sheet === "about" ? App.views.about() : App.views.settings();
       var tr = App.i18n.tr;
       sheet.innerHTML = '<div class="scrim" data-go="closeset"></div>' +
         '<section class="pane sheet" role="dialog" aria-modal="true" data-page="other">' +

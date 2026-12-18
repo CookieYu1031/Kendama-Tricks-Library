@@ -20,15 +20,7 @@
       ? `<a href="${esc(kurl)}" target="_blank" rel="noopener noreferrer" class="panel collab w-2x4">${collabInner}</a>`
       : `<div class="panel collab w-2x4">${collabInner}</div>`;
 
-    const au = cfg.author || {};
-    const avatar = au.avatar ? `<img src="${esc(au.avatar)}" alt="">` : App.icons.person;
-    const auInner = `<p>${esc(tr("author"))}<br>${esc(au.handle || "")}</p>`;
-    const auPanel = au.url
-      ? `<a href="${esc(au.url)}" target="_blank" rel="noopener noreferrer" class="panel w-1x3">${auInner}</a>`
-      : `<div class="panel w-1x3">${auInner}</div>`;
-    const author = `<div class="author widgets"><div class="avatar w-1x1">${avatar}</div>${auPanel}</div>`;
-
-    return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + `<div class="widgets">${install}${collab}</div>` + author };
+    return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + `<div class="widgets">${install}${collab}</div>` };
   }
 
   App.views.settings = settings;

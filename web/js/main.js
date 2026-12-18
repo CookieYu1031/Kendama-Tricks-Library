@@ -9,7 +9,7 @@
     var i = v.indexOf(":");
     var head = i < 0 ? v : v.slice(0, i);
     var rest = i < 0 ? "" : v.slice(i + 1);
-    var mk = function (stack) { return { stack: stack, settings: false, q: s.q }; };
+    var mk = function (stack) { return { stack: stack, sheet: null, q: s.q }; };
     if (v === "home") R.go(R.HOME, "pop"); // 回主頁一律用「向右滑出」的返回轉場
     else if (v === "info" || v === "exam" || v === "search") R.go(mk([{ type: v }]));
     else if (head === "tag") R.go(mk([{ type: "tag", id: rest }]));
@@ -23,8 +23,11 @@
       R.go(mk(base.concat([{ type: "trick", id: rest }])));
     }
     else if (v === "settings") {
-      if (s.settings) R.closeSettings();
-      else R.go({ stack: s.stack, settings: true, q: s.q });
+      if (s.sheet) R.closeSettings();
+      else R.go({ stack: s.stack, sheet: "settings", q: s.q });
+    }
+    else if (v === "about") {
+      if (!s.sheet) R.go({ stack: s.stack, sheet: "about", q: s.q });
     }
     else if (v === "closeset") R.closeSettings();
     else if (v === "back") R.back();
@@ -68,7 +71,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && R.state().settings) { R.closeSettings(); return; }
+    if (e.key === "Escape" && R.state().sheet) { R.closeSettings(); return; }
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("search-input")) e.target.blur();
   });
 
@@ -79,7 +82,7 @@
   var swipe = null;
   document.addEventListener("touchstart", function (e) {
     var t = e.touches[0];
-    swipe = (e.touches.length === 1 && !App.shell.isWide() && !R.state().settings && t.clientX >= 24 && t.clientX <= window.innerWidth / 2)
+    swipe = (e.touches.length === 1 && !App.shell.isWide() && !R.state().sheet && t.clientX >= 24 && t.clientX <= window.innerWidth / 2)
       ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
   }, { passive: true });
   document.addEventListener("touchcancel", function () { swipe = null; }, { passive: true });

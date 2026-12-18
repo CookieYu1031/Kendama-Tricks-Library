@@ -1,7 +1,7 @@
 {
-  "name": "KTAP 劍玉招式圖鑑",
-  "short_name": "KTAP",
-  "description": "KTAP is a visual atlas of kendama tricks. Tap a part of the kendama to find tricks by contact point, with names in Traditional Chinese, Japanese and English, plus links to practice videos.",
+  "name": "KTL 劍玉招式圖鑑",
+  "short_name": "KTL",
+  "description": "KTL is a visual atlas of kendama tricks. Tap a part of the kendama to find tricks by contact point, with names in Traditional Chinese, Japanese and English, plus links to practice videos.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#595959",

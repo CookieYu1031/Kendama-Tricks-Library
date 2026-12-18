@@ -1,8 +1,8 @@
 // 路由：hash 與狀態互轉、欄位堆疊、站內歷史深度與換頁方向
-// 狀態 { stack:[entry…], settings:bool, q }；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
+// 狀態 { stack:[entry…], sheet:null|"settings"|"about", q }；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
 // entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"level",org,level} | {type:"trick",id}
 (function () {
-  var HOME = { stack: [], settings: false, q: "" };
+  var HOME = { stack: [], sheet: null, q: "" };
   var LIST = { tag: 1, search: 1, exam: 1, info: 1 };
   var depth = 0;
   var sheetDepth = -1; // 打開設定時的歷史深度；關閉時若仍在這一層就直接 history.back()
@@ -46,7 +46,7 @@
 
   // 從 location.hash 解析並驗證，每次重算
   function state() {
-    var s = { stack: [], settings: false, q: "" };
+    var s = { stack: [], sheet: null, q: "" };
     var raw = String(location.hash || "").replace(/^#/, "");
     if (!raw) return s;
     raw.split("&").forEach(function (pair) {
@@ -63,8 +63,8 @@
           else s._cut = true;
         });
         delete s._cut;
-      } else if (k === "settings") {
-        s.settings = v === "1";
+      } else if (k === "sheet") {
+        if (v === "settings" || v === "about") s.sheet = v;
       } else if (k === "q") {
         s.q = dec(v);
       }
@@ -83,7 +83,7 @@
   function enc(s) {
     var out = [];
     if (s.stack && s.stack.length) out.push("p=" + s.stack.map(encEntry).join("/"));
-    if (s.settings) out.push("settings=1");
+    if (s.sheet) out.push("sheet=" + s.sheet);
     if (s.q) out.push("q=" + encodeURIComponent(s.q));
     return "#" + out.join("&");
   }
@@ -106,30 +106,30 @@
     if (dir) direction = dir;
     else if (sameStack(cur, next)) direction = null; // 只開關設定時不做頁面轉場
     else direction = count(next) < count(cur) ? "pop" : "push";
-    if (next.settings && !cur.settings) sheetDepth = depth + 1;
+    if (next.sheet && !cur.sheet) sheetDepth = depth + 1;
     location.hash = target;
   }
 
   function closeSettings() {
     var s = state();
-    if (!s.settings) return;
+    if (!s.sheet) return;
     if (sheetDepth > 0 && depth === sheetDepth) {
       direction = null;
       history.back();
       return;
     }
-    go({ stack: s.stack, settings: false, q: s.q });
+    go({ stack: s.stack, sheet: null, q: s.q });
   }
 
   function back() {
     var s = state();
-    if (s.settings) { closeSettings(); return; }
+    if (s.sheet) { closeSettings(); return; }
     if (depth > 0) {
       direction = "pop";
       history.back();
       return;
     }
-    go({ stack: s.stack.slice(0, -1), settings: false, q: s.q }, "pop");
+    go({ stack: s.stack.slice(0, -1), sheet: null, q: s.q }, "pop");
   }
 
   function takeDirection() {
