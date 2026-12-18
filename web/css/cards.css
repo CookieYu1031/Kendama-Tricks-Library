@@ -1,4 +1,7 @@
-/* 卡片與兩欄格線 */
+/* 卡片與兩欄格線（淡淡的深度：頂部高光＋柔和陰影） */
+:root {
+  --lift: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 20px -12px rgba(0, 0, 0, .45);
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10,6 +13,7 @@
   aspect-ratio: 1;
   border-radius: var(--r);
   background: var(--card);
+  box-shadow: var(--lift);
   overflow: hidden;
 }
 .card img, .hero img {
@@ -31,8 +35,9 @@
   bottom: calc(var(--u) * 10);
   max-width: calc(100% - var(--u) * 28);
   font-size: calc(var(--u) * 28);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: .01em;
   text-align: right;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .35);
   display: -webkit-box;
@@ -40,4 +45,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+}
+@media (prefers-contrast: more) {
+  :root { --lift: inset 0 0 0 1px rgba(255, 255, 255, .5); }
 }

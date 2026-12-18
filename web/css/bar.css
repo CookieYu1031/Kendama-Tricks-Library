@@ -1,30 +1,41 @@
-/* 底部列：圓形按鈕與三分頁膠囊 */
-.barslot { flex: none; }
+/* 底部列：浮在內容上的材質（圓形按鈕與三分頁膠囊） */
+:root {
+  --float-bg: rgba(127, 127, 127, .55);
+  --float-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 8px 20px -10px rgba(0, 0, 0, .45);
+}
+.barslot { pointer-events: none; }
 .bar {
-  width: calc(var(--u) * 460);
+  pointer-events: auto;
+  width: min(100%, calc(var(--u) * 460));
   margin: 0 auto;
-  padding: calc(var(--u) * 14) calc(var(--u) * 28) calc(env(safe-area-inset-bottom, 0px) + var(--u) * 28);
+  padding: 0 calc(var(--u) * 28) var(--bar-gap, calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24));
   display: grid;
   grid-template-columns: calc(var(--u) * 58) 1fr calc(var(--u) * 58);
-  gap: calc(var(--u) * 25);
+  gap: calc(var(--u) * 24);
   align-items: center;
+}
+.round, .tabs {
+  background: var(--float-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--float-shadow);
+  transition: background-color .45s var(--spring-snappy), color .45s var(--spring-snappy), box-shadow .45s var(--spring-snappy);
 }
 .round {
   width: calc(var(--u) * 58);
   height: calc(var(--u) * 58);
   border-radius: 50%;
-  background: var(--card);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .round svg { width: 56%; height: 56%; }
-.round.dim { background: var(--card-dim); color: var(--ink-dim); }
+.round.dim, .tabs .tab.dim { color: var(--ink-dim); }
+.round.dim { background: var(--card-dim); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .round-gap { width: calc(var(--u) * 58); height: calc(var(--u) * 58); }
 .tabs {
   height: calc(var(--u) * 58);
   border-radius: 999px;
-  background: var(--card);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
@@ -35,10 +46,23 @@
   align-items: center;
   justify-content: center;
   height: 100%;
+  border-radius: 999px;
   font-size: calc(var(--u) * 30);
   font-weight: 700;
   line-height: 1;
+  transition: opacity .45s var(--spring-snappy), color .45s var(--spring-snappy);
 }
 .tab.icon svg { width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
-.tab.dim { color: var(--ink-dim); }
 .tab.off { opacity: .22; pointer-events: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .round, .tabs {
+    background: #7f7f7f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .round.dim { background: var(--card-dim); }
+}
+@media (prefers-contrast: more) {
+  .round, .tabs { background: #7f7f7f; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+  .round.dim { background: var(--card-dim); }
+}

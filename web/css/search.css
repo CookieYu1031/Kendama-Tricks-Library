@@ -8,7 +8,11 @@
   margin-bottom: calc(var(--u) * 15);
   border-radius: 999px;
   background: var(--card);
+  box-shadow: var(--lift);
+  transition: background-color .25s ease;
 }
+.searchbar:focus-within { background: #868686; }
+.searchbar svg { color: var(--ink-dim); }
 .searchbar svg { width: calc(var(--u) * 28); height: calc(var(--u) * 28); flex: none; }
 .search-input {
   flex: 1;

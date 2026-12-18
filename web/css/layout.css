@@ -1,24 +1,29 @@
-/* 版面：窗格、標題列、內容區、窄／寬螢幕切換 */
+/* 版面：窗格、標題列、內容區、底部列定位、窄／寬螢幕切換 */
 #app {
   height: 100dvh;
   display: flex;
   justify-content: center;
 }
 .pane {
-  width: min(100vw, 560px);
+  --bar-h: calc(var(--u) * 58);
+  --bar-gap: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24);
+  --bar-zone: calc(var(--bar-h) + var(--bar-gap) + var(--u) * 16);
+  position: relative;
+  width: min(100vw, 480px);
   height: 100%;
   container-type: size;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;
 }
-.pane[data-page="home"] { --u: min(calc(100cqw / 460), calc(100cqh / 940)); }
+/* 首頁：高度不足時 u 不再縮小（下限 0.7px，確保標籤間距），改由內容區上下捲動 */
+.pane[data-page="home"] { --u: max(min(calc(100cqw / 460), calc(100cqh / 940)), .72px); }
 .page { display: contents; }
 
 .top {
   flex: none;
-  width: calc(var(--u) * 460);
+  width: min(100%, calc(var(--u) * 460));
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -48,20 +53,44 @@
   font-weight: 500;
 }
 
+/* 內容區：各欄獨立上下捲動，無左右捲動；捲軸細、淺灰、圓角 */
 .body {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, .22) transparent;
+  scrollbar-color: rgba(255, 255, 255, .35) transparent;
 }
+.body::-webkit-scrollbar { width: 10px; }
+.body::-webkit-scrollbar-track { background: transparent; }
+.body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.body::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .55); background-clip: padding-box; }
+.body::-webkit-scrollbar-button { display: none; }
 .col {
-  width: calc(var(--u) * 460);
+  width: min(100%, calc(var(--u) * 460));
   margin: 0 auto;
   padding: 0 calc(var(--u) * 28) calc(var(--u) * 24);
 }
+.pane.has-bar .col { padding-bottom: var(--bar-zone); }
 .body.home .col { padding: 0; }
+.pane.has-bar .body.home .col { padding-bottom: var(--bar-zone); }
+
+/* 底部列永遠貼在窗格底部固定距離 */
+.barslot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.bar { pointer-events: auto; }
 
 @media (max-width: 999.98px) {
   .pane:not([data-active]) { display: none; }
@@ -69,10 +98,9 @@
 @media (min-width: 1000px) {
   #app {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 1680px;
-    margin: 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 480px));
+    justify-content: center;
+    gap: 24px;
   }
   .pane { width: auto; }
-  .pane + .pane { border-left: 1px solid rgba(255, 255, 255, .14); }
 }

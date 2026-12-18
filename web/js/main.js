@@ -21,6 +21,7 @@
     else if (v === "back") R.back();
   }
 
+  var langTimer = 0;
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("[data-go],[data-set]") : null;
     if (!t) return;
@@ -31,7 +32,15 @@
       var val = kv.slice(j + 1);
       App.prefs.set(key, key === "mirror" ? val === "true" : val);
       App.prefs.apply();
-      App.shell.render();
+      /* 先就地更新選中狀態，讓分段控制的滑塊有動畫；語言要換字，等滑塊滑完再重繪 */
+      var group = t.parentNode;
+      if (group) Array.prototype.forEach.call(group.children, function (b) {
+        b.setAttribute("aria-pressed", b === t ? "true" : "false");
+      });
+      if (key !== "mirror") {
+        clearTimeout(langTimer);
+        langTimer = setTimeout(function () { App.shell.render(); }, 320);
+      }
       return;
     }
     e.preventDefault();

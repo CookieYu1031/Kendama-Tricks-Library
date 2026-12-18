@@ -1,23 +1,66 @@
-/* 動態：窄螢幕頁面轉場與減少動態偏好 */
+/* 動態：iOS 彈簧曲線、按壓回饋、窄螢幕導覽推入、寬螢幕窗格進場 */
+:root {
+  --spring-smooth: cubic-bezier(.32, .72, 0, 1);
+  --spring-snappy: cubic-bezier(.3, 1.3, .5, 1);
+  --spring-bouncy: cubic-bezier(.3, 1.5, .5, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-smooth: linear(0, 0.0301, 0.1012, 0.1925, 0.2905, 0.387, 0.4774, 0.5591, 0.6313, 0.6939, 0.7474, 0.7927, 0.8307, 0.8622, 0.8883, 0.9097, 0.9272, 0.9415, 0.9531, 0.9625, 0.97, 0.9761, 0.981, 0.9849, 0.988, 0.9905, 0.9925, 0.994, 1);
+    --spring-snappy: linear(0, 0.0255, 0.0897, 0.1775, 0.2773, 0.3806, 0.4812, 0.5753, 0.6603, 0.735, 0.7991, 0.8527, 0.8967, 0.9318, 0.9593, 0.9801, 0.9953, 1.006, 1.0131, 1.0173, 1.0194, 1.0199, 1.0193, 1.018, 1.0162, 1.0142, 1.0121, 1.0101, 1.0083, 1.0066, 1.0051, 1.0039, 1);
+    --spring-bouncy: linear(0, 0.0344, 0.122, 0.242, 0.3775, 0.5151, 0.6453, 0.7617, 0.8607, 0.9407, 1.0019, 1.0456, 1.0739, 1.0894, 1.0947, 1.0923, 1.0846, 1.0735, 1.0608, 1.0477, 1.0352, 1.024, 1.0144, 1.0066, 1.0005, 0.9962, 0.9933, 0.9917, 0.991, 0.9912, 0.9919, 0.9929, 0.9941, 0.9953, 0.9965, 0.9976, 1);
+  }
+}
+
+/* 按壓：按下立即縮小，放開以彈簧回彈 */
+.press { transition: transform .45s var(--spring-snappy), filter .45s var(--spring-snappy); }
+.press:active { transform: scale(.96); filter: brightness(.94); transition-duration: .08s; transition-timing-function: ease-out; }
+
+/* 窄螢幕：iOS 導覽列推入（只水平移動） */
 @media (max-width: 999.98px) {
-  ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--spring); }
+  ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: var(--spring-smooth); }
   ::view-transition-old(root), ::view-transition-new(root) {
-    animation-duration: .45s;
-    animation-timing-function: var(--spring);
+    animation-duration: .55s;
+    animation-timing-function: var(--spring-smooth);
     animation-fill-mode: both;
     mix-blend-mode: normal;
   }
   html[data-move="push"]::view-transition-old(root) { animation-name: ktap-out-left; }
-  html[data-move="push"]::view-transition-new(root) { animation-name: ktap-in-right; }
-  html[data-move="pop"]::view-transition-old(root) { animation-name: ktap-out-right; z-index: 1; }
+  html[data-move="push"]::view-transition-new(root) { animation-name: ktap-in-right; z-index: 1; box-shadow: -10px 0 28px rgba(0, 0, 0, .35); }
+  html[data-move="pop"]::view-transition-old(root) { animation-name: ktap-out-right; z-index: 1; box-shadow: -10px 0 28px rgba(0, 0, 0, .35); }
   html[data-move="pop"]::view-transition-new(root) { animation-name: ktap-in-left; }
 }
 @keyframes ktap-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes ktap-out-left { from { transform: translateX(0); } to { transform: translateX(-28%); } }
+@keyframes ktap-out-left { from { transform: translateX(0); filter: brightness(1); opacity: 1; } to { transform: translateX(-30%); filter: brightness(.7); opacity: .9; } }
 @keyframes ktap-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
-@keyframes ktap-in-left { from { transform: translateX(-28%); } to { transform: translateX(0); } }
+@keyframes ktap-in-left { from { transform: translateX(-30%); filter: brightness(.7); opacity: .9; } to { transform: translateX(0); filter: brightness(1); opacity: 1; } }
 
+/* 寬螢幕：窗格內容換新時，整個 .col 自右滑入，卡片再依序浮現（底部列不動） */
+@keyframes ktap-col-in { from { opacity: 0; transform: translateX(calc(var(--u) * 24)); } to { opacity: 1; transform: none; } }
+@keyframes ktap-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 10)); } to { opacity: 1; transform: none; } }
+@keyframes ktap-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ktap-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@media (min-width: 1000px) {
+  .col { animation: ktap-col-in .5s var(--spring-smooth) both; }
+  .grid > .card, .exam-grid > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
+  .col > :nth-child(2), .grid > :nth-child(2), .exam-grid > :nth-child(2) { animation-delay: 30ms; }
+  .col > :nth-child(3), .grid > :nth-child(3), .exam-grid > :nth-child(3) { animation-delay: 60ms; }
+  .col > :nth-child(4), .grid > :nth-child(4), .exam-grid > :nth-child(4) { animation-delay: 90ms; }
+  .col > :nth-child(5), .grid > :nth-child(5), .exam-grid > :nth-child(5) { animation-delay: 120ms; }
+  .col > :nth-child(6), .grid > :nth-child(6), .exam-grid > :nth-child(6) { animation-delay: 150ms; }
+  .col > :nth-child(7), .grid > :nth-child(7), .exam-grid > :nth-child(7) { animation-delay: 180ms; }
+  .col > :nth-child(8), .grid > :nth-child(8), .exam-grid > :nth-child(8) { animation-delay: 210ms; }
+  .col > :nth-child(9), .grid > :nth-child(9), .exam-grid > :nth-child(9) { animation-delay: 240ms; }
+  .grid > :nth-child(n+10), .exam-grid > :nth-child(n+10) { animation-delay: 270ms; }
+}
+
+/* 底部列圖示換內容時的短淡入 */
+.round svg { animation: ktap-pop .35s var(--spring-snappy) both; }
+
+/* 作業系統開啟「減少動態」時的備援：只留淡入 */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-  .press, .press:active { transition: none; transform: none; }
+  .press, .press:active, a.panel, a.panel:active, .seg button, .seg button:active { transition: none; transform: none; }
+  .col, .grid > .card, .exam-grid > *, .round svg { animation: ktap-fade .25s ease both !important; }
+  .seg::before { transition: none !important; }
 }

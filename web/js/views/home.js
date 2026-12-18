@@ -35,7 +35,7 @@
     const html = `<div class="stage"><svg class="diagram" viewBox="0 150 460 595" role="img" aria-label="kendama">` +
       `<g transform="translate(58 174) scale(.508)">${svg}</g></svg>${pills}</div>` +
       (chips ? `<div class="types">${chips}</div>` : "");
-    return { key: "home", title: App.i18n.tr("pageHome"), html, page: "home" };
+    return { key: "home", title: App.i18n.tr("pageHome"), html, page: "home", cls: "home" };
   }
 
   App.views.home = home;

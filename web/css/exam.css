@@ -6,6 +6,7 @@
 }
 .org, .lv {
   background: var(--card);
+  box-shadow: var(--lift);
   border-radius: var(--r);
   height: calc(var(--u) * 88);
   display: flex;
@@ -22,6 +23,7 @@
 }
 .lv {
   font-size: calc(var(--u) * 18);
+  font-weight: 500;
   line-height: 1.2;
   padding: 0 calc(var(--u) * 4);
   overflow-wrap: anywhere;
@@ -31,6 +33,7 @@
 .sect {
   aspect-ratio: 1;
   background: var(--card);
+  box-shadow: var(--lift);
   border-radius: var(--r);
   display: flex;
   align-items: center;

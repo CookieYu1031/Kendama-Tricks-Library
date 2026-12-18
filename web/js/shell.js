@@ -106,7 +106,7 @@
   function paint(name, view, mode, dir) {
     var p = panes[name];
     var prefs = App.prefs.data;
-    var sig = view ? [view.key, prefs.lang, prefs.mirror, mode].join("|") : "";
+    var sig = view ? [view.key, prefs.lang, mode].join("|") : "";
     if (sig === p.sig) return;
     saveScroll(name);
     p.sig = sig;

@@ -53,9 +53,9 @@
 :root:lang(en) .pill, :root:lang(en) .chip { font-size: calc(var(--u) * 14); }
 .types {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: calc(var(--u) * 11.7);
   row-gap: calc(var(--u) * 10);
-  margin: 0 calc(var(--u) * 28.5) 0 calc(var(--u) * 32.5);
+  margin: calc(var(--u) * 8) calc(var(--u) * 28.5) 0 calc(var(--u) * 32.5);
 }
 .chip { width: 100%; }
