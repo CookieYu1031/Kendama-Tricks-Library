@@ -57,7 +57,6 @@
     textFull: ["預設", "標準", "Default"],
     textLess: ["減少文字", "文字を減らす", "Less text"],
     lblBrand: ["品牌合作", "ブランド提携", "Brand partner"],
-    pFlipSide: ["請逆時針旋轉手機到另一側", "反時計回りに回転してください", "Rotate counter-clockwise"],
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };
@@ -78,11 +77,10 @@
       var a = S[key];
       return a ? a[IDX[lang()]] : key;
     },
-    // 影片標籤：資料檔寫「解說／教學／示範」（或日英寫法、英文代號）就會依目前語言顯示；其他文字原樣顯示
+    // 影片標籤：資料檔寫「教學（解說同義）／示範」（或日英寫法、英文代號）就會依目前語言顯示；其他文字原樣顯示
     videoLabel: function (title) {
       var P = [
-        { k: ["解說", "解説", "explain", "guide", "explanation"], t: ["解說", "解説", "Guide"] },
-        { k: ["教學", "講座", "tutorial", "lesson", "howto", "how-to"], t: ["教學", "講座", "Lesson"] },
+        { k: ["教學", "解說", "解説", "講座", "tutorial", "lesson", "guide", "explain", "explanation", "howto", "how-to"], t: ["教學", "講座", "Lesson"] },
         { k: ["示範", "実演", "demo", "demonstration"], t: ["示範", "実演", "Demo"] }
       ];
       var s = String(title || "").trim().toLowerCase();

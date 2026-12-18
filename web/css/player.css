@@ -77,9 +77,11 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
 /* 手機橫向：專屬介面。影片置中、盡量放大；× 在右上，滑條＋鏡像一組靠右下；
    離螢幕邊緣留出空間（含瀏海／圓角安全區），不會被手機倒角卡到 */
 #player[data-mode="land"] {
-  --side: 34px; /* 靠右到底：與底部列離螢幕邊緣的距離相同 */
+  --side: 34px; /* 瀏海在左（逆時針倒）：控制列靠右到底，邊距與底部列離螢幕邊緣相同 */
   --vert: calc(max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 18px);
 }
+/* 瀏海在右（順時針倒）：控制列內縮，避開瀏海／挖孔 */
+#player[data-mode="land"][data-notch="right"] { --side: calc(env(safe-area-inset-right, 0px) + 72px); }
 #player[data-mode="land"] .pl-scrim { background: #000; }
 #player[data-mode="land"] .pl-stage {
   top: var(--vert); bottom: var(--vert);
@@ -112,14 +114,6 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
   top: var(--vert); right: var(--side);
 }
 #player[data-mode="land"] .pl-x svg { width: 50%; height: 50%; }
-/* 橫向放錯面（順時針倒過來）：蓋住畫面，請使用者轉到逆時針那一面 */
-.pl-wrong { display: none; }
-#player[data-wrong] .pl-wrong {
-  display: flex; position: absolute; inset: 0; z-index: 5; background: #000;
-  flex-direction: row; align-items: center; justify-content: center; gap: 16px; padding: 0 24px;
-}
-.pl-wrong svg { width: 44px; height: 44px; animation: pl-turn 2.6s ease-in-out infinite; }
-.pl-wrong p { margin: 0; font-size: 18px; font-weight: 700; }
 html[data-lock] .barfix { display: none; }
 
 /* 手機橫放時主畫面鎖住，只提示轉回直向（播放器開著時不顯示） */

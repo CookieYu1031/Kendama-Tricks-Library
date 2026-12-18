@@ -39,6 +39,8 @@ html[data-text="less"] .desc { display: none; }
 
 /* 加入主畫面卡片：每句固定一行，必要時由 JS 設定 --fit 縮小字級，語言切換後行數不變 */
 .install p { font-size: calc(var(--u) * 20 * var(--fit, 1)); }
+button.install { text-align: left; color: inherit; font: inherit; cursor: pointer; transition: transform .45s var(--spring-snappy), filter .45s var(--spring-snappy); }
+button.install:active { transform: scale(.97); filter: brightness(.94); transition-duration: .08s; }
 .install .ln { display: block; white-space: nowrap; }
 .install h3 { font-size: calc(var(--u) * 36 * var(--fith, 1)); white-space: nowrap; max-width: calc(100% - var(--u) * 130); }
 

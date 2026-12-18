@@ -31,6 +31,20 @@
     else if (v === "back") R.back();
   }
 
+  // 加入主畫面：Chrome 會送出 beforeinstallprompt（可直接呼叫安裝）；Safari 沒有這個 API，改開分享頁讓使用者選「加入主畫面」
+  var installEvt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; });
+  window.addEventListener("appinstalled", function () { installEvt = null; });
+  function install() {
+    if (installEvt) {
+      var ev = installEvt;
+      installEvt = null;
+      ev.prompt();
+      return;
+    }
+    if (navigator.share) navigator.share({ title: "KTL", url: location.origin + location.pathname }).catch(function () {});
+  }
+
   var langTimer = 0;
   document.addEventListener("click", function (e) {
     // 播放器開著：只有底部列左邊的「×」能關閉（回到招式詳情）；點其他地方沒有作用
@@ -38,12 +52,13 @@
       if (e.target.closest && e.target.closest('[data-go="closeplayer"]')) { e.preventDefault(); App.player.close(); }
       return;
     }
-    var t = e.target.closest ? e.target.closest("[data-go],[data-set],[data-play]") : null;
+    var t = e.target.closest ? e.target.closest("[data-go],[data-set],[data-play],[data-install]") : null;
     // 關於／設定失焦即關閉：點在該欄以外的任何位置（有 data-go 的按鈕由 act 處理）
     var sh = R.state().sheet;
     var outside = sh && !(e.target.closest && e.target.closest('.pane[data-kind="' + sh + '"]'));
     if (outside && (!t || t.hasAttribute("data-play"))) R.closeSettings();
     if (!t) return;
+    if (t.hasAttribute("data-install")) { e.preventDefault(); install(); return; }
     if (t.hasAttribute("data-play")) { e.preventDefault(); App.player.open(t.getAttribute("data-play")); return; }
     if (t.hasAttribute("data-set")) {
       var kv = t.getAttribute("data-set");
