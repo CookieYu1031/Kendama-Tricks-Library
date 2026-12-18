@@ -32,7 +32,7 @@
 }
 @keyframes ktap-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes ktap-out-left { from { transform: translateX(0); filter: brightness(1); opacity: 1; } to { transform: translateX(-30%); filter: brightness(.7); opacity: .9; } }
-@keyframes ktap-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes ktap-out-right { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } } /* 向右滑出並淡出 */
 @keyframes ktap-in-left { from { transform: translateX(-30%); filter: brightness(.7); opacity: .9; } to { transform: translateX(0); filter: brightness(1); opacity: 1; } }
 
 /* 寬螢幕：窗格內容換新時，整個 .col 自右滑入，卡片再依序浮現（底部列不動） */

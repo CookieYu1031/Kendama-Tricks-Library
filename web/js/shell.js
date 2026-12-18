@@ -14,7 +14,8 @@
   function barState(s, wide) {
     var left, leftDim = false;
     if (wide) {
-      left = s.left !== "home" ? "home" : "gap";
+      left = "home"; // 三欄也保留主頁按鈕；整個畫面已在主頁（沒有中欄、右欄）時變灰
+      leftDim = s.left === "home" && !s.mid && !s.right;
     } else {
       var ls = App.router.layers(s);
       if (ls.length === 1) {
@@ -181,5 +182,5 @@
     }
   }
 
-  App.shell = { render: render, barState: barState };
+  App.shell = { render: render, barState: barState, isWide: isWide };
 })();
