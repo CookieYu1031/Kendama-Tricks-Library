@@ -168,7 +168,7 @@
 
 /* 播放時，頁面範圍以外（例如平板底部露出的一條）的底色變成與遮罩疊起來相同的暗色 */
 html { transition: background-color .25s ease; }
-html[data-pl] { background-color: #222; }
+
 
 /* 平板／電腦：欄位本身已離螢幕底部留約 29px，底部列只留固定間距，不再額外加安全區（否則會浮得太高） */
 @media (min-width: 520px) {

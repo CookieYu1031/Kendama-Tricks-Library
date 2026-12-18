@@ -57,7 +57,9 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
   --u: calc(var(--bph) * 9 / 19.5 / 460);
   --bar-bottom: calc((var(--app-h, 100dvh) - var(--bph)) / 2 + var(--u) * 24);
 }
-#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px)); bottom: calc(var(--bar-bottom) + var(--u) * 58 + 28px); }
+#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: max(24px, calc(env(safe-area-inset-top, 0px) + 28px)); bottom: calc(var(--bar-bottom) + var(--u) * 58 + 36px); }
+/* 平板／電腦：背景用與頁面相同的不透明灰（與螢幕底部系統保留的那一條同色），不再是半透明黑 */
+#player[data-mode="wide"] .pl-scrim { background: var(--bg); }
 
 /* 手機直向：影片滿寬置中；右下「建議旋轉螢幕」 */
 #player[data-mode="portrait"] {
