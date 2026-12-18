@@ -81,15 +81,25 @@
 .body.home .col { padding: 0; }
 .pane.has-bar .body { margin-bottom: var(--bar-zone); } /* 內容在底部列上方結束，不會卡到底部列 */
 
-/* 底部列永遠貼在窗格底部固定距離 */
-.barslot {
-  position: absolute;
+/* 底部列：固定在整個畫面底部正中央（不跟著欄位移動），距離與欄底部一致 */
+.barfix {
+  --bph: 100dvh;
+  --u: calc(min(100vw, 460px) / 460);
+  --bar-gap: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24);
+  position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc((100dvh - var(--bph)) / 2);
+  z-index: 10;
   pointer-events: none;
 }
 .bar { pointer-events: auto; }
+@media (min-width: 520px) {
+  .barfix {
+    --bph: min(calc(100dvh - 58px), 996.67px, calc(100vw * 19.5 / 9));
+    --u: calc(var(--bph) * 9 / 19.5 / 460);
+  }
+}
 
 .pane:not([data-active]) { display: none; }
 /* 螢幕比一欄寬時：每欄嚴格為 高:寬 = 19.5:9，高度略低於螢幕（上下各留約 29px）、最高 996.67px（＝寬 460px）；

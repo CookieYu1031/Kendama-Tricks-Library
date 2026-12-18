@@ -6,6 +6,8 @@
   var scrolls = {};    // idx|key -> scrollTop
   var built = false;
   var sheet = null;
+  var barfix = null;   // 固定在整個畫面底部正中央的底部列
+  var barHtmlCache = "";
   var sheetTimer = 0;
   var sheetSig = "";
 
@@ -89,10 +91,13 @@
       el.className = "pane";
       el.setAttribute("data-idx", String(i));
       el.setAttribute("data-page", "other");
-      el.innerHTML = '<div class="page"></div><div class="barslot"></div>';
+      el.innerHTML = '<div class="page"></div>';
       root.appendChild(el);
-      panes.push({ el: el, page: el.firstChild, slot: el.lastChild, sig: "", bar: "", key: "" });
+      panes.push({ el: el, page: el.firstChild, sig: "", key: "" });
     }
+    barfix = document.createElement("div");
+    barfix.className = "barfix";
+    document.body.appendChild(barfix);
     sheet = document.createElement("div");
     sheet.id = "sheet";
     sheet.className = "sheet-wrap";
@@ -201,7 +206,6 @@
     var mode = wide ? "w" : "n";
     var L = App.router.count(s);
     var first = wide ? Math.max(0, L - cap) : L - 1; // 可見的最左欄
-    var barIdx = L === 1 ? 0 : (first <= 1 ? 1 : first);
     var bar = barHtml(s, wide);
     document.getElementById("app").setAttribute("data-cols", String(cap));
 
@@ -218,15 +222,13 @@
       paint(i, show ? viewFor(i, s) : null, mode, dir);
       if (show) p.el.setAttribute("data-active", "");
       else p.el.removeAttribute("data-active");
-      var hasBar = show && i === barIdx;
-      p.el.classList.toggle("has-bar", hasBar);
-      var html = hasBar ? bar : "";
-      if (html !== p.bar) {
-        p.bar = html;
-        p.slot.innerHTML = html;
-        if (html && !quiet) p.slot.firstElementChild.classList.add("enter");
-      }
+      p.el.classList.toggle("has-bar", show); // 每個可見欄都在底部列上方結束
     });
+    if (bar !== barHtmlCache) {
+      barHtmlCache = bar;
+      barfix.innerHTML = bar;
+      if (!quiet) barfix.firstElementChild.classList.add("enter");
+    }
     paintSheet(s);
     if (before) flip(before);
   }
