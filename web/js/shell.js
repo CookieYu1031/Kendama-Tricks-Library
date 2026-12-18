@@ -345,7 +345,8 @@
       quiet = q;
       run(dir, noflip);
     };
-    var srcs = pendingImages(App.router.state());
+    // 單欄：先把圖載好再換頁，畫面一出現圖就在位；多欄：直接依原本的動畫進場（先等圖會讓欄位內容突然冒出來）
+    var srcs = isWide() ? [] : pendingImages(App.router.state());
     if (srcs.length) waitImages(srcs, PRELOAD_WAIT).then(go); else go();
   }
 

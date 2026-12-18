@@ -30,10 +30,10 @@ input.pl-range::-webkit-slider-runnable-track { height: 5px; background: var(--t
 input.pl-range::-moz-range-track { height: 5px; background: var(--track); }
 input.pl-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11.5px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
-.pl-rate { flex: none; width: 3.3em; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } /* 固定寬度：0.25× 與 1× 不會讓滑條跳動 */
+.pl-rate { flex: none; width: 2.9em; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } /* 固定寬度：0.25× 與 1× 不會讓滑條跳動 */
 
 /* 播放中的底部列：× ｜ 速度滑條 ｜ 鏡像，與一般底部列同位置同尺寸；左右撇子設定不影響 */
-.playbar .tabs { display: flex; padding: 0 calc(var(--u) * 20); gap: calc(var(--u) * 10); text-align: left; }
+.playbar .tabs { min-width: 0; display: flex; padding: 0 calc(var(--u) * 16) 0 calc(var(--u) * 22); gap: calc(var(--u) * 2); text-align: left; }
 .playbar .round.on, .pl-flip.on { background: #f2f2f2; color: #595959; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* 橫向側欄用的控制元件（只有手機橫向才顯示） */
