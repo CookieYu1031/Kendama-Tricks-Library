@@ -7,7 +7,9 @@
     const title = App.i18n.tr("pageDetail");
     if (!t) return { key: "trick:" + id, title, html: `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
 
-    const names = [["TW", t.tw], ["JP", t.jp], ["EN", t.en]]
+    const ORDER = { zh: ["TW", "JP", "EN"], ja: ["JP", "TW", "EN"], en: ["EN", "JP", "TW"] }[App.prefs.data.lang] || ["TW", "JP", "EN"];
+    const val = { TW: t.tw, JP: t.jp, EN: t.en };
+    const names = ORDER.map((l) => [l, val[l]])
       .map(([l, v]) => `<div class="name"><span>${l}</span><strong>${esc(pick(v))}</strong></div>`).join("");
 
     const hero = t.image ? `<img src="${esc(t.image)}" alt="">` : "";
@@ -15,7 +17,7 @@
     for (let i = 0; i < 4; i++) {
       const v = (t.videos || [])[i];
       if (v && v.url) {
-        const label = v.title ? `<span>${esc(v.title)}</span>` : "";
+        const label = v.title ? `<span>${esc(App.i18n.videoLabel(v.title))}</span>` : "";
         vids.push(`<button type="button" class="video w-1x1 press" data-play="${esc(v.url)}">${App.icons.platform(v.url)}${label}</button>`);
       } else vids.push('<span class="video empty w-1x1"></span>');
     }

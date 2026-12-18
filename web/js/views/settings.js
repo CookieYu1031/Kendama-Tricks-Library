@@ -11,7 +11,7 @@
     const lines = (s) => s.split("\n").map((l) => `<span class="ln">${esc(l)}</span>`).join("");
     const langs = [["zh", "中文"], ["ja", "日本語"], ["en", "English"]];
 
-    const cap = (k) => `<h4 class="cap">${esc(tr(k))}</h4>`;
+    const cap = (k) => `<h4 class="cap desc">${esc(tr(k))}</h4>`;
     const langSeg = cap("lblLang") + `<div class="seg" role="group">${langs.map(([v, n]) => btn("lang:" + v, n, d.lang === v)).join("")}</div>`;
     const handSeg = cap("lblHand") + `<div class="seg" role="group">${btn("mirror:true", tr("lefty"), !!d.mirror)}${btn("mirror:false", tr("righty"), !d.mirror)}</div>`;
     const textSeg = cap("lblText") + `<div class="seg" role="group">${btn("text:full", tr("textFull"), d.text !== "less")}${btn("text:less", tr("textLess"), d.text === "less")}</div>`;

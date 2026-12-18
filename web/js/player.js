@@ -40,6 +40,15 @@
     var W = window.innerWidth, H = window.innerHeight;
     return Math.min(W, H) < 500 && W > H;
   }
+  // 手機橫向只允許「逆時針倒過來」那一面（原本的左側變成底側）：angle 90（舊版為 window.orientation 90）
+  function wrongSide() {
+    if (!locked()) return false;
+    var a = window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number"
+      ? window.screen.orientation.angle : window.orientation;
+    if (typeof a !== "number") return false;
+    a = ((a % 360) + 360) % 360;
+    return a === 270;
+  }
   function mode() {
     if (locked()) return "land";
     return App.shell.capacity() >= 2 ? "wide" : "portrait";
@@ -54,6 +63,10 @@
     el.setAttribute("data-mode", m);
     if (m !== curMode) { curMode = m; App.shell.render({ quiet: true, noflip: true }); } // 底部列依版型換成播放控制列／隱藏
     el.setAttribute("data-lefty", App.prefs.data.mirror ? "1" : "0");
+    el.toggleAttribute("data-wrong", wrongSide());
+    // iOS 獨立視窗橫向時，版面寬度會少掉瀏海那側的安全區，造成置中偏移；把偏移量補回來，讓影片在整個螢幕寬度下置中
+    var diff = Math.max(window.screen.width, window.screen.height) - window.innerWidth;
+    el.style.setProperty("--shift", (m === "land" && diff > 0 && diff <= 120 ? diff : 0) + "px");
     // 版型改變（旋轉、縮放）後，讓 YouTube 播放器依新的框重新排版
     if (yt && yt.setSize) {
       setTimeout(function () {
@@ -118,6 +131,7 @@
         "</div>" +
         '<div class="pl-rot">' + I.rotate + "<span>" + esc(tr("pRotate")) + "</span></div>" +
       "</div>" +
+      '<div class="pl-wrong">' + I.rotate + "<p>" + esc(tr("pFlipSide")) + "</p></div>" +
       '<button class="pl-x press" type="button" aria-label="' + esc(tr("aClose")) + '">' + I.close + "</button>";
     document.body.appendChild(el);
     opened = true;
@@ -128,6 +142,7 @@
 
     el.querySelector(".pl-x").addEventListener("click", close);
 
+    try { var lk = window.screen.orientation && window.screen.orientation.lock && window.screen.orientation.lock("landscape-primary"); if (lk && lk.catch) lk.catch(function () {}); } catch (e) {}
     loadApi(function () {
       if (!opened || !document.getElementById("pl-host")) return;
       yt = new window.YT.Player("pl-host", {
@@ -149,6 +164,7 @@
     if (el) el.remove();
     el = null;
     curMode = "";
+    try { if (window.screen.orientation && window.screen.orientation.unlock) window.screen.orientation.unlock(); } catch (e) {}
     root.removeAttribute("data-pl");
     App.shell.render({ quiet: true, noflip: true });
   }
@@ -165,6 +181,7 @@
 
   window.addEventListener("resize", function () { layout(); });
   window.addEventListener("orientationchange", function () { setTimeout(layout, 120); });
+  if (window.screen.orientation && window.screen.orientation.addEventListener) window.screen.orientation.addEventListener("change", function () { setTimeout(layout, 60); });
   layout();
 
   App.player = {
