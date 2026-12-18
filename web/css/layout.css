@@ -1,10 +1,12 @@
 /* 版面：窗格、標題列、內容區、底部列定位、窄／寬螢幕切換 */
+:root { --outer: #474747; } /* 頁面兩側多出來的區域底色 */
 #app {
   height: 100dvh;
   display: flex;
   justify-content: center;
 }
 .pane {
+  --hu: calc(100cqw / 460); /* 標題列專用單位：只看欄寬，所有欄的標題位置與大小一致 */
   --bar-h: calc(var(--u) * 58);
   --bar-gap: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24);
   --bar-zone: calc(var(--bar-h) + var(--bar-gap) + var(--u) * 16);
@@ -17,41 +19,38 @@
   overflow: hidden;
   background: transparent;
 }
-/* 首頁：高度不足時 u 不再縮小（下限 0.7px，確保標籤間距），改由內容區上下捲動 */
+/* 首頁：高度不足時 u 不再縮小（下限 0.72px，確保標籤間距），改由內容區上下捲動 */
 .pane[data-page="home"] { --u: max(min(calc(100cqw / 460), calc(100cqh / 940)), .72px); }
 .page { display: contents; }
 
+/* 標題列：KTAP 固定在「主頁欄」左上角、其他標題固定在各欄右上角，距離固定 */
 .top {
+  position: relative;
   flex: none;
-  width: min(100%, calc(var(--u) * 460));
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: calc(env(safe-area-inset-top, 0px) + var(--u) * 24) calc(var(--u) * 42) calc(var(--u) * 34) calc(var(--u) * 48);
+  width: 100%;
+  height: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104);
 }
 .brand {
-  font-size: calc(var(--u) * 52);
+  position: absolute;
+  left: calc(var(--hu) * 36);
+  top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 22);
+  font-size: calc(var(--hu) * 52);
   font-weight: 900;
   line-height: 1;
 }
 .ptitle {
-  flex: 1;
-  min-width: 0;
-  text-align: right;
-  font-size: calc(var(--u) * 28);
+  position: absolute;
+  right: calc(var(--hu) * 36);
+  top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 36);
+  max-width: calc(100% - var(--hu) * 72);
+  font-size: calc(var(--hu) * 28);
   font-weight: 400;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.top.sub { justify-content: flex-start; padding-left: calc(var(--u) * 32); }
-.top.sub .brand { display: none; }
-.top.sub .ptitle {
-  text-align: left;
-  font-size: calc(var(--u) * 30);
-  font-weight: 500;
-}
+.top:not(.sub) .ptitle { max-width: calc(100% - var(--hu) * 230); } /* 讓出 KTAP 的位置 */
 
 /* 內容區：各欄獨立上下捲動，無左右捲動；捲軸細、淺灰、圓角 */
 .body {
@@ -60,8 +59,10 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, .35) transparent;
+}
+/* 新版 Chrome 只要設了 scrollbar-width 就會忽略 ::-webkit-scrollbar，所以只在不支援後者的瀏覽器（Firefox）才用標準寫法 */
+@supports not selector(::-webkit-scrollbar) {
+  .body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
 }
 .body::-webkit-scrollbar { width: 10px; }
 .body::-webkit-scrollbar-track { background: transparent; }
@@ -78,9 +79,8 @@
   margin: 0 auto;
   padding: 0 calc(var(--u) * 28) calc(var(--u) * 24);
 }
-.pane.has-bar .col { padding-bottom: var(--bar-zone); }
 .body.home .col { padding: 0; }
-.pane.has-bar .body.home .col { padding-bottom: var(--bar-zone); }
+.pane.has-bar .body { margin-bottom: var(--bar-zone); } /* 內容在底部列上方結束，不會卡到底部列 */
 
 /* 底部列永遠貼在窗格底部固定距離 */
 .barslot {
@@ -95,11 +95,18 @@
 @media (max-width: 999.98px) {
   .pane:not([data-active]) { display: none; }
 }
+/* 螢幕比一欄寬時：每欄高度略低於螢幕高度、置中，兩側多出的區域套底色 */
+@media (min-width: 520px) {
+  html, body { background: var(--outer); }
+  #app { align-items: center; }
+  .pane { height: calc(100dvh - 48px); background: var(--bg); border-radius: 32px; }
+}
 @media (min-width: 1000px) {
   #app {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 480px));
     justify-content: center;
+    align-content: center;
     gap: 24px;
   }
   .pane { width: auto; }

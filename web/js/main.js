@@ -39,7 +39,7 @@
       });
       if (key !== "mirror") {
         clearTimeout(langTimer);
-        langTimer = setTimeout(function () { App.shell.render(); }, 320);
+        langTimer = setTimeout(function () { App.shell.render({ quiet: true }); }, 320);
       }
       return;
     }

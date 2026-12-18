@@ -42,26 +42,26 @@
 @keyframes ktap-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ktap-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @media (min-width: 1000px) {
-  .col { animation: ktap-col-in .5s var(--spring-smooth) both; }
-  .widgets > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
-  .col > :nth-child(2), .widgets > :nth-child(2) { animation-delay: 30ms; }
-  .col > :nth-child(3), .widgets > :nth-child(3) { animation-delay: 60ms; }
-  .col > :nth-child(4), .widgets > :nth-child(4) { animation-delay: 90ms; }
-  .col > :nth-child(5), .widgets > :nth-child(5) { animation-delay: 120ms; }
-  .col > :nth-child(6), .widgets > :nth-child(6) { animation-delay: 150ms; }
-  .col > :nth-child(7), .widgets > :nth-child(7) { animation-delay: 180ms; }
-  .col > :nth-child(8), .widgets > :nth-child(8) { animation-delay: 210ms; }
-  .col > :nth-child(9), .widgets > :nth-child(9) { animation-delay: 240ms; }
-  .widgets > :nth-child(n+10) { animation-delay: 270ms; }
+  .col.enter { animation: ktap-col-in .5s var(--spring-smooth) both; }
+  .col.enter .widgets > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
+  .col.enter .widgets > :nth-child(2) { animation-delay: 30ms; }
+  .col.enter .widgets > :nth-child(3) { animation-delay: 60ms; }
+  .col.enter .widgets > :nth-child(4) { animation-delay: 90ms; }
+  .col.enter .widgets > :nth-child(5) { animation-delay: 120ms; }
+  .col.enter .widgets > :nth-child(6) { animation-delay: 150ms; }
+  .col.enter .widgets > :nth-child(7) { animation-delay: 180ms; }
+  .col.enter .widgets > :nth-child(8) { animation-delay: 210ms; }
+  .col.enter .widgets > :nth-child(9) { animation-delay: 240ms; }
+  .col.enter .widgets > :nth-child(n+10) { animation-delay: 270ms; }
 }
 
 /* 底部列圖示換內容時的短淡入 */
-.round svg { animation: ktap-pop .35s var(--spring-snappy) both; }
+.bar.enter .round svg { animation: ktap-pop .35s var(--spring-snappy) both; }
 
 /* 作業系統開啟「減少動態」時的備援：只留淡入 */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
   .press, .press:active, a.panel, a.panel:active, .seg button, .seg button:active { transition: none; transform: none; }
-  .col, .widgets > *, .round svg { animation: ktap-fade .25s ease both !important; }
+  .col.enter, .col.enter .widgets > *, .bar.enter .round svg { animation: ktap-fade .25s ease both !important; }
   .seg::before { transition: none !important; }
 }

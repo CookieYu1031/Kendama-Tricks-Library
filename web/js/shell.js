@@ -102,6 +102,8 @@
     if (b && p.key) scrolls[name + "|" + p.key] = b.scrollTop;
   }
 
+  var quiet = false; // 為 true 時（換語言）新插入的內容不播進場動畫
+
   // 繪製單一窗格；view 為 null 表示清空
   function paint(name, view, mode, dir) {
     var p = panes[name];
@@ -117,10 +119,12 @@
       return;
     }
     var esc = App.util.esc;
-    var head = '<header class="top' + (name === "left" ? "" : " sub") + '">' +
-      (name === "left" ? '<h1 class="brand">KTAP</h1>' : "") +
+    var brand = mode === "n" || name === "left"; // 窄螢幕每頁都有 KTAP；寬螢幕只有主頁欄有
+    var head = '<header class="top' + (brand ? "" : " sub") + '">' +
+      (brand ? '<h1 class="brand">KTAP</h1>' : "") +
       '<h2 class="ptitle">' + esc(view.title) + "</h2></header>";
     p.page.innerHTML = head + '<main class="body' + (view.cls ? " " + view.cls : "") + '"><div class="col">' + view.html + "</div></main>";
+    if (!quiet) p.page.querySelector(".col").classList.add("enter"); // 進場動畫只掛在新內容上
     p.key = view.key;
     p.el.setAttribute("data-page", view.page === "home" ? "home" : "other");
     var b = paneBody(p);
@@ -150,11 +154,13 @@
       if (html !== p.bar) {
         p.bar = html;
         p.slot.innerHTML = html;
+        if (html && !quiet) p.slot.firstElementChild.classList.add("enter");
       }
     });
   }
 
-  function render() {
+  function render(opts) {
+    quiet = !!(opts && opts.quiet);
     var dir = App.router.takeDirection();
     var wide = isWide();
     if (dir && !wide && document.startViewTransition) {
