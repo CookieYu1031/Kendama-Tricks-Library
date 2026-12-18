@@ -85,5 +85,28 @@
 <script src="js/shell.js"></script>
 <script src="js/player.js"></script>
 <script src="js/main.js"></script>
+<script>
+/* 暫時的除錯畫面（平板獨立視窗才顯示），量完會移除；點一下可隱藏 */
+(function(){
+  if(!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||innerWidth<520)return;
+  var d=document.createElement("pre");
+  d.style.cssText="position:fixed;left:8px;top:40px;z-index:999;margin:0;padding:8px 10px;background:rgba(0,0,0,.82);color:#7f7;font:12px/1.35 monospace;border-radius:8px;white-space:pre";
+  d.onclick=function(){d.remove();clearInterval(t);};
+  function probe(css){var e=document.createElement("div");e.style.cssText="position:fixed;visibility:hidden;pointer-events:none;"+css;document.body.appendChild(e);var r=e.getBoundingClientRect();e.remove();return r;}
+  function r(n){return Math.round(n*10)/10;}
+  function upd(){
+    var vv=window.visualViewport||{};
+    var app=document.getElementById("app").getBoundingClientRect();
+    var rd=document.querySelector(".barfix .round");rd=rd&&rd.getBoundingClientRect();
+    var pl=document.getElementById("player");pl=pl&&pl.getBoundingClientRect();
+    var fx=probe("top:0;bottom:0;left:0;width:1px");
+    var dv=probe("top:0;left:0;width:1px;height:100dvh"),lv=probe("top:0;left:0;width:1px;height:100lvh"),sv=probe("top:0;left:0;width:1px;height:100svh");
+    var sb=probe("top:0;left:0;width:1px;height:env(safe-area-inset-bottom,0px)"),st=probe("top:0;left:0;width:1px;height:env(safe-area-inset-top,0px)");
+    d.textContent=["inner "+innerWidth+"x"+innerHeight,"visual "+r(vv.width)+"x"+r(vv.height)+" off "+r(vv.offsetTop),"screen "+screen.width+"x"+screen.height+" avail "+screen.availWidth+"x"+screen.availHeight,"outer "+outerWidth+"x"+outerHeight,"dvh "+r(dv.height)+" lvh "+r(lv.height)+" svh "+r(sv.height),"fixed top/bottom:0 -> "+r(fx.top)+".."+r(fx.bottom),"safe top "+r(st.height)+" bottom "+r(sb.height),"--app-h "+document.documentElement.style.getPropertyValue("--app-h"),"#app "+r(app.top)+".."+r(app.bottom),"round "+(rd?r(rd.top)+".."+r(rd.bottom):"-"),"player "+(pl?r(pl.top)+".."+r(pl.bottom):"-"),"dpr "+devicePixelRatio,"angle "+(screen.orientation&&screen.orientation.angle)].join("\n");
+  }
+  var t=setInterval(upd,700);
+  document.body.appendChild(d);upd();
+})();
+</script>
 </body>
 </html>
