@@ -163,3 +163,8 @@
   box-shadow: -10px 0 28px rgba(0, 0, 0, .35);
   will-change: transform;
 }
+
+/* 加入主畫面（獨立視窗）的平板／寬螢幕：播放器的遮罩也要延伸到最底，不然底部會露出一條頁面底色 */
+@media (display-mode: standalone) and (min-width: 520px) {
+  #player { bottom: calc(100dvh - 100lvh); }
+}
