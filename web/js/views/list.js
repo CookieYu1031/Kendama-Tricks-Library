@@ -7,9 +7,9 @@
     const t = window.KTAP.tricks[id];
     if (!t) return "";
     const img = t.image ? `<img src="${esc(t.image)}" alt="" loading="lazy">` : "";
-    return `<a class="card press" data-go="trick:${esc(id)}">${img}<b>${esc(App.i18n.trickName(t))}</b></a>`;
+    return `<a class="card w-2x2 press" data-go="trick:${esc(id)}">${img}<b>${esc(App.i18n.trickName(t))}</b></a>`;
   }
-  const grid = (ids) => `<div class="grid">${ids.map(card).join("")}</div>`;
+  const grid = (ids) => `<div class="widgets">${ids.map(card).join("")}</div>`;
 
   /* 依 ken、tama、string 分段，有招式的段落各一格線 */
   function list(areaId) {

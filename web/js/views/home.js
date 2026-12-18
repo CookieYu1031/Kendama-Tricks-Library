@@ -1,15 +1,15 @@
 /* 首頁：劍玉部位圖、部位標籤膠囊與類型標籤。 */
 (() => {
   const { esc } = App.util;
-  /* 膠囊在示意圖上的座標 */
-  const PILLS = {
-    "ken-01-tip": [282, 191], "ken-02-Spike": [283, 232], "stall-02-upper_rim_of_cup": [386, 191],
-    "cup-01-big_small_cup": [386, 232], "stall-03-lower_rim_of_cup": [386, 273], "string": [385, 397],
-    "tama-01-tama_surface": [385, 437], "tama-02-no_hole": [385, 478], "ken-03-joint": [78, 478],
-    "ken-04-body": [78, 519], "stall-01-wing_stilt": [78, 718], "cup-02-base_cup": [179, 718],
-    "tama-03-hole": [284, 718], "tama-04-bevel": [386, 718],
+  /* 標籤在「標籤網格」的格位 [欄(1起), 列(1起)]；欄 1~4、列從構思圖 y=174 起每 41u 一列 */
+  const SLOTS = {
+    "ken-01-tip": [3, 1], "ken-02-Spike": [3, 2], "stall-02-upper_rim_of_cup": [4, 1],
+    "cup-01-big_small_cup": [4, 2], "stall-03-lower_rim_of_cup": [4, 3], "string": [4, 6],
+    "tama-01-tama_surface": [4, 7], "tama-02-no_hole": [4, 8], "ken-03-joint": [1, 8],
+    "ken-04-body": [1, 9], "stall-01-wing_stilt": [1, 14], "cup-02-base_cup": [2, 14],
+    "tama-03-hole": [3, 14], "tama-04-bevel": [4, 14],
   };
-  const pct = (v) => (Math.round(v * 100) / 100).toFixed(2) + "%";
+  const BASE_ROWS = 14; /* 部位標籤佔 14 列，類型標籤接在後面 */
 
   function home() {
     const areas = window.KTAP.areas;
@@ -17,24 +17,22 @@
       color: (id) => (id ? App.colors.of(id) : App.colors.WOOD),
       wrap: (id, shape) => (App.model.hasTricks(id) ? `<a class="part" data-go="tag:${esc(id)}">${shape}</a>` : shape),
     });
-    const pills = Object.keys(PILLS).filter((id) => areas[id]).map((id) => {
-      const [x, y] = PILLS[id];
-      const pos = `--tint:${esc(App.colors.of(id))};left:${pct(x / 460 * 100)};top:${pct((y - 150) / 595 * 100)}`;
+    const tag = (cls, id, tint, col, row) => {
+      const style = `--tint:${esc(tint)};grid-column:${col};grid-row:${row}`;
       const name = esc(App.i18n.areaName(areas[id]));
       return App.model.hasTricks(id)
-        ? `<a class="pill press" style="${pos}" data-go="tag:${esc(id)}">${name}</a>`
-        : `<span class="pill off" style="${pos}">${name}</span>`;
+        ? `<a class="${cls} press" style="${style}" data-go="tag:${esc(id)}">${name}</a>`
+        : `<span class="${cls} off" style="${style}">${name}</span>`;
+    };
+    const pills = Object.keys(SLOTS).filter((id) => areas[id]).map((id) => {
+      const [col, row] = SLOTS[id];
+      return tag("pill", id, App.colors.of(id), col, row);
     }).join("");
-    const chips = Object.keys(areas).filter((id) => id.startsWith("type-")).map((id) => {
-      const tint = `--tint:${esc(App.colors.of(id))}`;
-      const name = esc(App.i18n.areaName(areas[id]));
-      return App.model.hasTricks(id)
-        ? `<a class="chip press" style="${tint}" data-go="tag:${esc(id)}">${name}</a>`
-        : `<span class="chip off" style="${tint}">${name}</span>`;
-    }).join("");
-    const html = `<div class="stage"><svg class="diagram" viewBox="0 150 460 595" role="img" aria-label="kendama">` +
-      `<g transform="translate(58 174) scale(.508)">${svg}</g></svg>${pills}</div>` +
-      (chips ? `<div class="types">${chips}</div>` : "");
+    const chips = Object.keys(areas).filter((id) => id.startsWith("type-")).map((id, i) =>
+      tag("chip", id, App.colors.of(id), (i % 4) + 1, BASE_ROWS + 1 + Math.floor(i / 4))).join("");
+    const html = `<div class="stage"><svg class="diagram" viewBox="0 174 460 567" role="img" aria-label="kendama">` +
+      `<g transform="translate(58 174) scale(.508)">${svg}</g></svg>` +
+      `<div class="tagrid">${pills}${chips}</div></div>`;
     return { key: "home", title: App.i18n.tr("pageHome"), html, page: "home", cls: "home" };
   }
 

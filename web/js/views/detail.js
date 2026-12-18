@@ -16,21 +16,21 @@
       const v = (t.videos || [])[i];
       if (v && v.url) {
         const label = v.title ? `<span>${esc(v.title)}</span>` : "";
-        vids.push(`<a class="video press" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${App.icons.platform(v.url)}${label}</a>`);
-      } else vids.push('<span class="video empty"></span>');
+        vids.push(`<a class="video w-1x1 press" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${App.icons.platform(v.url)}${label}</a>`);
+      } else vids.push('<span class="video empty w-1x1"></span>');
     }
 
     const tags = (t.tags || []).filter(Boolean);
     const tagHtml = tags.length
       ? `<div class="tags">${tags.map((g) => `<span class="tag">#${esc(String(g).replace(/^#/, ""))}</span>`).join("")}</div>` : "";
     const noteHtml = t.note ? `<p class="note-text">${esc(t.note)}</p>` : "";
-    const meta = tagHtml || noteHtml ? `<div class="meta">${tagHtml}${noteHtml}</div>` : "";
+    const meta = tagHtml || noteHtml ? `<div class="meta w-1x4">${tagHtml}${noteHtml}</div>` : "";
 
     const ext = (t.ext || []).filter((e) => window.KTAP.tricks[e]);
-    const extHtml = ext.length ? `<hr class="rule"><div class="grid">${ext.map(App.views.list.card).join("")}</div>` : "";
+    const extHtml = ext.length ? `<hr class="rule"><div class="widgets">${ext.map(App.views.list.card).join("")}</div>` : "";
 
-    const html = `<div class="names">${names}</div>` +
-      `<div class="media"><div class="hero">${hero}</div>${vids.join("")}</div>` + meta + extHtml;
+    const html = `<div class="widgets"><div class="names w-2x4">${names}</div>` +
+      `<div class="hero w-2x2">${hero}</div>${vids.join("")}${meta}</div>` + extHtml;
     return { key: "trick:" + id, title, html };
   }
 

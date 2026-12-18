@@ -2,15 +2,10 @@
 :root {
   --lift: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 20px -12px rgba(0, 0, 0, .45);
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--u) * 15);
-}
 .card {
   display: block;
   position: relative;
-  aspect-ratio: 1;
+  min-width: 0;
   border-radius: var(--r);
   background: var(--card);
   box-shadow: var(--lift);

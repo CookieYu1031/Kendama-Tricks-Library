@@ -2,9 +2,15 @@
 .stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 460 / 595;
 }
-.diagram { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.diagram {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 460);
+  height: calc(var(--u) * 567);
+  overflow: visible;
+}
 .diagram .fill { fill: var(--tint); }
 .diagram .outline {
   fill: none;
@@ -26,12 +32,22 @@
 .diagram .part { cursor: pointer; outline: none; }
 .diagram .part:active .fill { filter: brightness(.88); }
 
+/* 標籤網格：欄與 .widgets 對齊；標籤寬＝1 格、高 34u、列距 41u；位在示意圖上層 */
+.tagrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, var(--cell));
+  grid-auto-rows: calc(var(--u) * 34);
+  gap: calc(var(--u) * 7) var(--gap);
+  justify-content: center;
+}
 .pill, .chip {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--u) * 91);
-  height: calc(var(--u) * 34);
+  min-width: 0;
   border-radius: 999px;
   background: var(--tint);
   color: #000;
@@ -40,22 +56,9 @@
   line-height: 1;
   white-space: nowrap;
 }
-.pill {
-  position: absolute;
-  transform: translate(-50%, -50%);
-}
-.pill.press:active { transform: translate(-50%, -50%) scale(.96); }
-.pill::after {
+.pill::after, .chip::after {
   content: "";
   position: absolute;
-  inset: calc(var(--u) * -4);
+  inset: calc(var(--u) * -3) calc(var(--u) * -6);
 }
 :root:lang(en) .pill, :root:lang(en) .chip { font-size: calc(var(--u) * 14); }
-.types {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: calc(var(--u) * 11.7);
-  row-gap: calc(var(--u) * 10);
-  margin: calc(var(--u) * 8) calc(var(--u) * 28.5) 0 calc(var(--u) * 32.5);
-}
-.chip { width: 100%; }

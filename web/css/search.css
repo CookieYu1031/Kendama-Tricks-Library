@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 14);
-  height: calc(var(--u) * 56);
+  height: calc(var(--u) * 58);
   padding: 0 calc(var(--u) * 20);
   margin-bottom: calc(var(--u) * 15);
   border-radius: 999px;

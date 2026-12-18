@@ -37,21 +37,22 @@
 
 /* 寬螢幕：窗格內容換新時，整個 .col 自右滑入，卡片再依序浮現（底部列不動） */
 @keyframes ktap-col-in { from { opacity: 0; transform: translateX(calc(var(--u) * 24)); } to { opacity: 1; transform: none; } }
-@keyframes ktap-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 10)); } to { opacity: 1; transform: none; } }
+/* 進場只做水平位移（從右側滑入），不做垂直位移，避免看起來從右下角飛進來 */
+@keyframes ktap-rise { from { opacity: 0; transform: translateX(calc(var(--u) * 18)); } to { opacity: 1; transform: none; } }
 @keyframes ktap-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ktap-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @media (min-width: 1000px) {
   .col { animation: ktap-col-in .5s var(--spring-smooth) both; }
-  .grid > .card, .exam-grid > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
-  .col > :nth-child(2), .grid > :nth-child(2), .exam-grid > :nth-child(2) { animation-delay: 30ms; }
-  .col > :nth-child(3), .grid > :nth-child(3), .exam-grid > :nth-child(3) { animation-delay: 60ms; }
-  .col > :nth-child(4), .grid > :nth-child(4), .exam-grid > :nth-child(4) { animation-delay: 90ms; }
-  .col > :nth-child(5), .grid > :nth-child(5), .exam-grid > :nth-child(5) { animation-delay: 120ms; }
-  .col > :nth-child(6), .grid > :nth-child(6), .exam-grid > :nth-child(6) { animation-delay: 150ms; }
-  .col > :nth-child(7), .grid > :nth-child(7), .exam-grid > :nth-child(7) { animation-delay: 180ms; }
-  .col > :nth-child(8), .grid > :nth-child(8), .exam-grid > :nth-child(8) { animation-delay: 210ms; }
-  .col > :nth-child(9), .grid > :nth-child(9), .exam-grid > :nth-child(9) { animation-delay: 240ms; }
-  .grid > :nth-child(n+10), .exam-grid > :nth-child(n+10) { animation-delay: 270ms; }
+  .widgets > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
+  .col > :nth-child(2), .widgets > :nth-child(2) { animation-delay: 30ms; }
+  .col > :nth-child(3), .widgets > :nth-child(3) { animation-delay: 60ms; }
+  .col > :nth-child(4), .widgets > :nth-child(4) { animation-delay: 90ms; }
+  .col > :nth-child(5), .widgets > :nth-child(5) { animation-delay: 120ms; }
+  .col > :nth-child(6), .widgets > :nth-child(6) { animation-delay: 150ms; }
+  .col > :nth-child(7), .widgets > :nth-child(7) { animation-delay: 180ms; }
+  .col > :nth-child(8), .widgets > :nth-child(8) { animation-delay: 210ms; }
+  .col > :nth-child(9), .widgets > :nth-child(9) { animation-delay: 240ms; }
+  .widgets > :nth-child(n+10) { animation-delay: 270ms; }
 }
 
 /* 底部列圖示換內容時的短淡入 */
@@ -61,6 +62,6 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
   .press, .press:active, a.panel, a.panel:active, .seg button, .seg button:active { transition: none; transform: none; }
-  .col, .grid > .card, .exam-grid > *, .round svg { animation: ktap-fade .25s ease both !important; }
+  .col, .widgets > *, .round svg { animation: ktap-fade .25s ease both !important; }
   .seg::before { transition: none !important; }
 }
