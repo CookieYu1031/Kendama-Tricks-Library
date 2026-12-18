@@ -91,28 +91,17 @@
 }
 .bar { pointer-events: auto; }
 
-@media (max-width: 999.98px) {
-  .pane:not([data-active]) { display: none; }
-}
+.pane:not([data-active]) { display: none; }
 /* 螢幕比一欄寬時：每欄嚴格為 高:寬 = 19.5:9，高度略低於螢幕（上下各留約 29px）、最高 996.67px（＝寬 460px）；
-   背景與欄位同一個灰，欄與欄之間只有空隙 */
+   背景與欄位同一個灰；欄數由 JS 依螢幕寬度決定（最多 4 欄），可見欄整組置中、欄間距 10px */
 @media (min-width: 520px) {
   #app {
     --ph: min(calc(100dvh - 58px), 996.67px, calc(100vw * 19.5 / 9)); /* 每欄高度 */
     align-items: center;
+    gap: 10px;
   }
   .pane {
     height: var(--ph);
     width: calc(var(--ph) * 9 / 19.5);
-  }
-}
-@media (min-width: 1000px) {
-  #app {
-    --ph: min(calc(100dvh - 58px), 996.67px, calc((100vw - 20px) / 3 * 19.5 / 9));
-    display: grid;
-    grid-template-columns: repeat(3, calc(var(--ph) * 9 / 19.5));
-    justify-content: center;
-    align-content: center;
-    gap: 10px;
   }
 }

@@ -17,7 +17,7 @@
 .press:active { transform: scale(.96); filter: brightness(.94); transition-duration: .08s; transition-timing-function: ease-out; }
 
 /* 窄螢幕：iOS 導覽列推入（只水平移動） */
-@media (max-width: 999.98px) {
+@media all {
   ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: var(--spring-smooth); }
   ::view-transition-old(root), ::view-transition-new(root) {
     animation-duration: .55s;
@@ -41,18 +41,18 @@
 @keyframes ktap-rise { from { opacity: 0; transform: translateX(calc(var(--u) * 18)); } to { opacity: 1; transform: none; } }
 @keyframes ktap-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ktap-pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
-@media (min-width: 1000px) {
-  .col.enter { animation: ktap-col-in .5s var(--spring-smooth) both; }
-  .col.enter .widgets > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
-  .col.enter .widgets > :nth-child(2) { animation-delay: 30ms; }
-  .col.enter .widgets > :nth-child(3) { animation-delay: 60ms; }
-  .col.enter .widgets > :nth-child(4) { animation-delay: 90ms; }
-  .col.enter .widgets > :nth-child(5) { animation-delay: 120ms; }
-  .col.enter .widgets > :nth-child(6) { animation-delay: 150ms; }
-  .col.enter .widgets > :nth-child(7) { animation-delay: 180ms; }
-  .col.enter .widgets > :nth-child(8) { animation-delay: 210ms; }
-  .col.enter .widgets > :nth-child(9) { animation-delay: 240ms; }
-  .col.enter .widgets > :nth-child(n+10) { animation-delay: 270ms; }
+@media all {
+  #app:not([data-cols="1"]) .col.enter { animation: ktap-col-in .5s var(--spring-smooth) both; }
+  #app:not([data-cols="1"]) .col.enter .widgets > * { animation: ktap-rise .5s var(--spring-bouncy) both; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(2) { animation-delay: 30ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(3) { animation-delay: 60ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(4) { animation-delay: 90ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(5) { animation-delay: 120ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(6) { animation-delay: 150ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(7) { animation-delay: 180ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(8) { animation-delay: 210ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(9) { animation-delay: 240ms; }
+  #app:not([data-cols="1"]) .col.enter .widgets > :nth-child(n+10) { animation-delay: 270ms; }
 }
 
 /* 底部列圖示換內容時的短淡入 */

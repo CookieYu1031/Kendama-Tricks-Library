@@ -1,7 +1,11 @@
-// 路由：hash 與狀態互轉、頁面堆疊、站內歷史深度與換頁方向
+// 路由：hash 與狀態互轉、欄位堆疊、站內歷史深度與換頁方向
+// 狀態 { stack:[entry…], settings:bool, q }；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
+// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"level",org,level} | {type:"trick",id}
 (function () {
-  var HOME = { left: "home", mid: null, right: null, q: "" };
+  var HOME = { stack: [], settings: false, q: "" };
+  var LIST = { tag: 1, search: 1, exam: 1, info: 1 };
   var depth = 0;
+  var sheetDepth = -1; // 打開設定時的歷史深度；關閉時若仍在這一層就直接 history.back()
   var direction = null;
 
   var dec = function (s) {
@@ -11,10 +15,38 @@
     return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
   };
 
+  // 單一 entry 的解析與驗證；無效回傳 null
+  function parseEntry(str) {
+    var K = window.KTAP || {};
+    var p = str.split(":").map(dec);
+    if (p[0] === "search") return { type: "search" };
+    if (p[0] === "exam") return { type: "exam" };
+    if (p[0] === "info") return { type: "info" };
+    if (p[0] === "tag" && has(K.areas, p[1])) return { type: "tag", id: p[1] };
+    if (p[0] === "trick" && has(K.tricks, p[1])) return { type: "trick", id: p[1] };
+    if (p[0] === "level") {
+      var o = Number(p[1]), l = Number(p[2]);
+      var org = K.exams && K.exams[o];
+      if (p[1] !== "" && p[2] !== "" && Number.isInteger(o) && Number.isInteger(l) &&
+          org && org.levels && org.levels[l]) {
+        return { type: "level", org: o, level: l };
+      }
+    }
+    return null;
+  }
+
+  // 這個 entry 能不能接在 prev 後面（prev 為 null 代表第 2 欄）
+  function fits(e, prev) {
+    if (!prev) return !!LIST[e.type];
+    if (prev.type === "tag" || prev.type === "search") return e.type === "trick";
+    if (prev.type === "exam") return e.type === "level";
+    if (prev.type === "level") return e.type === "trick";
+    return false;
+  }
+
   // 從 location.hash 解析並驗證，每次重算
   function state() {
-    var K = window.KTAP || {};
-    var s = { left: "home", mid: null, right: null, q: "" };
+    var s = { stack: [], settings: false, q: "" };
     var raw = String(location.hash || "").replace(/^#/, "");
     if (!raw) return s;
     raw.split("&").forEach(function (pair) {
@@ -22,27 +54,17 @@
       if (i < 0) return;
       var k = pair.slice(0, i);
       var v = pair.slice(i + 1);
-      if (k === "left") {
-        v = dec(v);
-        if (v === "info" || v === "exam") s.left = v;
-      } else if (k === "mid") {
-        var p = v.split(":").map(dec);
-        if (p[0] === "search") {
-          s.mid = { type: "search" };
-        } else if (p[0] === "tag" && has(K.areas, p[1])) {
-          s.mid = { type: "tag", id: p[1] };
-        } else if (p[0] === "level") {
-          var o = Number(p[1]), l = Number(p[2]);
-          var org = K.exams && K.exams[o];
-          if (p[1] !== "" && p[2] !== "" && Number.isInteger(o) && Number.isInteger(l) &&
-              org && org.levels && org.levels[l]) {
-            s.mid = { type: "level", org: o, level: l };
-          }
-        }
-      } else if (k === "right") {
-        var r = v.split(":").map(dec);
-        if (r[0] === "settings") s.right = { type: "settings" };
-        else if (r[0] === "trick" && has(K.tricks, r[1])) s.right = { type: "trick", id: r[1] };
+      if (k === "p") {
+        v.split("/").forEach(function (part) {
+          if (!part) return;
+          var e = parseEntry(part);
+          var prev = s.stack.length ? s.stack[s.stack.length - 1] : null;
+          if (e && fits(e, prev) && !s._cut) s.stack.push(e);
+          else s._cut = true;
+        });
+        delete s._cut;
+      } else if (k === "settings") {
+        s.settings = v === "1";
       } else if (k === "q") {
         s.q = dec(v);
       }
@@ -50,54 +72,64 @@
     return s;
   }
 
+  function encEntry(e) {
+    var x = encodeURIComponent;
+    if (e.type === "tag" || e.type === "trick") return e.type + ":" + x(e.id);
+    if (e.type === "level") return "level:" + e.org + ":" + e.level;
+    return e.type;
+  }
+
   // 狀態轉 hash（預設值省略，全預設為 "#"）
   function enc(s) {
-    var e = encodeURIComponent;
     var out = [];
-    if (s.left && s.left !== "home") out.push("left=" + e(s.left));
-    var m = s.mid;
-    if (m) {
-      if (m.type === "search") out.push("mid=search");
-      else if (m.type === "tag") out.push("mid=tag:" + e(m.id));
-      else if (m.type === "level") out.push("mid=level:" + m.org + ":" + m.level);
-    }
-    var r = s.right;
-    if (r) {
-      if (r.type === "settings") out.push("right=settings");
-      else if (r.type === "trick") out.push("right=trick:" + e(r.id));
-    }
-    if (s.q) out.push("q=" + e(s.q));
+    if (s.stack && s.stack.length) out.push("p=" + s.stack.map(encEntry).join("/"));
+    if (s.settings) out.push("settings=1");
+    if (s.q) out.push("q=" + encodeURIComponent(s.q));
     return "#" + out.join("&");
   }
 
-  function layers(s) {
-    var a = ["left"];
-    if (s.mid) a.push("mid");
-    if (s.right) a.push("right");
-    return a;
-  }
+  // 欄位總數（含主頁）
+  function count(s) { return 1 + s.stack.length; }
 
   function strip(h) { return String(h || "").replace(/^#/, ""); }
+
+  function sameStack(a, b) {
+    return a.stack.length === b.stack.length && a.stack.every(function (e, i) {
+      return encEntry(e) === encEntry(b.stack[i]);
+    });
+  }
 
   function go(next, dir) {
     var target = enc(next);
     if (strip(target) === strip(location.hash)) return;
-    direction = dir || (layers(next).length < layers(state()).length ? "pop" : "push");
+    var cur = state();
+    if (dir) direction = dir;
+    else if (sameStack(cur, next)) direction = null; // 只開關設定時不做頁面轉場
+    else direction = count(next) < count(cur) ? "pop" : "push";
+    if (next.settings && !cur.settings) sheetDepth = depth + 1;
     location.hash = target;
   }
 
+  function closeSettings() {
+    var s = state();
+    if (!s.settings) return;
+    if (sheetDepth > 0 && depth === sheetDepth) {
+      direction = null;
+      history.back();
+      return;
+    }
+    go({ stack: s.stack, settings: false, q: s.q });
+  }
+
   function back() {
+    var s = state();
+    if (s.settings) { closeSettings(); return; }
     if (depth > 0) {
       direction = "pop";
       history.back();
       return;
     }
-    var s = state();
-    var next = { left: s.left, mid: s.mid, right: s.right, q: s.q };
-    if (next.right) next.right = null;
-    else if (next.mid) next.mid = null;
-    else next.left = "home";
-    go(next, "pop");
+    go({ stack: s.stack.slice(0, -1), settings: false, q: s.q }, "pop");
   }
 
   function takeDirection() {
@@ -125,7 +157,8 @@
     enc: enc,
     go: go,
     back: back,
-    layers: layers,
+    closeSettings: closeSettings,
+    count: count,
     takeDirection: takeDirection,
     replaceQuery: replaceQuery
   };

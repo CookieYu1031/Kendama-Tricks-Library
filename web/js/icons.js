@@ -10,6 +10,7 @@
     back: svg('<path ' + S + ' stroke-width="2.4" d="M9 6.5 4.5 11 9 15.5"/><path ' + S + ' stroke-width="2.4" d="M4.5 11H15a4.5 4.5 0 0 1 0 9h-3"/>'),
     search: svg('<circle ' + S + ' stroke-width="2.4" cx="10.5" cy="10.5" r="6.5"/><path ' + S + ' stroke-width="2.4" d="m15.5 15.5 5.5 5.5"/>'),
     gear: svg('<path fill="currentColor" fill-rule="evenodd" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4L9.6 5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5zM12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/>'),
+    close: svg('<path ' + S + ' stroke-width="2.4" d="M6 6l12 12M18 6 6 18"/>'),
     plus: svg('<rect ' + S + ' stroke-width="1.8" x="3" y="3" width="18" height="18" rx="4.5"/><path ' + S + ' stroke-width="1.8" d="M12 7.5v9M7.5 12h9"/>'),
     arrow: svg('<path ' + S + ' stroke-width="2.2" d="M7 17 17 7M8.5 7H17v8.5"/>'),
     person: svg('<circle fill="currentColor" cx="12" cy="8" r="4.2"/><path fill="currentColor" d="M3.8 21.2c0-4.6 3.6-7.4 8.2-7.4s8.2 2.8 8.2 7.4a.8.8 0 0 1-.8.8H4.6a.8.8 0 0 1-.8-.8z"/>'),

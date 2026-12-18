@@ -30,7 +30,8 @@
     aHome: ["主頁", "ホーム", "Home"],
     aBack: ["返回", "戻る", "Back"],
     aSearch: ["搜尋", "検索", "Search"],
-    aSettings: ["設定", "設定", "Settings"]
+    aSettings: ["設定", "設定", "Settings"],
+    aClose: ["關閉", "閉じる", "Close"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };
   var ORDER = { zh: ["tw", "en"], ja: ["jp", "en", "tw"], en: ["en", "tw", "jp"] };
