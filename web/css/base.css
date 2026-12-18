@@ -63,7 +63,7 @@ img { -webkit-user-drag: none; }
 hr.rule {
   border: 0;
   height: 1px;
-  background: #fff;
+  background: #727272; /* 灰色細線，降低存在感 */
   margin: calc(var(--u) * 14) calc(var(--u) * 14);
 }
 

@@ -1,6 +1,5 @@
-/* 關於／設定：與其他頁相同的一般欄（關於排在最左、設定排在最右），內容底部對齊 */
+/* 關於／設定：與其他頁相同的一般欄（關於排在最左、設定排在最右），設定頁品牌合作貼底；關於頁作者欄緊接在描述欄下方 */
 .pane[data-kind] .body .col { min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
-.pane[data-kind] .author,
 .pane[data-kind] .bottom { margin-top: auto; padding-top: var(--gap); }
 
 /* 主頁左上的 KTL：點擊在最左側加開「關於」欄 */
@@ -18,6 +17,7 @@
 .brand-btn:active { transform: scale(.95); opacity: .8; transition-duration: .08s; }
 
 /* 關於：名稱卡（大 KTL 灰字＋兩行名稱）、簡介卡（第一段 KTL 粗體） */
+.pane[data-kind="about"] .author { padding-top: var(--gap); }
 .about-name p { font-size: calc(var(--u) * 26); line-height: 1.3; font-weight: 400; }
 .about-name h3 { font-size: calc(var(--u) * 78); line-height: 1; }
 .about-intro { justify-content: flex-start; gap: calc(var(--u) * 14); }

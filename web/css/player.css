@@ -16,14 +16,15 @@
 @keyframes pl-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 
 /* iOS 滑桿：細軌道、已填部分純白、白色圓形滑塊帶柔和陰影；
-   軌道首尾各內縮半個滑塊（14px），滑塊在最邊時圓心剛好落在軌道端點 */
+   軌道首尾各內縮半個滑塊（14px），滑塊在最邊時圓心剛好落在軌道端點；
+   圓頭只畫在最外 14px 的半圓（用 background-size 裁切），不與中段重疊，半透明端點才不會疊成較亮的孤點 */
 input.pl-range {
   flex: 1; min-width: 0; margin: 0; height: 32px; background: none;
   -webkit-appearance: none; appearance: none; touch-action: none;
   --pn: .6;
   --track:
-    radial-gradient(circle at 14px 50%, #fff 2.5px, transparent 3px),
-    radial-gradient(circle at calc(100% - 14px) 50%, rgba(255, 255, 255, .35) 2.5px, transparent 3px),
+    radial-gradient(circle at 100% 50%, #fff 2.2px, transparent 2.5px) left center / 14px 100% no-repeat,
+    radial-gradient(circle at 0 50%, rgba(255, 255, 255, .35) 2.2px, transparent 2.5px) right center / 14px 100% no-repeat,
     linear-gradient(to right, transparent 14px, #fff 14px, #fff calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(100% - 14px), transparent calc(100% - 14px));
 }
 input.pl-range::-webkit-slider-runnable-track { height: 5px; background: var(--track); }
@@ -81,7 +82,8 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
   --vert: calc(max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 18px);
 }
 /* 瀏海在右（順時針倒）：控制列內縮，避開瀏海／挖孔 */
-#player[data-mode="land"][data-notch="right"] { --side: calc(env(safe-area-inset-right, 0px) + 72px); }
+/* env() 的值本身已含瀏海／動態島／挖孔的寬度（iPhone 橫向約 47–59px），所以只需再加約 12px 呼吸空間；無瀏海時維持 34px */
+#player[data-mode="land"][data-notch="right"] { --side: max(calc(env(safe-area-inset-right, 0px) + 12px), 34px); }
 #player[data-mode="land"] .pl-scrim { background: #000; }
 #player[data-mode="land"] .pl-stage {
   top: var(--vert); bottom: var(--vert);
@@ -102,8 +104,8 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
 #player[data-mode="land"] input.pl-range {
   writing-mode: vertical-lr; direction: rtl; width: 32px; height: auto; flex: 1;
   --track:
-    radial-gradient(circle at 50% calc(100% - 14px), #fff 2.5px, transparent 3px),
-    radial-gradient(circle at 50% 14px, rgba(255, 255, 255, .35) 2.5px, transparent 3px),
+    radial-gradient(circle at 50% 0, #fff 2.2px, transparent 2.5px) center bottom / 100% 14px no-repeat,
+    radial-gradient(circle at 50% 100%, rgba(255, 255, 255, .35) 2.2px, transparent 2.5px) center top / 100% 14px no-repeat,
     linear-gradient(to top, transparent 14px, #fff 14px, #fff calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(100% - 14px), transparent calc(100% - 14px));
 }
 #player[data-mode="land"] input.pl-range::-webkit-slider-runnable-track { width: 5px; height: auto; }
