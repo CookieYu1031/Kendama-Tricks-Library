@@ -11,7 +11,7 @@
   --bar-gap: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24);
   --bar-zone: calc(var(--bar-h) + var(--bar-gap) + var(--u) * 16);
   position: relative;
-  width: min(100vw, 480px);
+  width: min(100vw, 460px);
   height: 100%;
   container-type: size;
   display: flex;
@@ -99,15 +99,15 @@
 @media (min-width: 520px) {
   html, body { background: var(--outer); }
   #app { align-items: center; }
-  .pane { height: calc(100dvh - 48px); background: var(--bg); border-radius: 32px; }
+  .pane { height: calc(100dvh - 58px); background: var(--bg); } /* 上下各留約 29px，直角 */
 }
 @media (min-width: 1000px) {
   #app {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 480px));
+    grid-template-columns: repeat(3, minmax(0, 460px));
     justify-content: center;
     align-content: center;
-    gap: 24px;
+    gap: 10px;
   }
   .pane { width: auto; }
 }
