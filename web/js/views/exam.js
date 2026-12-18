@@ -21,7 +21,7 @@
     const no = `<i class="no">${esc(s.no)}</i>`;
     const t = s.trick && window.KTAP.tricks[s.trick];
     if (t) {
-      const img = t.image ? `<img src="${esc(t.image)}" alt="">` : "";
+      const img = t.image ? `<img src="${esc(t.image)}" class="fade" alt="" decoding="async">` : "";
       return `<a class="card slot w-2x2 press" data-go="trick:${esc(s.trick)}">${no}${img}<b>${esc(App.i18n.trickName(t))}</b></a>`;
     }
     const name = s.name ? `<b class="plain">${esc(s.name)}</b>` : "";

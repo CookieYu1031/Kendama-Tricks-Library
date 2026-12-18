@@ -44,3 +44,9 @@
 @media (prefers-contrast: more) {
   :root { --lift: inset 0 0 0 1px rgba(255, 255, 255, .5); }
 }
+
+/* 圖片：載入並解碼好才淡入，不會一格一格「跳」出來；換頁前已先解碼的圖片直接顯示 */
+img.fade { opacity: 0; transition: opacity .28s ease; }
+img.fade.ok { opacity: 1; }
+/* 招式很多時，畫面外的卡片群組先不排版與繪製（auto 會記住實際高度，捲動不跳） */
+.widgets { content-visibility: auto; contain-intrinsic-size: auto 600px; }

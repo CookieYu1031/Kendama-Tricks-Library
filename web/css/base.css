@@ -20,7 +20,8 @@ html, body {
   color: var(--ink);
   touch-action: pan-y;
   overscroll-behavior: none;
-  font-family: "Noto Sans TC", "Noto Sans JP", system-ui, sans-serif;
+  /* 系統字型：Apple 裝置為 SF Pro＋蘋方（與原生 App 相同），其他平台用各自的系統中文字型，不需下載 */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Hiragino Sans", "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
   font-weight: 400;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
@@ -29,7 +30,7 @@ html, body {
   user-select: none;
   -webkit-touch-callout: none;
 }
-:root:lang(ja) body { font-family: "Noto Sans JP", "Noto Sans TC", system-ui, sans-serif; }
+:root:lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang TC", "Segoe UI", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif; }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; text-decoration: none; cursor: pointer; }
 button {
@@ -65,3 +66,8 @@ hr.rule {
   background: #fff;
   margin: calc(var(--u) * 14) calc(var(--u) * 14);
 }
+
+/* 鍵盤操作時才顯示焦點框（滑鼠、觸控不顯示） */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid rgba(255, 255, 255, .85); outline-offset: 2px; border-radius: var(--r, 12px); }
+.part:focus-visible { outline: none; filter: brightness(1.25); }

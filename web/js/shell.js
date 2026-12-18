@@ -105,7 +105,7 @@
       el.setAttribute("data-page", "other");
       el.innerHTML = '<div class="page"></div>';
       root.appendChild(el);
-      return { el: el, page: el.firstChild, sig: "", key: "", id: id };
+      return { el: el, page: el.firstChild, sig: "", key: "", id: id, cache: new Map() };
     };
     extras.about = make("about", "about"); // DOM 順序＝畫面順序：關於 | 主頁… | 設定
     for (var i = 0; i < MAXCOLS; i++) panes.push(make(i));
@@ -118,40 +118,122 @@
 
   function paneBody(p) { return p.page.querySelector("main.body"); }
 
-  function saveScroll(p) {
+  var quiet = false; // 為 true 時（換語言、縮放視窗）新插入的內容不播進場動畫
+  var PAGE_CACHE = 8; // 每欄保留最近幾頁的畫面（返回時直接放回去，像原生 App 的導覽堆疊）
+
+  // 把目前這一頁的 DOM 收進快取（連同捲動位置），之後回到同一頁時直接放回，不重畫、圖片不重新解碼
+  function stash(p) {
+    if (!p.sig || !p.page.firstChild) return;
     var b = paneBody(p);
-    if (b && p.key) scrolls[p.id + "|" + p.key] = b.scrollTop;
+    var top = b ? b.scrollTop : 0;
+    if (p.key) scrolls[p.id + "|" + p.key] = top;
+    var col = p.page.querySelector(".col");
+    if (col) col.classList.remove("enter"); // 放回時不重播進場動畫
+    var frag = document.createDocumentFragment();
+    while (p.page.firstChild) frag.appendChild(p.page.firstChild);
+    p.cache.delete(p.sig);
+    p.cache.set(p.sig, { frag: frag, top: top });
+    if (p.cache.size > PAGE_CACHE) p.cache.delete(p.cache.keys().next().value);
   }
 
-  var quiet = false; // 為 true 時（換語言、縮放視窗）新插入的內容不播進場動畫
+  function headHtml(p, view, mode) {
+    var esc = App.util.esc;
+    var isExtra = typeof p.id === "string";
+    var brand = isExtra || mode === "n" || p.id === 0; // 窄螢幕每頁都有 KTL；多欄只有主頁欄與關於／設定欄有
+    return '<header class="top' + (brand ? "" : " sub") + '">' +
+      (brand ? '<h1 class="brand">' + (isExtra ? "KTL" : '<button class="brand-btn" data-go="about" aria-label="' + esc(App.i18n.tr("aAbout")) + '">KTL</button>') + "</h1>" : "") +
+      '<h2 class="ptitle">' + esc(view.title) + "</h2></header>";
+  }
+
+  // 新插入的內容：可點元素加上鍵盤焦點與角色；已在快取裡解碼好的圖片立刻顯示
+  function enhance(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-go]:not(button):not([tabindex])"), function (el) {
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("role", "button");
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("img.fade:not(.ok)"), function (im) {
+      if (im.complete && im.naturalWidth) im.classList.add("ok");
+    });
+  }
+  // 之後才載入完成的圖片淡入（load 事件不冒泡，用捕獲階段統一處理）
+  document.addEventListener("load", function (e) {
+    if (e.target.tagName === "IMG" && e.target.classList.contains("fade")) e.target.classList.add("ok");
+  }, true);
+  document.addEventListener("error", function (e) {
+    if (e.target.tagName === "IMG" && e.target.classList.contains("fade")) e.target.classList.add("ok");
+  }, true);
+
+  function setScrolled(p) {
+    var b = paneBody(p);
+    p.el.classList.toggle("scrolled", !!b && b.scrollTop > 4);
+  }
+  // 捲動時切換標題列的毛玻璃狀態（scroll 不冒泡，用捕獲階段；只在狀態改變時動 class）
+  document.addEventListener("scroll", function (e) {
+    var b = e.target;
+    if (!b.classList || !b.classList.contains("body")) return;
+    var el = b.closest(".pane");
+    if (!el) return;
+    var on = b.scrollTop > 4;
+    if (el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on);
+  }, { capture: true, passive: true });
 
   // 繪製單一欄；view 為 null 表示清空
   function paint(p, view, mode, dir) {
     var prefs = App.prefs.data;
     var sig = view ? [view.key, prefs.lang, mode].join("|") : "";
     if (sig === p.sig) return;
-    saveScroll(p);
+    var same = view && p.key === view.key; // 只是換語言／縮放：保留捲動位置
+    stash(p);
     p.sig = sig;
     if (!view) {
       p.key = "";
-      p.page.innerHTML = "";
       p.el.setAttribute("data-page", "other");
+      p.el.classList.remove("scrolled");
       return;
     }
-    var esc = App.util.esc;
-    var same = p.key === view.key; // 只是換語言／縮放：保留捲動位置
-    var isExtra = typeof p.id === "string";
-    var brand = isExtra || mode === "n" || p.id === 0; // 窄螢幕每頁都有 KTL；多欄只有主頁欄與關於／設定欄有
-    var head = '<header class="top' + (brand ? "" : " sub") + '">' +
-      (brand ? '<h1 class="brand">' + (isExtra ? "KTL" : '<button class="brand-btn" data-go="about" aria-label="' + esc(App.i18n.tr("aAbout")) + '">KTL</button>') + "</h1>" : "") +
-      '<h2 class="ptitle">' + esc(view.title) + "</h2></header>";
-    p.page.innerHTML = head + '<main class="body' + (view.cls ? " " + view.cls : "") + '"><div class="col">' + view.html + "</div></main>";
-    if (!quiet) p.page.querySelector(".col").classList.add("enter"); // 進場動畫只掛在新內容上
     p.key = view.key;
     p.el.setAttribute("data-page", view.page === "home" ? "home" : "other");
-    var b = paneBody(p);
+    var hit = p.cache.get(sig);
+    if (hit) {
+      p.cache.delete(sig);
+      p.page.appendChild(hit.frag);
+      p.want = hit.top; // 此時欄位還是 display:none，設 scrollTop 無效；等 show() 加上 data-active 後再還原
+      return;
+    }
+    p.page.innerHTML = headHtml(p, view, mode) + '<main class="body' + (view.cls ? " " + view.cls : "") + '"><div class="col">' + view.html + "</div></main>";
+    if (!quiet) p.page.querySelector(".col").classList.add("enter"); // 進場動畫只掛在新內容上
+    enhance(p.page);
     var saved = scrolls[p.id + "|" + view.key];
-    b.scrollTop = ((same || dir === "pop") && saved) ? saved : 0;
+    p.want = ((same || dir === "pop") && saved) ? saved : 0; // 同上：等欄位顯示後再還原
+  }
+
+  // ---- 換頁前先把新頁面的圖片載入並解碼好（最多等一小段時間），畫面出現時圖片已經在位 ----
+  var decoded = {};
+  var PRELOAD_MAX = 8, PRELOAD_WAIT = 280;
+  function imgsOf(html, out) {
+    var re = /<img src="([^"]+)"/g, m;
+    while ((m = re.exec(html)) && out.length < PRELOAD_MAX) out.push(m[1].replace(/&amp;/g, "&"));
+  }
+  function pendingImages(s) {
+    var cap = capacity(), L = App.router.count(s), list = [];
+    for (var i = cap >= 2 ? Math.max(0, L - cap) : L - 1; i < L; i++) {
+      var v = viewFor(i, s);
+      if (v) imgsOf(v.html, list);
+    }
+    return list.filter(function (src) { return !decoded[src]; });
+  }
+  function waitImages(srcs, ms) {
+    return new Promise(function (resolve) {
+      var left = srcs.length, done = false;
+      var finish = function () { if (!done) { done = true; resolve(); } };
+      var timer = setTimeout(finish, ms);
+      srcs.forEach(function (src) {
+        var im = new Image();
+        var ok = function () { decoded[src] = 1; if (--left === 0) { clearTimeout(timer); finish(); } };
+        im.src = src;
+        if (im.decode) im.decode().then(ok, ok); else { im.onload = ok; im.onerror = ok; }
+      });
+    });
   }
 
   function springEasing() {
@@ -205,6 +287,12 @@
       paint(p, view, mode, dir);
       if (view) p.el.setAttribute("data-active", "");
       else p.el.removeAttribute("data-active");
+      // 欄位已顯示，捲動位置此時才設得進去
+      if (view && p.want != null) {
+        paneBody(p).scrollTop = p.want;
+        setScrolled(p);
+        p.want = null;
+      }
       p.el.classList.toggle("has-bar", !!view); // 每個可見欄都在底部列上方結束
     };
     panes.forEach(function (p, i) {
@@ -220,7 +308,12 @@
     }
     if (before) flip(before);
     fitText();
+    // 畫面上有影片按鈕：先在背景暖機 YouTube，點下去就能更快開始播放
+    if (App.player && App.player.warm && document.querySelector("#app .pane[data-active] [data-play]")) App.player.warm();
+    var hooks = afterRender.splice(0);
+    hooks.forEach(function (f) { f(); });
   }
+  var afterRender = [];
 
   // 加入主畫面卡片：每句一行，太長就縮小字級（以倍率 --fit 表示，隨欄寬等比縮放），各語言行數一致
   function fitText() {
@@ -240,9 +333,23 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitText);
   window.addEventListener("resize", fitText);
 
+  var token = 0;
+  var instantNext = false; // 跟手返回手勢已經把畫面滑好了，下一次繪製不再播轉場
   function render(opts) {
-    quiet = !!(opts && opts.quiet);
+    var q = !!(opts && opts.quiet), noflip = !!(opts && opts.noflip);
     var dir = App.router.takeDirection();
+    if (instantNext) { instantNext = false; dir = null; noflip = true; }
+    var my = ++token;
+    var go = function () {
+      if (my !== token) return; // 等圖片期間又換頁了，只畫最新的
+      quiet = q;
+      run(dir, noflip);
+    };
+    var srcs = pendingImages(App.router.state());
+    if (srcs.length) waitImages(srcs, PRELOAD_WAIT).then(go); else go();
+  }
+
+  function run(dir, noflip) {
     if (dir && !isWide() && document.startViewTransition) {
       var root = document.documentElement;
       root.dataset.move = dir;
@@ -257,9 +364,113 @@
       var done = function () { delete root.dataset.move; };
       t.finished.then(done, done);
     } else {
-      doRender(dir, !!(opts && opts.noflip));
+      doRender(dir, noflip);
     }
   }
 
-  App.shell = { render: render, barState: barState, isWide: isWide, capacity: capacity };
+  // ---- 窄螢幕的跟手返回手勢：頁面 1:1 跟著手指走，下面露出上一頁，可中途取消 ----
+  var swipe = null;
+  function backState(s) {
+    if (s.sheet) return { stack: s.stack, sheet: null, q: s.q };
+    return { stack: s.stack.slice(0, -1), sheet: null, q: s.q };
+  }
+  function visiblePane(s) {
+    if (s.sheet) return extras[s.sheet];
+    return panes[App.router.count(s) - 1];
+  }
+  function swipeBegin() {
+    if (!built || isWide()) return false;
+    var s = App.router.state();
+    var cur = visiblePane(s);
+    var target = backState(s);
+    var idx = App.router.count(target) - 1;
+    var view = viewFor(idx, target);
+    if (!cur || !view) return false;
+    var tp = panes[idx];
+    var sig = [view.key, App.prefs.data.lang, "n"].join("|");
+    var under = document.createElement("section");
+    under.className = "pane under";
+    under.setAttribute("data-active", "");
+    under.setAttribute("data-page", view.page === "home" ? "home" : "other");
+    under.setAttribute("aria-hidden", "true");
+    var page = document.createElement("div");
+    page.className = "page";
+    under.appendChild(page);
+    var top = 0;
+    if (tp.sig === sig && tp.page.firstChild) { // 上一頁還掛在 DOM 上（例如設定頁蓋住的那頁）
+      page.appendChild(cloneKids(tp.page));
+      var tb = paneBody(tp); top = tb ? tb.scrollTop : 0;
+    } else if (tp.cache.has(sig)) {
+      var hit = tp.cache.get(sig);
+      page.appendChild(hit.frag.cloneNode(true));
+      top = hit.top;
+    } else {
+      page.innerHTML = headHtml(tp, view, "n") + '<main class="body' + (view.cls ? " " + view.cls : "") + '"><div class="col">' + view.html + "</div></main>";
+      top = scrolls[tp.id + "|" + view.key] || 0;
+    }
+    under.classList.add("has-bar");
+    document.getElementById("app").appendChild(under);
+    var ub = under.querySelector("main.body");
+    if (ub) ub.scrollTop = top;
+    if (ub && ub.scrollTop > 4) under.classList.add("scrolled");
+    Array.prototype.forEach.call(under.querySelectorAll("img.fade"), function (im) { im.classList.add("ok"); });
+    cur.el.classList.add("swiping");
+    swipe = { cur: cur.el, under: under, w: window.innerWidth };
+    return true;
+  }
+  function cloneKids(node) {
+    var f = document.createDocumentFragment();
+    Array.prototype.forEach.call(node.childNodes, function (c) { f.appendChild(c.cloneNode(true)); });
+    return f;
+  }
+  function swipeStyle(x) {
+    var w = swipe.w, k = Math.max(0, Math.min(1, x / w));
+    swipe.cur.style.transform = "translate3d(" + x + "px,0,0)";
+    swipe.under.style.transform = "translate3d(" + (-0.3 * w * (1 - k)) + "px,0,0)";
+    swipe.under.style.filter = "brightness(" + (0.7 + 0.3 * k) + ")";
+  }
+  function swipeMove(x) {
+    if (!swipe) return;
+    swipe.x = Math.max(0, x);
+    swipeStyle(swipe.x);
+  }
+  function swipeEnd(commit, velocity) {
+    if (!swipe) return;
+    var sw = swipe, w = sw.w, x = sw.x || 0;
+    var to = commit ? w : 0;
+    var remain = Math.abs(to - x);
+    var dur = Math.max(180, Math.min(420, remain / Math.max(0.6, Math.abs(velocity || 0)) ));
+    var ease = springEasing();
+    var k0 = x / w, k1 = commit ? 1 : 0;
+    var opts = { duration: dur, easing: ease, fill: "forwards" };
+    var a1, a2;
+    try {
+      a1 = sw.cur.animate([{ transform: "translate3d(" + x + "px,0,0)" }, { transform: "translate3d(" + to + "px,0,0)" }], opts);
+      a2 = sw.under.animate([
+        { transform: "translate3d(" + (-0.3 * w * (1 - k0)) + "px,0,0)", filter: "brightness(" + (0.7 + 0.3 * k0) + ")" },
+        { transform: "translate3d(" + (-0.3 * w * (1 - k1)) + "px,0,0)", filter: "brightness(" + (0.7 + 0.3 * k1) + ")" }
+      ], opts);
+    } catch (e) { a1 = a2 = null; }
+    var cleanup = function () {
+      if (a1) a1.cancel();
+      if (a2) a2.cancel();
+      sw.cur.style.transform = "";
+      sw.cur.classList.remove("swiping");
+      sw.under.remove();
+    };
+    var finish = function () {
+      if (!commit) { cleanup(); swipe = null; return; }
+      // 畫面已經滑到上一頁：真正換頁時不再播轉場，畫好之後才移除暫時的上一頁
+      afterRender.push(function () { cleanup(); });
+      instantNext = true;
+      swipe = null;
+      App.router.back();
+    };
+    if (a1) a1.finished.then(finish, finish); else finish();
+  }
+
+  App.shell = {
+    render: render, barState: barState, isWide: isWide, capacity: capacity, enhance: enhance,
+    swipeBegin: swipeBegin, swipeMove: swipeMove, swipeEnd: swipeEnd
+  };
 })();

@@ -6,7 +6,7 @@
     if (!(q || "").trim()) return ""; /* 還沒輸入就什麼都不顯示 */
     const ids = App.model.search(q || "");
     return ids.length
-      ? `<div class="widgets">${ids.map(App.views.list.card).join("")}</div>`
+      ? App.views.list.grid(ids) /* 與清單頁相同的分塊 */
       : `<p class="empty">${esc(App.i18n.tr("noResult"))}</p>`;
   }
 

@@ -83,45 +83,84 @@
     act(t.getAttribute("data-go"), pane ? +pane.getAttribute("data-idx") : 0);
   });
 
+  // 搜尋：注音／日文輸入組字中不重畫，組完字或停頓 120ms 後才更新結果
+  var searchTimer = 0;
+  function runSearch(t) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      var q = t.value;
+      R.replaceQuery(q);
+      var pane = t.closest(".pane");
+      var box = pane && pane.querySelector(".results");
+      if (box) { box.innerHTML = App.views.search.results(q); App.shell.enhance(box); }
+    }, 120);
+  }
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t.classList || !t.classList.contains("search-input")) return;
-    var q = t.value;
-    R.replaceQuery(q);
-    var pane = t.closest(".pane");
-    var box = pane && pane.querySelector(".results");
-    if (box) box.innerHTML = App.views.search.results(q);
+    if (e.isComposing) return;
+    runSearch(t);
+  });
+  document.addEventListener("compositionend", function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains("search-input")) runSearch(t);
   });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && App.player.isOpen()) { App.player.close(); return; }
     if (e.key === "Escape" && R.state().sheet) { R.closeSettings(); return; }
-    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("search-input")) e.target.blur();
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("search-input")) { e.target.blur(); return; }
+    // 鍵盤：卡片等非按鈕的可點元素也能用 Enter／空白鍵開啟
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-go]:not(button)")) {
+      e.preventDefault();
+      e.target.click();
+    }
   });
 
   document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
   document.addEventListener("touchstart", function () {}, { passive: true });
 
-  // 單欄：從螢幕左半邊向右滑 ＝ 返回（最左 24px 留給瀏覽器自己的邊緣返回手勢）
-  var swipe = null;
+  // 單欄：從螢幕左半邊向右滑 ＝ 返回。頁面跟著手指 1:1 移動、露出上一頁，放手時依距離或速度決定完成或取消
+  // （最左 24px 留給瀏覽器自己的邊緣返回手勢）
+  var sw = null;
   document.addEventListener("touchstart", function (e) {
     var t = e.touches[0];
-    swipe = (e.touches.length === 1 && !App.player.isOpen() && !App.shell.isWide() && t.clientX >= 24 && t.clientX <= window.innerWidth / 2)
-      ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
-  }, { passive: true });
-  document.addEventListener("touchcancel", function () { swipe = null; }, { passive: true });
-  document.addEventListener("touchend", function (e) {
-    if (!swipe) return;
-    var t = e.changedTouches[0];
-    var dx = t.clientX - swipe.x;
-    var dy = t.clientY - swipe.y;
-    var fast = dx / Math.max(1, Date.now() - swipe.t) > 0.5; // px/ms
-    swipe = null;
-    if (dx < 70 || Math.abs(dy) > dx * 0.6 || !(dx > 110 || fast)) return;
+    sw = null;
+    if (e.touches.length !== 1 || App.player.isOpen() || App.shell.isWide()) return;
+    if (t.clientX < 24 || t.clientX > window.innerWidth / 2) return;
+    if (e.target.closest && e.target.closest("input, .range, [data-no-swipe]")) return;
     var st = App.shell.barState(R.state(), false);
-    if (st.left === "back") R.back();
-    else if (st.left === "home" && !st.leftDim) R.go(R.HOME, "pop");
+    if (!(st.left === "back" || (st.left === "home" && !st.leftDim))) return;
+    sw = { x: t.clientX, y: t.clientY, on: false, lx: t.clientX, lt: e.timeStamp, v: 0 };
   }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!sw) return;
+    var t = e.touches[0];
+    var dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (dx <= 0 || Math.abs(dy) > dx * 0.8 || !App.shell.swipeBegin()) { sw = null; return; }
+      sw.on = true;
+      sw.x = t.clientX; // 從判定開始的位置起算，頁面不會突然跳一段
+    }
+    e.preventDefault();
+    var dt = e.timeStamp - sw.lt;
+    if (dt > 0) sw.v = 0.7 * ((t.clientX - sw.lx) / dt) + 0.3 * sw.v;
+    sw.lx = t.clientX; sw.lt = e.timeStamp;
+    App.shell.swipeMove(t.clientX - sw.x);
+  }, { passive: false });
+  function swipeStop(e, cancel) {
+    if (!sw) return;
+    var g = sw; sw = null;
+    if (!g.on) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - g.x;
+    if (e.timeStamp - g.lt > 80) g.v = 0; // 停住一下才放手：不算甩
+    var commit = !cancel && (dx > window.innerWidth * 0.4 || (g.v > 0.35 && dx > 20));
+    App.shell.swipeEnd(commit, g.v);
+  }
+  document.addEventListener("touchend", function (e) { swipeStop(e, false); }, { passive: true });
+  document.addEventListener("touchcancel", function (e) { swipeStop(e, true); }, { passive: true });
 
   App.prefs.apply();
   window.addEventListener("hashchange", function () { App.shell.render(); });
@@ -134,4 +173,9 @@
   });
   App.shell.render();
   if (window.ktlSplash) window.ktlSplash.done();
+
+  // 打包後的版本（dist/）才註冊離線快取；開發時直接開 web/ 不受快取影響
+  if ("serviceWorker" in navigator && document.documentElement.hasAttribute("data-sw") && location.protocol !== "file:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
 })();

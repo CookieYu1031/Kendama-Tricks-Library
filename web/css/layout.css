@@ -1,5 +1,6 @@
 /* 版面：窗格、標題列、內容區、底部列定位、窄／寬螢幕切換 */
 #app {
+  position: relative;
   height: 100dvh;
   display: flex;
   justify-content: center;
@@ -24,10 +25,25 @@
 
 /* 標題列：KTAP 固定在「主頁欄」左上角、其他標題固定在各欄右上角，距離固定 */
 .top {
-  position: relative;
-  flex: none;
+  --top-h: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104);
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104);
+  height: var(--top-h);
+  pointer-events: none;
+  background: rgba(89, 89, 89, 0);
+  box-shadow: 0 .5px 0 rgba(255, 255, 255, 0);
+  transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
+}
+.top > * { pointer-events: auto; }
+/* 內容捲到標題列底下時：標題列變成半透明毛玻璃＋底部細線，內容在後面模糊透出 */
+.pane.scrolled .top {
+  background: rgba(89, 89, 89, .72);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 .5px 0 rgba(255, 255, 255, .14);
 }
 .brand {
   position: absolute;
@@ -54,6 +70,8 @@
 /* 內容區：各欄獨立上下捲動，無左右捲動；捲軸細、淺灰、圓角 */
 .body {
   flex: 1;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104); /* 讓出疊在上方的標題列 */
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -125,4 +143,23 @@
   html, body, #app { height: 100lvh; }
   .barfix { bottom: calc(100dvh - 100lvh); }
   #player { bottom: calc(100dvh - 100lvh); }
+}
+
+/* 跟手返回：目前頁面跟著手指移動（帶陰影），上一頁在下面稍微偏左、偏暗，隨進度回到原位 */
+.pane.under {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--bg);
+}
+.pane.swiping {
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: -10px 0 28px rgba(0, 0, 0, .35);
+  will-change: transform;
 }

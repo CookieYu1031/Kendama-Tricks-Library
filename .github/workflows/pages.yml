@@ -1,4 +1,4 @@
-# 推到 main 就自動：產生 web/data.js 與 web/img/，再把 web/ 發佈到 GitHub Pages
+# 推到 main 就自動：產生資料與縮圖、合併檔案並加版本號（dist/），再發佈到 GitHub Pages
 name: 發佈網站
 
 on:
@@ -26,15 +26,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: 安裝縮圖套件
+        run: pip install pillow
       - name: 產生網站資料
         run: python scripts/build.py
         env:
           PYTHONIOENCODING: utf-8
       - name: 確認產生檔存在
-        run: test -s web/data.js
+        run: test -s web/data.js && test -s dist/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

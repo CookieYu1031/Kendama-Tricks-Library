@@ -181,7 +181,17 @@
   if (window.screen.orientation && window.screen.orientation.addEventListener) window.screen.orientation.addEventListener("change", function () { setTimeout(layout, 60); });
   layout();
 
+  // 畫面上出現影片按鈕時先暖機：預先連線並載入 IFrame API，點下去時少等一段
+  var warmed = false;
+  function warm() {
+    if (warmed || location.protocol === "file:") return;
+    warmed = true;
+    var idle = window.requestIdleCallback || function (f) { setTimeout(f, 300); };
+    idle(function () { loadApi(function () {}); });
+  }
+
   App.player = {
+    warm: warm,
     open: open,
     close: close,
     isOpen: function () { return opened; },

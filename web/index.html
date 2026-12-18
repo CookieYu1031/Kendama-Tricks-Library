@@ -25,9 +25,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/widgets.css">
@@ -43,23 +40,24 @@
 <link rel="stylesheet" href="css/motion.css">
 <style>
 #splash{position:fixed;inset:0;z-index:100;background:#595959;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .4s ease}
-#splash b{font:900 56px/1 "Noto Sans TC",system-ui,sans-serif;color:#fff;letter-spacing:.02em}
+#splash b{font:900 56px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#fff;letter-spacing:.02em}
 #splash i{display:block;width:140px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
-#splash i::after{content:"";display:block;height:100%;width:var(--p,6%);background:#fff;border-radius:2px;transition:width .3s ease}
+#splash i::after{content:"";display:block;height:100%;width:6%;background:#fff;border-radius:2px;transition:width 1.6s cubic-bezier(.1,.7,.2,1)}
+#splash.go i::after{width:72%}
+#splash.end i::after{width:100%;transition-duration:.25s}
 #splash.out{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="splash"><b>KTL</b><i></i></div>
 <script>
-/* 載入畫面：每載入完一支腳本就前進一段；主程式畫好後（且字型就緒或逾時）才淡出 */
+/* 載入畫面：進度條先平順前進到七成，主程式畫好且字型就緒（最多等 1.2 秒）後補滿並淡出 */
 (function(){
-  var s=document.getElementById("splash"),n=0,EXPECT=21,gone=false;
-  function set(p){s.style.setProperty("--p",Math.min(100,p)+"%");}
-  window.addEventListener("load",function(){n++;set(8+n/EXPECT*80);},true);
-  function hide(){if(gone)return;gone=true;set(100);setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},450);},220);}
+  var s=document.getElementById("splash"),gone=false;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add("go");});});
+  function hide(){if(gone)return;gone=true;s.classList.add("end");setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},420);},260);}
   window.ktlSplash={done:function(){
-    var t=setTimeout(hide,1800);
+    var t=setTimeout(hide,1200);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){clearTimeout(t);hide();});
   }};
   setTimeout(hide,9000);

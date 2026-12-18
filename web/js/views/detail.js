@@ -12,7 +12,7 @@
     const names = ORDER.map((l) => [l, val[l]])
       .map(([l, v]) => `<div class="name"><span>${l}</span><strong>${esc(pick(v))}</strong></div>`).join("");
 
-    const hero = t.image ? `<img src="${esc(t.image)}" alt="">` : "";
+    const hero = t.image ? `<img src="${esc(t.image)}" class="fade" alt="" decoding="async">` : "";
     const vids = [];
     for (let i = 0; i < 4; i++) {
       const v = (t.videos || [])[i];

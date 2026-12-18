@@ -15,7 +15,7 @@
     const areas = window.KTAP.areas;
     const svg = window.kendama({
       color: (id) => (id ? App.colors.of(id) : App.colors.WOOD),
-      wrap: (id, shape) => (App.model.hasTricks(id) ? `<a class="part" data-go="tag:${esc(id)}">${shape}</a>` : shape),
+      wrap: (id, shape) => (App.model.hasTricks(id) ? `<a class="part" data-go="tag:${esc(id)}" aria-label="${esc(App.i18n.areaName(areas[id]))}">${shape}</a>` : shape),
     });
     const tag = (cls, id, tint, col, row) => {
       const style = `--tint:${esc(tint)};grid-column:${col};grid-row:${row}`;
