@@ -1,0 +1,26 @@
+/* 搜尋頁：搜尋列與輸入框 */
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  height: calc(var(--u) * 56);
+  padding: 0 calc(var(--u) * 20);
+  margin-bottom: calc(var(--u) * 15);
+  border-radius: 999px;
+  background: var(--card);
+}
+.searchbar svg { width: calc(var(--u) * 28); height: calc(var(--u) * 28); flex: none; }
+.search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, calc(var(--u) * 20));
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-input::placeholder { color: var(--ink-dim); opacity: 1; }
+.search-input::-webkit-search-cancel-button { display: none; }

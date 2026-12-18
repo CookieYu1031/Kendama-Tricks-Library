@@ -1,0 +1,44 @@
+/* 底部列：圓形按鈕與三分頁膠囊 */
+.barslot { flex: none; }
+.bar {
+  width: calc(var(--u) * 460);
+  margin: 0 auto;
+  padding: calc(var(--u) * 14) calc(var(--u) * 28) calc(env(safe-area-inset-bottom, 0px) + var(--u) * 28);
+  display: grid;
+  grid-template-columns: calc(var(--u) * 58) 1fr calc(var(--u) * 58);
+  gap: calc(var(--u) * 25);
+  align-items: center;
+}
+.round {
+  width: calc(var(--u) * 58);
+  height: calc(var(--u) * 58);
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.round svg { width: 56%; height: 56%; }
+.round.dim { background: var(--card-dim); color: var(--ink-dim); }
+.round-gap { width: calc(var(--u) * 58); height: calc(var(--u) * 58); }
+.tabs {
+  height: calc(var(--u) * 58);
+  border-radius: 999px;
+  background: var(--card);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  text-align: center;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: calc(var(--u) * 30);
+  font-weight: 700;
+  line-height: 1;
+}
+.tab.icon svg { width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
+.tab.dim { color: var(--ink-dim); }
+.tab.off { opacity: .22; pointer-events: none; }

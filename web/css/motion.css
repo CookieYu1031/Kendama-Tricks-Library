@@ -1,0 +1,23 @@
+/* 動態：窄螢幕頁面轉場與減少動態偏好 */
+@media (max-width: 999.98px) {
+  ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--spring); }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .45s;
+    animation-timing-function: var(--spring);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+  html[data-move="push"]::view-transition-old(root) { animation-name: ktap-out-left; }
+  html[data-move="push"]::view-transition-new(root) { animation-name: ktap-in-right; }
+  html[data-move="pop"]::view-transition-old(root) { animation-name: ktap-out-right; z-index: 1; }
+  html[data-move="pop"]::view-transition-new(root) { animation-name: ktap-in-left; }
+}
+@keyframes ktap-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes ktap-out-left { from { transform: translateX(0); } to { transform: translateX(-28%); } }
+@keyframes ktap-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes ktap-in-left { from { transform: translateX(-28%); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .press, .press:active { transition: none; transform: none; }
+}

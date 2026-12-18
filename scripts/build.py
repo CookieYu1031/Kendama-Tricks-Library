@@ -3,6 +3,7 @@ import json
 import shutil
 import sys
 
+import exams
 import sync
 
 WEB = sync.ROOT / "web"
@@ -49,7 +50,8 @@ def build():
         out_areas[aid] = {**{k: sync.get(a["front"], k) for k in ("tw", "jp", "en")},
                           "sections": sections}
 
-    data = json.dumps({"areas": out_areas, "tricks": out_tricks},
+    data = json.dumps({"areas": out_areas, "tricks": out_tricks,
+                       "exams": exams.parse(tricks)},
                       ensure_ascii=False, indent=1)
     (WEB / "data.js").write_text(f"window.KTAP = {data};\n", encoding="utf-8", newline="\n")
 

@@ -1,0 +1,67 @@
+/* 基礎：變數、重置、字體、通用元件（press / off / empty / rule） */
+:root {
+  --bg: #595959;
+  --card: #7f7f7f;
+  --card-dim: #626262;
+  --ink: #fff;
+  --ink-dim: rgba(255, 255, 255, .4);
+  --line-soft: rgba(0, 0, 0, .22);
+  --r: calc(var(--u) * 24);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+  --u: calc(100cqw / 460);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  font-family: "Noto Sans TC", "Noto Sans JP", system-ui, sans-serif;
+  font-weight: 400;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:root:lang(ja) body { font-family: "Noto Sans JP", "Noto Sans TC", system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+img { -webkit-user-drag: none; }
+.name strong, .note-text, input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.press { transition: transform .35s var(--spring); }
+.press:active { transform: scale(.96); transition-duration: .08s; }
+.off { opacity: .35; pointer-events: none; }
+
+.empty {
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: calc(var(--u) * 19);
+  padding: calc(var(--u) * 40) 0;
+}
+hr.rule {
+  border: 0;
+  height: 1px;
+  background: #fff;
+  margin: calc(var(--u) * 14) calc(var(--u) * 14);
+}

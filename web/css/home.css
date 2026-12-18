@@ -1,0 +1,61 @@
+/* 首頁：劍玉示意圖、部位標籤膠囊、類型晶片 */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 460 / 595;
+}
+.diagram { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.diagram .fill { fill: var(--tint); }
+.diagram .outline {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.diagram .string {
+  stroke: #000;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.diagram .hit { stroke: transparent; stroke-width: 36; }
+.diagram .dot { fill: #000; }
+.diagram .marker { fill: rgba(0, 0, 0, .14); stroke: #000; stroke-width: 3; }
+.diagram .part { cursor: pointer; outline: none; }
+.diagram .part:active .fill { filter: brightness(.88); }
+
+.pill, .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--u) * 91);
+  height: calc(var(--u) * 34);
+  border-radius: 999px;
+  background: var(--tint);
+  color: #000;
+  font-size: calc(var(--u) * 17);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.pill.press:active { transform: translate(-50%, -50%) scale(.96); }
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -4);
+}
+:root:lang(en) .pill, :root:lang(en) .chip { font-size: calc(var(--u) * 14); }
+.types {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(var(--u) * 11.7);
+  row-gap: calc(var(--u) * 10);
+  margin: 0 calc(var(--u) * 28.5) 0 calc(var(--u) * 32.5);
+}
+.chip { width: 100%; }

@@ -1,0 +1,54 @@
+/* 檢定：單位／級別格線與格子編號浮水印 */
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--u) * 15);
+}
+.org, .lv {
+  background: var(--card);
+  border-radius: var(--r);
+  height: calc(var(--u) * 88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+}
+.org {
+  font-size: calc(var(--u) * 44);
+  font-weight: 900;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.lv {
+  font-size: calc(var(--u) * 18);
+  line-height: 1.2;
+  padding: 0 calc(var(--u) * 4);
+  overflow-wrap: anywhere;
+}
+:root:lang(en) .org { font-size: calc(var(--u) * 34); }
+:root:lang(en) .lv { font-size: calc(var(--u) * 15); }
+.sect {
+  aspect-ratio: 1;
+  background: var(--card);
+  border-radius: var(--r);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--u) * 72);
+  font-weight: 900;
+}
+.slot .no {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a6a6a6;
+  font-size: calc(var(--u) * 110);
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1;
+}
+.slot img, .slot b { z-index: 1; }
+.card b.plain { font-size: calc(var(--u) * 22); }

@@ -1,0 +1,38 @@
+/* 招式詳情頁：三語名稱、圖片、四個影片格、標籤與備註、延伸招。 */
+(() => {
+  const { esc, pick } = App.util;
+
+  function detail(id) {
+    const t = window.KTAP.tricks[id];
+    const title = App.i18n.tr("pageDetail");
+    if (!t) return { key: "trick:" + id, title, html: `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
+
+    const names = [["TW", t.tw], ["JP", t.jp], ["EN", t.en]]
+      .map(([l, v]) => `<div class="name"><span>${l}</span><strong>${esc(pick(v))}</strong></div>`).join("");
+
+    const hero = t.image ? `<img src="${esc(t.image)}" alt="">` : "";
+    const vids = [];
+    for (let i = 0; i < 4; i++) {
+      const v = (t.videos || [])[i];
+      if (v && v.url) {
+        const label = v.title ? `<span>${esc(v.title)}</span>` : "";
+        vids.push(`<a class="video press" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${App.icons.platform(v.url)}${label}</a>`);
+      } else vids.push('<span class="video empty"></span>');
+    }
+
+    const tags = (t.tags || []).filter(Boolean);
+    const tagHtml = tags.length
+      ? `<div class="tags">${tags.map((g) => `<span class="tag">#${esc(String(g).replace(/^#/, ""))}</span>`).join("")}</div>` : "";
+    const noteHtml = t.note ? `<p class="note-text">${esc(t.note)}</p>` : "";
+    const meta = tagHtml || noteHtml ? `<div class="meta">${tagHtml}${noteHtml}</div>` : "";
+
+    const ext = (t.ext || []).filter((e) => window.KTAP.tricks[e]);
+    const extHtml = ext.length ? `<hr class="rule"><div class="grid">${ext.map(App.views.list.card).join("")}</div>` : "";
+
+    const html = `<div class="names">${names}</div>` +
+      `<div class="media"><div class="hero">${hero}</div>${vids.join("")}</div>` + meta + extHtml;
+    return { key: "trick:" + id, title, html };
+  }
+
+  App.views.detail = detail;
+})();
