@@ -88,8 +88,8 @@
         (dim ? " disabled" : "") + ">" + ic + "</button>";
     }
     h += '<div class="tabs">' +
-      '<span class="tab off' + d(st.info) + '">' + App.util.esc(tr("barInfo")) + "</span>" +
-      '<button class="tab' + d(st.exam) + '" data-go="exam">' + App.util.esc(tr("barExam")) + "</button>" +
+      '<span class="tab icon off' + d(st.info) + '" role="img" aria-label="' + App.util.esc(tr("barInfo")) + '">' + I.info + "</span>" +
+      '<button class="tab icon' + d(st.exam) + '" data-go="exam" aria-label="' + App.util.esc(tr("barExam")) + '">' + I.exam + "</button>" +
       '<button class="tab icon' + d(st.search) + '" data-go="search" aria-label="' + App.util.esc(tr("aSearch")) + '">' + I.search + "</button>" +
       "</div>";
     h += '<button class="round press' + d(st.gear) + '" data-go="settings" aria-label="' + App.util.esc(tr("aSettings")) + '">' + I.gear + "</button>";
@@ -219,7 +219,26 @@
       if (App.player && App.player.sync) App.player.sync();
     }
     if (before) flip(before);
+    fitText();
   }
+
+  // 加入主畫面卡片：每句一行，太長就縮小字級（以倍率 --fit 表示，隨欄寬等比縮放），各語言行數一致
+  function fitText() {
+    Array.prototype.forEach.call(document.querySelectorAll(".install p"), function (p) {
+      var h = p.parentNode.querySelector("h3");
+      if (h) { // 標題要避開右上角的 + 圖示
+        h.style.setProperty("--fith", "1");
+        var ha = h.clientWidth;
+        if (ha > 0 && h.scrollWidth > ha) h.style.setProperty("--fith", String(Math.floor((ha / h.scrollWidth) * 100) / 100));
+      }
+      p.style.setProperty("--fit", "1");
+      var avail = p.clientWidth, widest = 0;
+      Array.prototype.forEach.call(p.querySelectorAll(".ln"), function (l) { widest = Math.max(widest, l.scrollWidth); });
+      if (avail > 0 && widest > avail) p.style.setProperty("--fit", String(Math.floor((avail / widest) * 100) / 100));
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitText);
+  window.addEventListener("resize", fitText);
 
   function render(opts) {
     quiet = !!(opts && opts.quiet);

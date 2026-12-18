@@ -27,7 +27,7 @@
     const meta = tagHtml || noteHtml ? `<div class="meta w-1x4">${tagHtml}${noteHtml}</div>` : "";
 
     const ext = (t.ext || []).filter((e) => window.KTAP.tricks[e]);
-    const extHtml = ext.length ? `<hr class="rule"><div class="widgets">${ext.map(App.views.list.card).join("")}</div>` : "";
+    const extHtml = ext.length ? `<hr class="rule"><h4 class="cap">${esc(App.i18n.tr("extTitle"))}</h4><div class="widgets">${ext.map(App.views.list.card).join("")}</div>` : "";
 
     const html = `<div class="widgets"><div class="names w-2x4">${names}</div>` +
       `<div class="hero w-2x2">${hero}</div>${vids.join("")}${meta}</div>` + extHtml;

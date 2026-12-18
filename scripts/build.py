@@ -13,8 +13,13 @@ def build():
     areas, tricks = sync.load()
 
     images = {}
-    shutil.rmtree(WEB / "img", ignore_errors=True)
-    (WEB / "img").mkdir(parents=True)
+    # 不整個刪掉資料夾再重建（OneDrive 等程式鎖住資料夾時會失敗），只清掉裡面的舊檔
+    (WEB / "img").mkdir(parents=True, exist_ok=True)
+    for old in (WEB / "img").iterdir():
+        try:
+            old.unlink()
+        except OSError:
+            pass
     for p in sorted(sync.IMAGES.rglob("*")):
         if p.suffix.lower() in (".svg", ".png") and p.stem in tricks:
             shutil.copyfile(p, WEB / "img" / p.name)

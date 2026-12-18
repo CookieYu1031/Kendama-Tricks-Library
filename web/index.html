@@ -41,8 +41,30 @@
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/player.css">
 <link rel="stylesheet" href="css/motion.css">
+<style>
+#splash{position:fixed;inset:0;z-index:100;background:#595959;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .4s ease}
+#splash b{font:900 56px/1 "Noto Sans TC",system-ui,sans-serif;color:#fff;letter-spacing:.02em}
+#splash i{display:block;width:140px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+#splash i::after{content:"";display:block;height:100%;width:var(--p,6%);background:#fff;border-radius:2px;transition:width .3s ease}
+#splash.out{opacity:0;pointer-events:none}
+</style>
 </head>
 <body>
+<div id="splash"><b>KTL</b><i></i></div>
+<script>
+/* 載入畫面：每載入完一支腳本就前進一段；主程式畫好後（且字型就緒或逾時）才淡出 */
+(function(){
+  var s=document.getElementById("splash"),n=0,EXPECT=21,gone=false;
+  function set(p){s.style.setProperty("--p",Math.min(100,p)+"%");}
+  window.addEventListener("load",function(){n++;set(8+n/EXPECT*80);},true);
+  function hide(){if(gone)return;gone=true;set(100);setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},450);},220);}
+  window.ktlSplash={done:function(){
+    var t=setTimeout(hide,1800);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){clearTimeout(t);hide();});
+  }};
+  setTimeout(hide,9000);
+})();
+</script>
 <div id="app"></div>
 <script src="data.js"></script>
 <script src="js/config.js"></script>

@@ -1,7 +1,7 @@
 /* 關於／設定：與其他頁相同的一般欄（關於排在最左、設定排在最右），內容底部對齊 */
 .pane[data-kind] .body .col { min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
 .pane[data-kind] .author,
-.pane[data-kind] .widgets.bottom { margin-top: auto; padding-top: var(--gap); }
+.pane[data-kind] .bottom { margin-top: auto; padding-top: var(--gap); }
 
 /* 主頁左上的 KTL：點擊在最左側加開「關於」欄 */
 .brand-btn {
@@ -27,3 +27,21 @@
 /* 設定：KENDAMA101 卡（白色粗體店名、灰色箭頭） */
 .collab h3 { color: #fff; font-size: calc(var(--u) * 36); }
 .collab p { font-size: calc(var(--u) * 22); }
+
+/* 小標題：指示句（可由設定「減少文字」隱藏）與分類標題 */
+.hint, .cap { margin: 0; font-size: calc(var(--u) * 18); line-height: 1.4; color: rgba(255, 255, 255, .6); font-weight: 400; }
+.hint { margin-bottom: calc(var(--u) * 14); }
+.body.home .hint { padding: 0 calc(var(--u) * 36); margin-bottom: calc(var(--u) * 16); }
+.cap { margin: calc(var(--u) * 6) 0 calc(var(--u) * 8) calc(var(--u) * 6); }
+.cap:first-child { margin-top: 0; }
+.rule + .cap { margin-top: calc(var(--u) * 4); }
+html[data-text="less"] .desc { display: none; }
+
+/* 加入主畫面卡片：每句固定一行，必要時由 JS 設定 --fit 縮小字級，語言切換後行數不變 */
+.install p { font-size: calc(var(--u) * 20 * var(--fit, 1)); }
+.install .ln { display: block; white-space: nowrap; }
+.install h3 { font-size: calc(var(--u) * 36 * var(--fith, 1)); white-space: nowrap; max-width: calc(100% - var(--u) * 130); }
+
+/* 英文字母下緣（g、y、p）不被切掉：有裁切的文字容器加高行高並補底部空間 */
+.ptitle, .card b, .video span, .org { line-height: 1.35; padding-bottom: .16em; }
+.org { line-height: 1.3; }

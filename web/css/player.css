@@ -62,7 +62,7 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
 #player[data-mode="portrait"] {
   --u: calc(min(100vw, 460px) / 460);
   display: flex; flex-direction: column; justify-content: center;
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24 + var(--u) * 58 + 16px);
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--u) * 14) + var(--u) * 58 + 16px);
 }
 #player[data-mode="portrait"] .pl-stage { position: static; display: block; container-type: normal; width: 100%; pointer-events: none; }
 #player[data-mode="portrait"] .pl-box { width: 100%; }
@@ -74,19 +74,22 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
 }
 .pl-under { display: contents; }
 
-/* 手機橫向：專屬介面，影片盡量放大；滑條＋鏡像一組貼最邊、靠下；工具欄隱藏，右上角 ×（左撇子時在右側、× 下方） */
-#player[data-mode="land"] { --edge: 6px; }
+/* 手機橫向：專屬介面。影片置中、盡量放大；× 在右上，滑條＋鏡像一組靠右下；
+   離螢幕邊緣留出空間（含瀏海／圓角安全區），不會被手機倒角卡到 */
+#player[data-mode="land"] {
+  --side: calc(max(env(safe-area-inset-right, 0px), env(safe-area-inset-left, 0px)) + 24px);
+  --vert: calc(max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 18px);
+}
 #player[data-mode="land"] .pl-scrim { background: #000; }
 #player[data-mode="land"] .pl-stage {
-  top: var(--edge); bottom: var(--edge);
-  left: calc(var(--edge) * 2 + 48px); right: calc(var(--edge) * 2 + 48px);
+  top: var(--vert); bottom: var(--vert);
+  left: calc(var(--side) + 48px + 14px); right: calc(var(--side) + 48px + 14px); /* 左右對稱，影片才會置中 */
 }
 #player[data-mode="land"] .pl-video { border-radius: 0; }
 #player[data-mode="land"] .pl-ctrl {
   position: fixed; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px;
-  width: 48px; left: var(--edge); top: var(--edge); bottom: var(--edge);
+  width: 48px; right: var(--side); left: auto; top: calc(var(--vert) + 48px + 12px); bottom: var(--vert);
 }
-#player[data-mode="land"][data-lefty="1"] .pl-ctrl { left: auto; right: var(--edge); top: calc(var(--edge) * 2 + 48px); }
 #player[data-mode="land"] .pl-flip { order: 2; }
 #player[data-mode="land"] .pl-speed {
   order: 1; width: 48px; height: 60dvh; max-height: 100%; min-height: 0;
@@ -105,7 +108,7 @@ input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%
 #player[data-mode="land"] .pl-x {
   display: flex; position: fixed; z-index: 2; align-items: center; justify-content: center;
   width: 48px; height: 48px; border-radius: 50%;
-  top: var(--edge); right: var(--edge);
+  top: var(--vert); right: var(--side);
 }
 #player[data-mode="land"] .pl-x svg { width: 50%; height: 50%; }
 html[data-lock] .barfix { display: none; }

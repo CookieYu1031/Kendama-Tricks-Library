@@ -16,8 +16,9 @@
     const a = window.KTAP.areas[areaId];
     const title = a ? App.i18n.areaName(a) : "";
     const secs = a ? ["ken", "tama", "string"].map((k) => (a.sections && a.sections[k]) || []).filter((s) => s.length) : [];
+    const hint = `<p class="hint desc">${esc(App.i18n.tr("hintList"))}</p>`;
     const html = secs.length
-      ? secs.map(grid).join('<hr class="rule">')
+      ? hint + secs.map(grid).join('<hr class="rule">')
       : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
     return { key: "tag:" + areaId, title, html };
   }

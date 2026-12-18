@@ -37,8 +37,8 @@
       "Taiwan's No.1 kendama brand!"
     ],
     author: ["網站製作者", "サイト制作者", "Site by"],
-    barInfo: ["資", "資", "Info"],
-    barExam: ["檢", "検", "Exam"],
+    barInfo: ["其他資料", "その他の情報", "More info"],
+    barExam: ["檢定", "検定", "Exams"],
     aHome: ["主頁", "ホーム", "Home"],
     aBack: ["返回", "戻る", "Back"],
     aSearch: ["搜尋", "検索", "Search"],
@@ -48,6 +48,15 @@
     pMirror: ["左右鏡像", "左右反転", "Mirror"],
     pSpeed: ["播放速度", "再生速度", "Speed"],
     pRotate: ["建議旋轉螢幕", "画面を横向きに", "Rotate your screen"],
+    hintHome: ["點擊標籤／部位查看招式", "タグ・部位をタップして技を見る", "Tap a tag or body part to see tricks"],
+    hintList: ["點擊查看招式詳情與延伸招式", "タップして詳細と派生技を見る", "Tap a trick for details and variations"],
+    extTitle: ["延伸招式", "派生技", "Variations"],
+    lblLang: ["語言", "言語", "Language"],
+    lblHand: ["慣用手", "利き手", "Handedness"],
+    lblText: ["描述文字", "説明文", "Descriptions"],
+    textFull: ["預設", "標準", "Default"],
+    textLess: ["減少文字", "文字を減らす", "Less text"],
+    lblBrand: ["品牌合作", "ブランド提携", "Brand partner"],
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };

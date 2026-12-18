@@ -57,7 +57,7 @@
       if (group) Array.prototype.forEach.call(group.children, function (b) {
         b.setAttribute("aria-pressed", b === t ? "true" : "false");
       });
-      if (key !== "mirror") {
+      if (key === "lang") {
         clearTimeout(langTimer);
         langTimer = setTimeout(function () { App.shell.render({ quiet: true }); App.player.repaint(); }, 320);
       }
@@ -118,4 +118,5 @@
     App.player.layout();
   });
   App.shell.render();
+  if (window.ktlSplash) window.ktlSplash.done();
 })();

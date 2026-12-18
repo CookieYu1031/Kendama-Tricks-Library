@@ -19,7 +19,7 @@
   background: transparent;
 }
 /* 首頁：高度不足時 u 不再縮小（下限 0.72px，確保標籤間距），改由內容區上下捲動 */
-.pane[data-page="home"] { --u: max(min(calc(100cqw / 460), calc(100cqh / 940)), .72px); }
+.pane[data-page="home"] { --u: max(min(calc(100cqw / 460), calc(100cqh / 975)), .72px); }
 .page { display: contents; }
 
 /* 標題列：KTAP 固定在「主頁欄」左上角、其他標題固定在各欄右上角，距離固定 */
@@ -114,4 +114,15 @@
     height: var(--ph);
     width: calc(var(--ph) * 9 / 19.5);
   }
+}
+
+/* 手機：底部列貼近螢幕底部（有安全區就貼在 Home 指示條上方，沒有時留 14u） */
+@media (max-width: 519.98px) {
+  .pane, .barfix { --bar-gap: max(env(safe-area-inset-bottom, 0px), calc(var(--u) * 14)); }
+}
+/* 加入主畫面（獨立視窗）：以最大視窗高度為準，避免底部多出一截空白 */
+@media (display-mode: standalone) and (max-width: 519.98px) {
+  html, body, #app { height: 100lvh; }
+  .barfix { bottom: calc(100dvh - 100lvh); }
+  #player { bottom: calc(100dvh - 100lvh); }
 }

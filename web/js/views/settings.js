@@ -8,11 +8,14 @@
     const cfg = App.config;
     const btn = (set, label, on) => `<button data-set="${set}" aria-pressed="${on ? "true" : "false"}">${esc(label)}</button>`;
     const br = (s) => esc(s).replace(/\n/g, "<br>");
+    const lines = (s) => s.split("\n").map((l) => `<span class="ln">${esc(l)}</span>`).join("");
     const langs = [["zh", "中文"], ["ja", "日本語"], ["en", "English"]];
 
-    const langSeg = `<div class="seg" role="group">${langs.map(([v, n]) => btn("lang:" + v, n, d.lang === v)).join("")}</div>`;
-    const handSeg = `<div class="seg" role="group">${btn("mirror:true", tr("lefty"), !!d.mirror)}${btn("mirror:false", tr("righty"), !d.mirror)}</div>`;
-    const install = `<div class="panel install w-2x4"><h3>${esc(tr("installTitle"))}</h3><span class="plus">${App.icons.plus}</span><p>${br(tr("installBody"))}</p></div>`;
+    const cap = (k) => `<h4 class="cap">${esc(tr(k))}</h4>`;
+    const langSeg = cap("lblLang") + `<div class="seg" role="group">${langs.map(([v, n]) => btn("lang:" + v, n, d.lang === v)).join("")}</div>`;
+    const handSeg = cap("lblHand") + `<div class="seg" role="group">${btn("mirror:true", tr("lefty"), !!d.mirror)}${btn("mirror:false", tr("righty"), !d.mirror)}</div>`;
+    const textSeg = cap("lblText") + `<div class="seg" role="group">${btn("text:full", tr("textFull"), d.text !== "less")}${btn("text:less", tr("textLess"), d.text === "less")}</div>`;
+    const install = `<div class="panel install w-2x4"><h3>${esc(tr("installTitle"))}</h3><span class="plus">${App.icons.plus}</span><p>${lines(tr("installBody"))}</p></div>`;
 
     const kurl = cfg.kendama101 && cfg.kendama101.url;
     const collabInner = `<h3>${esc(tr("collabTitle"))}</h3>${kurl ? `<span class="arrow">${App.icons.arrow}</span>` : ""}<p>${br(tr("collabBody"))}</p>`;
@@ -20,7 +23,7 @@
       ? `<a href="${esc(kurl)}" target="_blank" rel="noopener noreferrer" class="panel collab w-1x4">${collabInner}</a>`
       : `<div class="panel collab w-1x4">${collabInner}</div>`;
 
-    return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + `<div class="widgets">${install}</div>` + `<div class="widgets bottom">${collab}</div>` };
+    return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + textSeg + `<div class="widgets">${install}</div>` + `<div class="bottom">${cap("lblBrand")}<div class="widgets">${collab}</div></div>` };
   }
 
   App.views.settings = settings;
