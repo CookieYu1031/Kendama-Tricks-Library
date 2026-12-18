@@ -1,5 +1,4 @@
 /* 版面：窗格、標題列、內容區、底部列定位、窄／寬螢幕切換 */
-:root { --outer: #474747; } /* 頁面兩側多出來的區域底色 */
 #app {
   height: 100dvh;
   display: flex;
@@ -95,19 +94,25 @@
 @media (max-width: 999.98px) {
   .pane:not([data-active]) { display: none; }
 }
-/* 螢幕比一欄寬時：每欄高度略低於螢幕高度、置中，兩側多出的區域套底色 */
+/* 螢幕比一欄寬時：每欄嚴格為 高:寬 = 19.5:9，高度略低於螢幕（上下各留約 29px）、最高 996.67px（＝寬 460px）；
+   背景與欄位同一個灰，欄與欄之間只有空隙 */
 @media (min-width: 520px) {
-  html, body { background: var(--outer); }
-  #app { align-items: center; }
-  .pane { height: calc(100dvh - 58px); background: var(--bg); } /* 上下各留約 29px，直角 */
+  #app {
+    --ph: min(calc(100dvh - 58px), 996.67px, calc(100vw * 19.5 / 9)); /* 每欄高度 */
+    align-items: center;
+  }
+  .pane {
+    height: var(--ph);
+    width: calc(var(--ph) * 9 / 19.5);
+  }
 }
 @media (min-width: 1000px) {
   #app {
+    --ph: min(calc(100dvh - 58px), 996.67px, calc((100vw - 20px) / 3 * 19.5 / 9));
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 460px));
+    grid-template-columns: repeat(3, calc(var(--ph) * 9 / 19.5));
     justify-content: center;
     align-content: center;
     gap: 10px;
   }
-  .pane { width: auto; }
 }
