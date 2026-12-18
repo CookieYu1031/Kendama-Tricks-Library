@@ -1,0 +1,126 @@
+/* 影片播放器：彈出層（z-index 低於底部列）、控制元件、橫向鎖定提示 */
+#player { position: fixed; inset: 0; z-index: 9; }
+.pl-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); animation: pl-fade .25s ease both; }
+.pl-stage { position: absolute; container-type: size; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pl-box {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  pointer-events: auto;
+  animation: pl-pop .45s var(--spring-smooth, cubic-bezier(.32, .72, 0, 1)) backwards;
+}
+.pl-video { position: absolute; inset: 0; background: #000; overflow: hidden; border-radius: 12px; }
+.pl-video.flipped { transform: scaleX(-1); } /* 左右鏡像 */
+.pl-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@keyframes pl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pl-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* iOS 滑桿：細軌道、已填部分純白、白色圓形滑塊帶柔和陰影；
+   軌道首尾各內縮半個滑塊（14px），滑塊在最邊時圓心剛好落在軌道端點 */
+input.pl-range {
+  flex: 1; min-width: 0; margin: 0; height: 32px; background: none;
+  -webkit-appearance: none; appearance: none; touch-action: none;
+  --pn: .6;
+  --track:
+    radial-gradient(circle at 14px 50%, #fff 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 14px) 50%, rgba(255, 255, 255, .35) 2.5px, transparent 3px),
+    linear-gradient(to right, transparent 14px, #fff 14px, #fff calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(100% - 14px), transparent calc(100% - 14px));
+}
+input.pl-range::-webkit-slider-runnable-track { height: 5px; background: var(--track); }
+input.pl-range::-moz-range-track { height: 5px; background: var(--track); }
+input.pl-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11.5px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+input.pl-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.pl-rate { flex: none; width: 3.3em; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } /* 固定寬度：0.25× 與 1× 不會讓滑條跳動 */
+
+/* 播放中的底部列：× ｜ 速度滑條 ｜ 鏡像，與一般底部列同位置同尺寸；左右撇子設定不影響 */
+.playbar .tabs { display: flex; padding: 0 calc(var(--u) * 20); gap: calc(var(--u) * 10); text-align: left; }
+.playbar .round.on, .pl-flip.on { background: #f2f2f2; color: #595959; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 橫向側欄用的控制元件（只有手機橫向才顯示） */
+.pl-ctrl, .pl-rot, .pl-x { display: none; }
+.pl-flip, .pl-speed, .pl-x {
+  background: var(--float-bg, rgba(127, 127, 127, .55));
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  color: #fff;
+}
+.pl-flip { flex: none; width: 48px; height: 48px; border-radius: 50%; align-items: center; justify-content: center; transition: background-color .3s ease; display: flex; }
+.pl-flip svg { width: 56%; height: 56%; }
+.pl-speed { display: flex; align-items: center; gap: 10px; border-radius: 999px; }
+.pl-rot svg { animation: pl-turn 2.6s ease-in-out infinite; width: 30px; height: 30px; flex: none; }
+@keyframes pl-turn { 0%, 15% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+
+/* 寬螢幕：影片盡量放大，底部讓出工具欄 */
+#player[data-mode="wide"] {
+  --bph: min(calc(100dvh - 58px), 996.67px, calc(100vw * 19.5 / 9));
+  --u: calc(var(--bph) * 9 / 19.5 / 460);
+  --bar-bottom: calc((100dvh - var(--bph)) / 2 + var(--u) * 24);
+}
+#player[data-mode="wide"] .pl-stage { left: 24px; right: 24px; top: 24px; bottom: calc(var(--bar-bottom) + var(--u) * 58 + 18px); }
+
+/* 手機直向：影片滿寬置中；右下「建議旋轉螢幕」 */
+#player[data-mode="portrait"] {
+  --u: calc(min(100vw, 460px) / 460);
+  display: flex; flex-direction: column; justify-content: center;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 24 + var(--u) * 58 + 16px);
+}
+#player[data-mode="portrait"] .pl-stage { position: static; display: block; container-type: normal; width: 100%; pointer-events: none; }
+#player[data-mode="portrait"] .pl-box { width: 100%; }
+#player[data-mode="portrait"] .pl-video { border-radius: 0; }
+#player[data-mode="portrait"] .pl-under { display: flex; justify-content: flex-end; padding: 12px; }
+#player[data-mode="portrait"] .pl-rot {
+  display: flex; height: 48px; align-items: center; justify-content: flex-end; gap: 8px;
+  font-size: 13px; line-height: 1.25; text-align: right; opacity: .85;
+}
+.pl-under { display: contents; }
+
+/* 手機橫向：專屬介面，影片盡量放大；滑條＋鏡像一組貼最邊、靠下；工具欄隱藏，右上角 ×（左撇子時在右側、× 下方） */
+#player[data-mode="land"] { --edge: 6px; }
+#player[data-mode="land"] .pl-scrim { background: #000; }
+#player[data-mode="land"] .pl-stage {
+  top: var(--edge); bottom: var(--edge);
+  left: calc(var(--edge) * 2 + 48px); right: calc(var(--edge) * 2 + 48px);
+}
+#player[data-mode="land"] .pl-video { border-radius: 0; }
+#player[data-mode="land"] .pl-ctrl {
+  position: fixed; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px;
+  width: 48px; left: var(--edge); top: var(--edge); bottom: var(--edge);
+}
+#player[data-mode="land"][data-lefty="1"] .pl-ctrl { left: auto; right: var(--edge); top: calc(var(--edge) * 2 + 48px); }
+#player[data-mode="land"] .pl-flip { order: 2; }
+#player[data-mode="land"] .pl-speed {
+  order: 1; width: 48px; height: 60dvh; max-height: 100%; min-height: 0;
+  flex-direction: column; padding: 14px 0; gap: 6px;
+}
+#player[data-mode="land"] .pl-rate { width: 100%; text-align: center; font-size: 13px; }
+#player[data-mode="land"] input.pl-range {
+  writing-mode: vertical-lr; direction: rtl; width: 32px; height: auto; flex: 1;
+  --track:
+    radial-gradient(circle at 50% calc(100% - 14px), #fff 2.5px, transparent 3px),
+    radial-gradient(circle at 50% 14px, rgba(255, 255, 255, .35) 2.5px, transparent 3px),
+    linear-gradient(to top, transparent 14px, #fff 14px, #fff calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(14px + (100% - 28px) * var(--pn)), rgba(255, 255, 255, .35) calc(100% - 14px), transparent calc(100% - 14px));
+}
+#player[data-mode="land"] input.pl-range::-webkit-slider-runnable-track { width: 5px; height: auto; }
+#player[data-mode="land"] input.pl-range::-webkit-slider-thumb { margin-top: 0; margin-left: -11.5px; }
+#player[data-mode="land"] .pl-x {
+  display: flex; position: fixed; z-index: 2; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  top: var(--edge); right: var(--edge);
+}
+#player[data-mode="land"] .pl-x svg { width: 50%; height: 50%; }
+html[data-lock] .barfix { display: none; }
+
+/* 手機橫放時主畫面鎖住，只提示轉回直向（播放器開著時不顯示） */
+.rotate-lock { display: none; }
+html[data-lock]:not([data-pl]) #app { visibility: hidden; }
+html[data-lock]:not([data-pl]) .rotate-lock {
+  display: flex; position: fixed; inset: 0; z-index: 30; background: var(--bg);
+  flex-direction: row; align-items: center; justify-content: center; gap: 16px;
+}
+.rotate-lock .rl-icon svg { width: 44px; height: 44px; animation: pl-turn-back 2.6s ease-in-out infinite; }
+.rotate-lock p { margin: 0; font-size: 20px; font-weight: 700; }
+@keyframes pl-turn-back { 0%, 15% { transform: rotate(-90deg); } 55%, 85% { transform: rotate(0); } 100% { transform: rotate(-90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-box, .pl-scrim, .pl-rot svg, .rotate-lock .rl-icon svg { animation: none; }
+}

@@ -1,5 +1,5 @@
 // 路由：hash 與狀態互轉、欄位堆疊、站內歷史深度與換頁方向
-// 狀態 { stack:[entry…], sheet:null|"settings"|"about", q }；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
+// 狀態 { stack:[entry…], sheet:null|"settings"|"about", q }；sheet 是額外一欄：關於加在最左、設定加在最右；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
 // entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"level",org,level} | {type:"trick",id}
 (function () {
   var HOME = { stack: [], sheet: null, q: "" };
@@ -104,7 +104,7 @@
     if (strip(target) === strip(location.hash)) return;
     var cur = state();
     if (dir) direction = dir;
-    else if (sameStack(cur, next)) direction = null; // 只開關設定時不做頁面轉場
+    else if (sameStack(cur, next)) direction = cur.sheet === next.sheet ? null : (next.sheet ? "push" : "pop"); // 關於／設定與一般頁面相同
     else direction = count(next) < count(cur) ? "pop" : "push";
     if (next.sheet && !cur.sheet) sheetDepth = depth + 1;
     location.hash = target;
@@ -114,7 +114,7 @@
     var s = state();
     if (!s.sheet) return;
     if (sheetDepth > 0 && depth === sheetDepth) {
-      direction = null;
+      direction = "pop";
       history.back();
       return;
     }

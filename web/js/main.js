@@ -22,12 +22,10 @@
       var base = s.stack.slice(0, c);
       R.go(mk(base.concat([{ type: "trick", id: rest }])));
     }
-    else if (v === "settings") {
-      if (s.sheet) R.closeSettings();
-      else R.go({ stack: s.stack, sheet: "settings", q: s.q });
-    }
-    else if (v === "about") {
-      if (!s.sheet) R.go({ stack: s.stack, sheet: "about", q: s.q });
+    else if (v === "settings" || v === "about") {
+      // 再點一次關閉；開另一個時直接換（點到別欄＝原本那欄失焦）
+      if (s.sheet === v) R.closeSettings();
+      else R.go({ stack: s.stack, sheet: v, q: s.q });
     }
     else if (v === "closeset") R.closeSettings();
     else if (v === "back") R.back();
@@ -35,8 +33,18 @@
 
   var langTimer = 0;
   document.addEventListener("click", function (e) {
-    var t = e.target.closest ? e.target.closest("[data-go],[data-set]") : null;
+    // 播放器開著：只有底部列左邊的「×」能關閉（回到招式詳情）；點其他地方沒有作用
+    if (App.player.isOpen()) {
+      if (e.target.closest && e.target.closest('[data-go="closeplayer"]')) { e.preventDefault(); App.player.close(); }
+      return;
+    }
+    var t = e.target.closest ? e.target.closest("[data-go],[data-set],[data-play]") : null;
+    // 關於／設定失焦即關閉：點在該欄以外的任何位置（有 data-go 的按鈕由 act 處理）
+    var sh = R.state().sheet;
+    var outside = sh && !(e.target.closest && e.target.closest('.pane[data-kind="' + sh + '"]'));
+    if (outside && (!t || t.hasAttribute("data-play"))) R.closeSettings();
     if (!t) return;
+    if (t.hasAttribute("data-play")) { e.preventDefault(); App.player.open(t.getAttribute("data-play")); return; }
     if (t.hasAttribute("data-set")) {
       var kv = t.getAttribute("data-set");
       var j = kv.indexOf(":");
@@ -51,7 +59,7 @@
       });
       if (key !== "mirror") {
         clearTimeout(langTimer);
-        langTimer = setTimeout(function () { App.shell.render({ quiet: true }); }, 320);
+        langTimer = setTimeout(function () { App.shell.render({ quiet: true }); App.player.repaint(); }, 320);
       }
       return;
     }
@@ -71,6 +79,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && App.player.isOpen()) { App.player.close(); return; }
     if (e.key === "Escape" && R.state().sheet) { R.closeSettings(); return; }
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("search-input")) e.target.blur();
   });
@@ -82,7 +91,7 @@
   var swipe = null;
   document.addEventListener("touchstart", function (e) {
     var t = e.touches[0];
-    swipe = (e.touches.length === 1 && !App.shell.isWide() && !R.state().sheet && t.clientX >= 24 && t.clientX <= window.innerWidth / 2)
+    swipe = (e.touches.length === 1 && !App.player.isOpen() && !App.shell.isWide() && t.clientX >= 24 && t.clientX <= window.innerWidth / 2)
       ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
   }, { passive: true });
   document.addEventListener("touchcancel", function () { swipe = null; }, { passive: true });
@@ -106,6 +115,7 @@
   window.addEventListener("resize", function () {
     var c = App.shell.capacity();
     if (c !== lastCap) { lastCap = c; App.shell.render({ quiet: true, noflip: true }); }
+    App.player.layout();
   });
   App.shell.render();
 })();

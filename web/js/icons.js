@@ -14,6 +14,8 @@
     plus: svg('<rect ' + S + ' stroke-width="1.8" x="3" y="3" width="18" height="18" rx="4.5"/><path ' + S + ' stroke-width="1.8" d="M12 7.5v9M7.5 12h9"/>'),
     arrow: svg('<path ' + S + ' stroke-width="2.2" d="M7 17 17 7M8.5 7H17v8.5"/>'),
     person: svg('<circle fill="currentColor" cx="12" cy="8" r="4.2"/><path fill="currentColor" d="M3.8 21.2c0-4.6 3.6-7.4 8.2-7.4s8.2 2.8 8.2 7.4a.8.8 0 0 1-.8.8H4.6a.8.8 0 0 1-.8-.8z"/>'),
+    flip: svg('<path ' + S + ' stroke-width="1.8" stroke-dasharray="2.4 2.4" d="M12 3v18"/><path ' + S + ' stroke-width="1.8" d="M9 7 3.5 17H9z"/><path fill="currentColor" d="M15 7l5.5 10H15z"/>'),
+    rotate: svg('<rect ' + S + ' stroke-width="1.8" x="7" y="3" width="10" height="18" rx="2.2"/><path ' + S + ' stroke-width="1.8" d="M10.5 18h3"/>'),
     globe: svg('<circle ' + S + ' stroke-width="1.8" cx="12" cy="12" r="9"/><path ' + S + ' stroke-width="1.8" d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/>')
   };
 

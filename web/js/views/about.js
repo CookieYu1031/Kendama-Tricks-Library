@@ -1,4 +1,4 @@
-/* 關於頁（點主頁左上 KTL 開啟的二級介面）：名稱縮寫、簡介、作者欄（貼底）。 */
+/* 關於頁（點主頁左上 KTL，在最左側加一欄）：名稱縮寫、簡介、作者欄（貼底）。 */
 (() => {
   const { esc } = App.util;
 
@@ -15,7 +15,8 @@
     const author = `<div class="author widgets"><div class="avatar w-1x1">${avatar}</div>${auPanel}</div>`;
 
     const name = `<div class="panel about-name w-2x4"><h3>KTL</h3><p>${br(tr("aboutName"))}</p></div>`;
-    const intro = `<div class="panel about-intro w-2x4"><p>${br(tr("aboutBody"))}</p></div>`;
+    const body = br(tr("aboutBody")).replace(/^KTL/, "<b>KTL</b>");
+    const intro = `<div class="panel about-intro w-2x4"><p>${body}</p><p>${br(tr("aboutBody2"))}</p></div>`;
     return { key: "about", title: tr("pageAbout"), html: `<div class="widgets">${name}${intro}</div>` + author };
   }
 

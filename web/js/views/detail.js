@@ -16,7 +16,7 @@
       const v = (t.videos || [])[i];
       if (v && v.url) {
         const label = v.title ? `<span>${esc(v.title)}</span>` : "";
-        vids.push(`<a class="video w-1x1 press" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${App.icons.platform(v.url)}${label}</a>`);
+        vids.push(`<button type="button" class="video w-1x1 press" data-play="${esc(v.url)}">${App.icons.platform(v.url)}${label}</button>`);
       } else vids.push('<span class="video empty w-1x1"></span>');
     }
 

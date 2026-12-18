@@ -107,7 +107,7 @@
   "anchor": "---\nid: anchor\ntw: 船錨\njp: アンカー\nen: Anchor\ncn:\nhk:\nalias:\ncategory: 中皿\nhold: tama\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "base-cup": "---\nid: base-cup\ntw: 中皿\njp: 中皿\nen: Base Cup\ncn:\nhk:\nalias:\ncategory: 中皿\nhold: ken\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "big-cup": "---\nid: big-cup\ntw: 大皿\njp: 大皿\nen: Big Cup\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
-  "bird": "---\nid: bird\ntw: 鶯\njp: うぐいす\nen: Bird\ncn:\nhk:\nalias: 鳥\ncategory: 皿上緣\nhold: ken\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
+  "bird": "---\nid: bird\ntw: 鶯\njp: うぐいす\nen: Bird\ncn:\nhk:\nalias: 鳥\ncategory: 皿上緣\nhold: ken\ntags:\nnote:\nvideo1: 解說 | https://youtu.be/9dFKM7ZdY4Q?si=80WpMWe90FuhdhXm\nvideo2:\nvideo3:\nvideo4:\n---",
   "bird-flip": "---\nid: bird-flip\ntw: 鶯上鶯\njp: \nen: Bird flip\ncn:\nhk:\nalias:\ncategory:\nhold: ken\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "candle-stick": "---\nid: candle-stick\ntw: 蠟燭\njp: ろうそく\nen: Candle Stick\ncn:\nhk:\nalias: Candle\ncategory: 中皿\nhold: ken\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",
   "crescent-special": "---\nid: crescent-special\ntw: 三日月極意\njp: 三日月極意\nen: Crescent Special\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nnote:\nvideo1:\nvideo2:\nvideo3:\nvideo4:\n---",

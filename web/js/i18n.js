@@ -5,12 +5,17 @@
     pageDetail: ["招式詳情", "技の詳細", "Trick Detail"],
     pageInfo: ["其他資料", "その他の情報", "More Info"],
     pageSearch: ["招式搜尋", "技を検索", "Search"],
-    pageAbout: ["關於 KTL", "KTLについて", "About KTL"],
-    aboutName: ["Kendama\nTrick\nLibrary\n劍玉招式圖鑑", "Kendama\nTrick\nLibrary\n剣玉技図鑑", "Kendama\nTrick\nLibrary\nA kendama trick atlas"],
+    pageAbout: ["關於", "について", "About"],
+    aboutName: ["劍玉招式圖鑑\nKendama Tricks Library", "剣玉技図鑑\nKendama Tricks Library", "Kendama Trick Atlas\nKendama Tricks Library"],
     aboutBody: [
-      "KTL 是依「劍與球的接觸部位」整理的劍玉招式圖鑑。\n點擊劍玉的部位，就能找到從該處開始的招式，並查看三語名稱、練習影片與檢定內容。",
-      "KTLは「けんとたまが触れる部位」で整理した剣玉の技図鑑です。\n剣玉の部位をタップすると、その部位から始まる技を探せ、3言語の名称・練習動画・検定内容も見られます。",
-      "KTL is a kendama trick atlas organised by the part where ken and ball first touch.\nTap a part of the kendama to find tricks that start there, with names in three languages, practice videos and exam lists."
+      "KTL主要依據球劍接觸部位\n將劍玉招式整理成圖鑑",
+      "KTLは、けんとたまが触れる部位で\n剣玉の技を図鑑にまとめています",
+      "KTL organises kendama tricks\ninto an atlas by ken-ball contact point"
+    ],
+    aboutBody2: [
+      "致力於提供圖示化查詢\n與學習資源整理",
+      "図で探せる検索と\n学習リソースの整理を目指しています",
+      "Visual lookup and\nlearning resources in one place"
     ],
     pageSettings: ["設定", "設定", "Settings"],
     pageExam: ["檢定段位", "検定・段位", "Exams & Ranks"],
@@ -27,9 +32,9 @@
     ],
     collabTitle: ["KENDAMA101", "KENDAMA101", "KENDAMA101"],
     collabBody: [
-      "品牌合作！\n臺灣劍玉第一品牌 Kendama101！",
-      "ブランド提携！\n台湾No.1の剣玉ブランド Kendama101！",
-      "Brand partner!\nTaiwan's No.1 kendama brand, Kendama101!"
+      "臺灣劍玉第一品牌！",
+      "台湾No.1の剣玉ブランド！",
+      "Taiwan's No.1 kendama brand!"
     ],
     author: ["網站製作者", "サイト制作者", "Site by"],
     barInfo: ["資", "資", "Info"],
@@ -39,7 +44,11 @@
     aSearch: ["搜尋", "検索", "Search"],
     aSettings: ["設定", "設定", "Settings"],
     aAbout: ["關於", "このサイトについて", "About"],
-    aClose: ["關閉", "閉じる", "Close"]
+    aClose: ["關閉", "閉じる", "Close"],
+    pMirror: ["左右鏡像", "左右反転", "Mirror"],
+    pSpeed: ["播放速度", "再生速度", "Speed"],
+    pRotate: ["建議旋轉螢幕", "画面を横向きに", "Rotate your screen"],
+    pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };
   var ORDER = { zh: ["tw", "en"], ja: ["jp", "en", "tw"], en: ["en", "tw", "jp"] };
