@@ -5,7 +5,7 @@
 }
 .diagram {
   position: absolute;
-  left: 0;
+  left: calc(var(--u) * -14); /* 往左讓出右側標籤欄，球與線不被標籤壓到 */
   top: 0;
   width: calc(var(--u) * 460);
   height: calc(var(--u) * 567);
