@@ -123,7 +123,7 @@
       el.className = "pane";
       if (kind) el.setAttribute("data-kind", kind); else el.setAttribute("data-idx", String(id));
       el.setAttribute("data-page", "other");
-      el.innerHTML = '<div class="page"></div>';
+      el.innerHTML = '<div class="page"></div><div class="sbar" aria-hidden="true"><i></i></div>';
       root.appendChild(el);
       return { el: el, page: el.firstChild, sig: "", key: "", id: id, cache: new Map() };
     };
@@ -177,7 +177,7 @@
   }
   // 之後才載入完成的圖片淡入（load 事件不冒泡，用捕獲階段統一處理）
   document.addEventListener("load", function (e) {
-    if (e.target.tagName === "IMG" && e.target.classList.contains("fade")) e.target.classList.add("ok");
+    if (e.target.tagName === "IMG" && e.target.classList.contains("fade")) { e.target.classList.add("ok"); updateAllSbars(); }
   }, true);
   document.addEventListener("error", function (e) {
     if (e.target.tagName === "IMG" && e.target.classList.contains("fade")) e.target.classList.add("ok");
@@ -187,7 +187,35 @@
     var b = paneBody(p);
     p.el.classList.toggle("scrolled", !!b && b.scrollTop > 4);
   }
-  // 捲動時切換標題列的毛玻璃狀態（scroll 不冒泡，用捕獲階段；只在狀態改變時動 class）
+  // ---- 浮空捲軸：不佔版面，疊在內容右側，從標題列下方開始；捲動時出現、閒置淡出，電腦上可拖曳 ----
+  var sbTimers = new WeakMap();
+  function sbarOf(el) { return el.querySelector(":scope > .sbar"); }
+  function updateSbar(el, show) {
+    var bar = sbarOf(el), b = el.querySelector("main.body");
+    if (!bar || !b) return;
+    var pad = parseFloat(getComputedStyle(b).paddingTop) || 0; // 標題列佔的高度：捲軸從它下方開始
+    var track = b.clientHeight - pad;
+    var max = b.scrollHeight - b.clientHeight;
+    if (max <= 1 || track <= 20) { bar.style.display = "none"; return; }
+    bar.style.display = "";
+    bar.style.top = pad + "px";
+    bar.style.height = track + "px";
+    var thumb = Math.max(36, track * b.clientHeight / b.scrollHeight);
+    var i = bar.firstChild;
+    i.style.height = thumb + "px";
+    i.style.transform = "translateY(" + (b.scrollTop / max * (track - thumb)) + "px)";
+    if (show) {
+      bar.classList.add("on");
+      clearTimeout(sbTimers.get(bar));
+      sbTimers.set(bar, setTimeout(function () { if (!bar.classList.contains("drag")) bar.classList.remove("on"); }, 900));
+    }
+  }
+  function updateAllSbars() {
+    allPanes().forEach(function (p) { if (p.el.hasAttribute("data-active")) updateSbar(p.el, false); });
+  }
+  window.addEventListener("resize", updateAllSbars);
+
+  // 捲動時切換標題列的毛玻璃狀態並更新浮空捲軸（scroll 不冒泡，用捕獲階段；只在狀態改變時動 class）
   document.addEventListener("scroll", function (e) {
     var b = e.target;
     if (!b.classList || !b.classList.contains("body")) return;
@@ -195,7 +223,32 @@
     if (!el) return;
     var on = b.scrollTop > 4;
     if (el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on);
+    updateSbar(el, true);
   }, { capture: true, passive: true });
+
+  // 滑鼠拖曳捲軸滑塊
+  document.addEventListener("pointerdown", function (e) {
+    var i = e.target;
+    if (!i.closest || e.pointerType === "touch") return;
+    var bar = i.closest(".sbar");
+    if (!bar || i.tagName !== "I") return;
+    var el = bar.parentNode, b = el.querySelector("main.body");
+    if (!b) return;
+    e.preventDefault();
+    var startY = e.clientY, startTop = b.scrollTop;
+    var track = bar.clientHeight, thumb = i.offsetHeight;
+    var ratio = (b.scrollHeight - b.clientHeight) / Math.max(1, track - thumb);
+    bar.classList.add("drag", "on");
+    var move = function (ev) { b.scrollTop = startTop + (ev.clientY - startY) * ratio; };
+    var up = function () {
+      bar.classList.remove("drag");
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      updateSbar(el, true);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+  });
 
   // 繪製單一欄；view 為 null 表示清空
   function paint(p, view, mode, dir) {
@@ -330,6 +383,7 @@
     fitText();
     // 畫面上有影片按鈕：先在背景暖機 YouTube，點下去就能更快開始播放
     if (App.player && App.player.warm && document.querySelector("#app .pane[data-active] [data-play]")) App.player.warm();
+    updateAllSbars();
     var hooks = afterRender.splice(0);
     hooks.forEach(function (f) { f(); });
   }

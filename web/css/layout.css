@@ -77,20 +77,34 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* 新版 Chrome 只要設了 scrollbar-width 就會忽略 ::-webkit-scrollbar，所以只在不支援後者的瀏覽器（Firefox）才用標準寫法 */
-@supports not selector(::-webkit-scrollbar) {
-  .body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+/* 原生捲軸不佔版面也不顯示；改由 shell.js 畫的浮空捲軸（.sbar）取代，疊在內容上方、閒置時淡出 */
+.body { scrollbar-width: none; }
+.body::-webkit-scrollbar { display: none; }
+.sbar {
+  position: absolute;
+  right: 2px;
+  width: 14px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s ease;
 }
-.body::-webkit-scrollbar { width: 10px; }
-.body::-webkit-scrollbar-track { background: transparent; margin-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104); } /* 捲軸從標題列下方才開始 */
-.body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, .35);
+.sbar.on { opacity: 1; transition-duration: .12s; }
+.sbar i {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 0;
   border-radius: 999px;
-  border: 3px solid transparent;
-  background-clip: padding-box;
+  background: rgba(255, 255, 255, .42);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12);
+  transition: left .15s ease, background-color .15s ease;
 }
-.body::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .55); background-clip: padding-box; }
-.body::-webkit-scrollbar-button { display: none; }
+.sbar.drag i { left: 2px; background: rgba(255, 255, 255, .62); }
+@media (hover: hover) and (pointer: fine) {
+  .sbar i { pointer-events: auto; cursor: default; }
+  .sbar i:hover { left: 2px; background: rgba(255, 255, 255, .62); }
+}
 .col {
   width: min(100%, calc(var(--u) * 460));
   margin: 0 auto;
