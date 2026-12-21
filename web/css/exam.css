@@ -49,3 +49,5 @@
 }
 .slot img, .slot b { z-index: 1; }
 .card b.plain { font-size: calc(var(--u) * 22); }
+
+.sect.long { font-size: calc(var(--u) * 52); } /* 較長的區段名（如 No.17）縮小以免溢出 */

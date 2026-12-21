@@ -1,6 +1,6 @@
 // 路由：hash 與狀態互轉、欄位堆疊、站內歷史深度與換頁方向
 // 狀態 { stack:[entry…], sheet:null|"settings"|"about", q }；sheet 是額外一欄：關於加在最左、設定加在最右；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
-// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"level",org,level} | {type:"trick",id}
+// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"level",org,level} | {type:"sub",org,level,sub} | {type:"trick",id}
 (function () {
   var HOME = { stack: [], sheet: null, q: "" };
   var LIST = { tag: 1, search: 1, exam: 1, info: 1 };
@@ -32,6 +32,14 @@
         return { type: "level", org: o, level: l };
       }
     }
+    if (p[0] === "sub") { // 選單型級別（例如 SLC）底下的某個區段（No.1…）
+      var o2 = Number(p[1]), l2 = Number(p[2]), s2 = Number(p[3]);
+      var lv = K.exams && K.exams[o2] && K.exams[o2].levels && K.exams[o2].levels[l2];
+      if (p[1] !== "" && p[2] !== "" && p[3] !== "" && Number.isInteger(o2) && Number.isInteger(l2) && Number.isInteger(s2) &&
+          lv && lv.menu && lv.sections && lv.sections[s2]) {
+        return { type: "sub", org: o2, level: l2, sub: s2 };
+      }
+    }
     return null;
   }
 
@@ -40,7 +48,11 @@
     if (!prev) return !!LIST[e.type];
     if (prev.type === "tag" || prev.type === "search" || prev.type === "trick") return e.type === "trick"; // 延伸招式一路向右加欄
     if (prev.type === "exam") return e.type === "level";
-    if (prev.type === "level") return e.type === "trick";
+    if (prev.type === "level") {
+      var lv = (window.KTAP.exams[prev.org] || {}).levels[prev.level];
+      return lv && lv.menu ? (e.type === "sub" && e.org === prev.org && e.level === prev.level) : e.type === "trick";
+    }
+    if (prev.type === "sub") return e.type === "trick";
     return false;
   }
 
@@ -76,6 +88,7 @@
     var x = encodeURIComponent;
     if (e.type === "tag" || e.type === "trick") return e.type + ":" + x(e.id);
     if (e.type === "level") return "level:" + e.org + ":" + e.level;
+    if (e.type === "sub") return "sub:" + e.org + ":" + e.level + ":" + e.sub;
     return e.type;
   }
 

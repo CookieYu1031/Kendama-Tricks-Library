@@ -28,18 +28,44 @@
     return `<div class="card slot w-2x2">${no}${name}</div>`;
   }
 
+  function levelTitle(org, lv) {
+    const a = App.i18n.examName(org), b = App.i18n.examName(lv);
+    return a + (/[A-Za-z0-9]$/.test(a) && /^[A-Za-z0-9]/.test(b) ? " " : "") + b; // 兩邊都是英數字才加空格（JKA SLC），中文接中文不加
+  }
+
+  function slotsHtml(sec) {
+    const lb = sec.label ? App.i18n.examName(sec.label) : "";
+    const sect = lb ? `<div class="sect w-2x2${lb.length > 3 ? " long" : ""}">${esc(lb)}</div>` : "";
+    return `<div class="widgets">${sect}${(sec.slots || []).map(slot).join("")}</div>`;
+  }
+
   function level(o, l) {
     const org = exams()[o];
     const lv = org && org.levels && org.levels[l];
     const key = `level:${o}:${l}`;
     if (!lv) return { key, title: App.i18n.tr("pageExam"), html: `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
-    const title = App.i18n.examName(org) + (App.prefs.data.lang === "en" ? " " : "") + App.i18n.examName(lv);
-    const html = (lv.sections || []).map((sec) => {
-      const sect = sec.label ? `<div class="sect w-2x2">${esc(App.i18n.examName(sec.label))}</div>` : "";
-      return `<div class="widgets">${sect}${(sec.slots || []).map(slot).join("")}</div>`;
-    }).join('<hr class="rule">');
+    const title = levelTitle(org, lv);
+    const secs = lv.sections || [];
+    if (lv.menu) { // 選單型（SLC）：級別名稱佔一排的尾端空位，各區段（No.1…）各一格，點進去才有招式格子
+      const k = secs.length % 4;
+      const span = k === 0 ? 4 : 4 - k;
+      const html = `<div class="widgets"><div class="org w-1x${span}">${esc(App.i18n.examName(lv))}</div>` +
+        secs.map((sec, i) => `<a class="lv w-1x1 press" data-go="sub:${o}:${l}:${i}">${esc(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
+      return { key, title, html };
+    }
+    const html = secs.map(slotsHtml).join('<hr class="rule">');
     return { key, title, html: html || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
   }
 
-  App.views.exam = { index, level };
+  function sub(o, l, i) {
+    const org = exams()[o];
+    const lv = org && org.levels && org.levels[l];
+    const sec = lv && lv.sections && lv.sections[i];
+    const key = `sub:${o}:${l}:${i}`;
+    if (!sec) return { key, title: App.i18n.tr("pageExam"), html: `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
+    const title = levelTitle(org, lv) + " " + App.i18n.examName(sec.label);
+    return { key, title, html: slotsHtml(sec) };
+  }
+
+  App.views.exam = { index, level, sub };
 })();

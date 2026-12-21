@@ -9,8 +9,8 @@ LINE_RE = re.compile(r"^( *)-\s*(.*?)\s*$")
 
 def title(text):
     """「台 | 日 | 英」→ {tw, jp, en}，缺的為空字串。"""
-    parts = [s.strip() for s in text.split("|")] + ["", "", ""]
-    return {"tw": parts[0], "jp": parts[1], "en": parts[2]}
+    parts = [s.strip() for s in text.split("|")] + ["", "", "", ""]
+    return {"tw": parts[0], "jp": parts[1], "en": parts[2], "flag": parts[3]}
 
 
 def trick_index(tricks):
@@ -45,16 +45,19 @@ def parse(tricks):
         depth, text = len(m.group(1)) // 2, m.group(2)
         if depth == 0:
             org = {**title(text), "levels": []}
+            org.pop("flag", None)
             exams.append(org)
             level = section = None
         elif depth == 1 and org is not None:
             level = {**title(text), "sections": []}
+            level["menu"] = level.pop("flag") in ("選單", "menu")  # 第 4 欄寫「選單」：先列出區段目錄，點進去才有格子
             org["levels"].append(level)
             section = None
         elif depth >= 2 and level is not None:
             slot = SLOT_RE.match(text)
             if depth == 2 and not slot:
                 section = {"label": title(text), "slots": []}
+                section["label"].pop("flag", None)
                 level["sections"].append(section)
             elif slot:
                 if depth == 2:  # 第 2 層直接是格子：放進沒有標籤的區段

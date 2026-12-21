@@ -17,6 +17,10 @@
       var p = rest.split(":");
       R.go(mk([{ type: "exam" }, { type: "level", org: +p[0], level: +p[1] }]));
     }
+    else if (head === "sub") {
+      var q = rest.split(":");
+      R.go(mk([{ type: "exam" }, { type: "level", org: +q[0], level: +q[1] }, { type: "sub", org: +q[0], level: +q[1], sub: +q[2] }]));
+    }
     else if (head === "trick") {
       var c = Math.max(0, srcIdx || 0);
       var base = s.stack.slice(0, c);
