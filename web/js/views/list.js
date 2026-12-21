@@ -32,9 +32,8 @@
     const kind = areaId === "string" ? "string" : String(areaId).split("-")[0];
     const order = ORDERS[kind] || ["ken", "tama", "string"];
     const secs = a ? order.map((k) => ({ k, ids: (a.sections && a.sections[k]) || [] })).filter((s) => s.ids.length) : [];
-    const hint = `<p class="hint desc">${esc(App.i18n.tr("hintList"))}</p>`;
     const html = secs.length
-      ? hint + secs.map((s) => `<h4 class="cap">${esc(App.i18n.tr(SEC_KEY[s.k]))}</h4>${grid(s.ids)}`).join('<hr class="rule">')
+      ? secs.map((s) => `<h4 class="cap">${esc(App.i18n.tr(SEC_KEY[s.k]))}</h4>${grid(s.ids)}`).join('<hr class="rule">')
       : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
     return { key: "tag:" + areaId, title, html };
   }

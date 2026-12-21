@@ -49,7 +49,6 @@
     pSpeed: ["播放速度", "再生速度", "Speed"],
     pRotate: ["建議旋轉螢幕", "画面を横向きに", "Rotate your screen"],
     hintHome: ["點擊標籤／部位查看招式", "タグ・部位をタップして技を見る", "Tap a tag or body part to see tricks"],
-    hintList: ["點擊查看招式詳情與延伸招式", "タップして詳細と派生技を見る", "Tap a trick for details and variations"],
     extTitle: ["延伸招式", "派生技", "Variations"],
     secKen: ["持劍", "けん持ち", "Ken grip"],
     secTama: ["持球", "玉持ち", "Tama grip"],

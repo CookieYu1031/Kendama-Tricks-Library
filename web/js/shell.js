@@ -381,6 +381,7 @@
       if (App.player && App.player.sync) App.player.sync();
     }
     if (before) flip(before);
+    syncSeg();
     fitText();
     // 畫面上有影片按鈕：先在背景暖機 YouTube，點下去就能更快開始播放
     if (App.player && App.player.warm && document.querySelector("#app .pane[data-active] [data-play]")) App.player.warm();
@@ -390,8 +391,29 @@
   }
   var afterRender = [];
 
+  // 分段按鈕的選中狀態以偏好設定為準：快取的頁面可能存著切換當下就地改過的舊狀態
+  function syncSeg() {
+    var d = App.prefs.data;
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button[data-set]"), function (b) {
+      var kv = b.getAttribute("data-set"), j = kv.indexOf(":"), k = kv.slice(0, j), v = kv.slice(j + 1), on;
+      if (k === "lang") on = d.lang === v;
+      else if (k === "mirror") on = !!d.mirror === (v === "true");
+      else if (k === "text") on = v === "less" ? d.text === "less" : d.text !== "less";
+      else return;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   // 加入主畫面卡片：每句一行，太長就縮小字級（以倍率 --fit 表示，隨欄寬等比縮放），各語言行數一致
   function fitText() {
+    // 固定大小的卡片（關於頁）：內容超出就縮小字級，直到放得下
+    Array.prototype.forEach.call(document.querySelectorAll(".fixfit"), function (el) {
+      var fits = function (f) { el.style.setProperty("--fit", String(f)); return el.clientHeight <= 0 || el.scrollHeight <= el.clientHeight + 1; };
+      if (fits(1)) return;
+      var lo = 0.3, hi = 1; // 二分搜尋放得下的最大字級倍率（換行讓高度不是線性，不能直接按比例縮）
+      for (var i = 0; i < 9; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      el.style.setProperty("--fit", String(Math.floor(lo * 100) / 100));
+    });
     Array.prototype.forEach.call(document.querySelectorAll(".install p"), function (p) {
       var h = p.parentNode.querySelector("h3");
       if (h) { // 標題要避開右上角的 + 圖示
