@@ -33,20 +33,17 @@
   width: 100%;
   height: var(--top-h);
   pointer-events: none;
-  background: rgba(89, 89, 89, 0);
-  box-shadow: 0 .5px 0 rgba(255, 255, 255, 0);
-  transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
+  background: var(--bg);
 }
 .top > * { pointer-events: auto; }
 /* 內容捲到標題列後面時：標題列用與頁面相同的實色蓋住，並在底緣接一段漸層，內容漸漸沒入而不是硬生生被切掉 */
-.pane.scrolled .top { background: var(--bg); }
-.pane.scrolled .top::after {
+.top::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   top: 100%;
-  height: calc(var(--hu) * 26);
+  height: calc(var(--hu) * 20);
   background: linear-gradient(var(--bg), rgba(89, 89, 89, 0));
   pointer-events: none;
 }
@@ -75,8 +72,8 @@
 /* 內容區：各欄獨立上下捲動，無左右捲動；捲軸細、淺灰、圓角 */
 .body {
   flex: 1;
-  padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104); /* 讓出疊在上方的標題列 */
-  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 124); /* 讓出疊在上方的標題列＋漸層 */
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 124);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
