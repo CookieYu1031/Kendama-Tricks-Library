@@ -176,6 +176,21 @@
 
   // 打包後的版本（dist/）才註冊離線快取；開發時直接開 web/ 不受快取影響
   if ("serviceWorker" in navigator && document.documentElement.hasAttribute("data-sw") && location.protocol !== "file:") {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    var hadController = !!navigator.serviceWorker.controller; // 第一次安裝不需要重整
+    var reloaded = false;
+    // 新版接管後立刻重新載入，主畫面版本不會停在舊快取；正在看影片時等關閉影片再換，避免打斷
+    var applyUpdate = function () {
+      if (reloaded) return;
+      if (App.player.isOpen()) { setTimeout(applyUpdate, 1000); return; }
+      reloaded = true;
+      location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadController) applyUpdate(); });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        // 從背景回到前景（例如重新打開主畫面 App）時主動檢查有沒有新版
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) reg.update().catch(function () {}); });
+      }).catch(function () {});
+    });
   }
 })();
