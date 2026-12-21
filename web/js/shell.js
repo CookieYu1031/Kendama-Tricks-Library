@@ -145,7 +145,7 @@
   function stash(p) {
     if (!p.sig || !p.page.firstChild) return;
     var b = paneBody(p);
-    var top = b ? b.scrollTop : 0;
+    var top = b ? (b.scrollTop || b._top || 0) : 0; // 欄位被 display:none 時瀏覽器會把 scrollTop 歸零，改用捲動時記下的值
     if (p.key) scrolls[p.id + "|" + p.key] = top;
     var col = p.page.querySelector(".col");
     if (col) col.classList.remove("enter"); // 放回時不重播進場動畫
@@ -221,6 +221,7 @@
     if (!b.classList || !b.classList.contains("body")) return;
     var el = b.closest(".pane");
     if (!el) return;
+    b._top = b.scrollTop;
     var on = b.scrollTop > 4;
     if (el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on);
     updateSbar(el, true);
