@@ -9,7 +9,8 @@
   grid-template-columns: repeat(4, var(--cell));
   grid-auto-rows: minmax(var(--cell), auto);
   gap: var(--gap);
-  justify-content: center;
+  justify-content: start;          /* 從欄的左邊界起算 4 格定位格；不靠置中，捲軸佔掉寬度時格線也不會被擠偏 */
+  width: calc(var(--u) * 404);     /* 固定為 4 格的寬度（內容寬 404u），不隨捲軸有無而縮放 */
 }
 .w-1x1 { grid-row: span 1; grid-column: span 1; }
 .w-1x2 { grid-row: span 1; grid-column: span 2; }

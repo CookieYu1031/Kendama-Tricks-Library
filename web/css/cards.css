@@ -49,4 +49,4 @@
 img.fade { opacity: 0; transition: opacity .28s ease; }
 img.fade.ok { opacity: 1; }
 /* 招式很多時，畫面外的卡片群組先不排版與繪製（auto 會記住實際高度，捲動不跳） */
-.widgets { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.widgets { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 28px; } /* 留出卡片陰影的範圍，不被區塊邊界切掉 */
