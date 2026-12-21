@@ -38,12 +38,17 @@
   transition: background-color .25s ease, box-shadow .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
 }
 .top > * { pointer-events: auto; }
-/* 內容捲到標題列底下時：標題列變成半透明毛玻璃＋底部細線，內容在後面模糊透出 */
-.pane.scrolled .top {
-  background: rgba(89, 89, 89, .72);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 .5px 0 rgba(255, 255, 255, .14);
+/* 內容捲到標題列後面時：標題列用與頁面相同的實色蓋住，並在底緣接一段漸層，內容漸漸沒入而不是硬生生被切掉 */
+.pane.scrolled .top { background: var(--bg); }
+.pane.scrolled .top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(var(--hu) * 26);
+  background: linear-gradient(var(--bg), rgba(89, 89, 89, 0));
+  pointer-events: none;
 }
 .brand {
   position: absolute;
@@ -112,6 +117,11 @@
 }
 .body.home .col { padding: 0; }
 .pane.has-bar .body { margin-bottom: var(--bar-zone); } /* 內容在底部列上方結束，不會卡到底部列 */
+/* 內容接近底部列時漸層沒入（遮罩淡出），不再被硬切掉 */
+.pane.has-bar .body {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 30), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 30), transparent);
+}
 
 /* 底部列：固定在整個畫面底部正中央（不跟著欄位移動），距離與欄底部一致 */
 .barfix {
@@ -195,22 +205,3 @@ html { transition: background-color .25s ease; }
   .pane { --bar-gap: max(0px, calc(max(env(safe-area-inset-bottom, 0px), 16px) - (var(--app-h, 100dvh) - var(--ph)) / 2)); }
 }
 
-/* 電腦／平板多欄：欄與欄之間沒有可見邊界，標題列改用與頁面相同的實色（不用毛玻璃），內容捲到標題列後面時乾淨地被蓋住，底部再接一小段漸層淡出 */
-@media (min-width: 520px) {
-  .pane.scrolled .top {
-    background: var(--bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-  .pane.scrolled .top::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: calc(var(--hu) * 16);
-    background: linear-gradient(var(--bg), rgba(89, 89, 89, 0));
-    pointer-events: none;
-  }
-}

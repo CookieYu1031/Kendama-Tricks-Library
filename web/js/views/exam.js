@@ -33,10 +33,10 @@
     return a + (/[A-Za-z0-9]$/.test(a) && /^[A-Za-z0-9]/.test(b) ? " " : "") + b; // 兩邊都是英數字才加空格（JKA SLC），中文接中文不加
   }
 
-  function slotsHtml(sec) {
-    const lb = sec.label ? App.i18n.examName(sec.label) : "";
-    const sect = lb ? `<div class="sect w-2x2${lb.length > 3 ? " long" : ""}">${esc(lb)}</div>` : "";
-    return `<div class="widgets">${sect}${(sec.slots || []).map(slot).join("")}</div>`;
+  // 區段（3rd／2nd／1st 等）的名稱是格子上方靠左的小標題，不佔格子；showLabel=false 時不顯示（選單型級別的子頁，標題列已寫了名稱）
+  function slotsHtml(sec, showLabel) {
+    const lb = showLabel && sec.label ? App.i18n.examName(sec.label) : "";
+    return (lb ? `<h4 class="cap">${esc(lb)}</h4>` : "") + `<div class="widgets">${(sec.slots || []).map(slot).join("")}</div>`;
   }
 
   function level(o, l) {
@@ -53,7 +53,7 @@
         secs.map((sec, i) => `<a class="lv w-1x1 press" data-go="sub:${o}:${l}:${i}">${esc(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
       return { key, title, html };
     }
-    const html = secs.map(slotsHtml).join('<hr class="rule">');
+    const html = secs.map((sec) => slotsHtml(sec, true)).join('<hr class="rule">');
     return { key, title, html: html || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
   }
 
@@ -64,7 +64,7 @@
     const key = `sub:${o}:${l}:${i}`;
     if (!sec) return { key, title: App.i18n.tr("pageExam"), html: `<p class="empty">${esc(App.i18n.tr("empty"))}</p>` };
     const title = levelTitle(org, lv) + " " + App.i18n.examName(sec.label);
-    return { key, title, html: slotsHtml(sec) };
+    return { key, title, html: slotsHtml(sec, false) };
   }
 
   App.views.exam = { index, level, sub };
