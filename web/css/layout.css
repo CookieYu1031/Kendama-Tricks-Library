@@ -25,7 +25,7 @@
 
 /* 標題列：KTAP 固定在「主頁欄」左上角、其他標題固定在各欄右上角，距離固定 */
 .top {
-  --top-h: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104);
+  --top-h: calc(env(safe-area-inset-top, 0px) + var(--hu) * 90);
   position: absolute;
   z-index: 2;
   top: 0;
@@ -72,8 +72,8 @@
 /* 內容區：各欄獨立上下捲動，無左右捲動；捲軸細、淺灰、圓角 */
 .body {
   flex: 1;
-  padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 124); /* 讓出疊在上方的標題列＋漸層 */
-  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 124);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 110); /* 讓出疊在上方的標題列＋漸層 */
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 110);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
