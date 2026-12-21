@@ -51,3 +51,6 @@
 .card b.plain { font-size: calc(var(--u) * 22); }
 
 .sect.long { font-size: calc(var(--u) * 52); } /* 較長的區段名（如 No.17）縮小以免溢出 */
+
+/* 單位／區段的大字上下置中：sheet.css 的底部留白（給英文下伸字母用）會把大寫字往上推，這裡改小，使大寫字母視覺上落在格子正中間 */
+.widgets > .org, .widgets > .sect { padding-bottom: .104em; } /* sheet.css 較晚載入，這裡用較高的優先權 */

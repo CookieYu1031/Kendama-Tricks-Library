@@ -82,7 +82,7 @@
   .body { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
 }
 .body::-webkit-scrollbar { width: 10px; }
-.body::-webkit-scrollbar-track { background: transparent; }
+.body::-webkit-scrollbar-track { background: transparent; margin-top: calc(env(safe-area-inset-top, 0px) + var(--hu) * 104); } /* 捲軸從標題列下方才開始 */
 .body::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, .35);
   border-radius: 999px;
@@ -179,4 +179,24 @@ html { transition: background-color .25s ease; }
 @media (display-mode: standalone) and (min-width: 520px) {
   .barfix { bottom: 0; --bar-gap: max(env(safe-area-inset-bottom, 0px), 16px); }
   .pane { --bar-gap: max(0px, calc(max(env(safe-area-inset-bottom, 0px), 16px) - (var(--app-h, 100dvh) - var(--ph)) / 2)); }
+}
+
+/* 電腦／平板多欄：欄與欄之間沒有可見邊界，標題列改用與頁面相同的實色（不用毛玻璃），內容捲到標題列後面時乾淨地被蓋住，底部再接一小段漸層淡出 */
+@media (min-width: 520px) {
+  .pane.scrolled .top {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .pane.scrolled .top::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: calc(var(--hu) * 16);
+    background: linear-gradient(var(--bg), rgba(89, 89, 89, 0));
+    pointer-events: none;
+  }
 }
