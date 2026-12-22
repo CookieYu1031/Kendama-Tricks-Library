@@ -49,6 +49,32 @@
     if (navigator.share) navigator.share({ title: "KTL", url: location.origin + location.pathname }).catch(function () {});
   }
 
+  // 外部連結：先跳出確認視窗（顯示網址、「前往」按鈕、右上「×」），不直接離開
+  var linkDlg = null;
+  function closeLink() { if (linkDlg) { linkDlg.remove(); linkDlg = null; } }
+  function openLink(url) {
+    if (!url) return;
+    closeLink();
+    var tr = App.i18n.tr, esc = App.util.esc;
+    var d = document.createElement("div");
+    d.className = "dlg";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.innerHTML = '<div class="dlg-card"><button type="button" class="dlg-x" data-dlg="close" aria-label="' + esc(tr("linkClose")) + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>' +
+      '<p class="dlg-t">' + esc(tr("linkTitle")) + '</p><p class="dlg-url">' + esc(url) + '</p>' +
+      '<a class="dlg-go" data-dlg="go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(tr("linkGo")) + '</a></div>';
+    // 視窗內的點擊不要傳到全域委派（以免誤關設定欄或觸發其他動作）
+    d.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var a = e.target.closest ? e.target.closest("[data-dlg]") : null;
+      if (e.target === d || (a && a.getAttribute("data-dlg") === "close") || (a && a.getAttribute("data-dlg") === "go")) closeLink();
+    });
+    document.body.appendChild(d);
+    linkDlg = d;
+    d.querySelector(".dlg-go").focus();
+  }
+
   var langTimer = 0;
   document.addEventListener("click", function (e) {
     // 播放器開著：只有底部列左邊的「×」能關閉（回到招式詳情）；點其他地方沒有作用
@@ -56,12 +82,13 @@
       if (e.target.closest && e.target.closest('[data-go="closeplayer"]')) { e.preventDefault(); App.player.close(); }
       return;
     }
-    var t = e.target.closest ? e.target.closest("[data-go],[data-set],[data-play],[data-install]") : null;
+    var t = e.target.closest ? e.target.closest("[data-go],[data-set],[data-play],[data-install],[data-link]") : null;
     // 關於／設定失焦即關閉：點在該欄以外的任何位置（有 data-go 的按鈕由 act 處理）
     var sh = R.state().sheet;
     var outside = sh && !(e.target.closest && e.target.closest('.pane[data-kind="' + sh + '"]'));
     if (outside && (!t || t.hasAttribute("data-play"))) R.closeSettings();
     if (!t) return;
+    if (t.hasAttribute("data-link")) { e.preventDefault(); openLink(App.links.resolve(t.getAttribute("data-link"))); return; }
     if (t.hasAttribute("data-install")) { e.preventDefault(); install(); return; }
     if (t.hasAttribute("data-play")) { e.preventDefault(); App.player.open(t.getAttribute("data-play")); return; }
     if (t.hasAttribute("data-set")) {
@@ -111,6 +138,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && linkDlg) { closeLink(); return; }
     if (e.key === "Escape" && App.player.isOpen()) { App.player.close(); return; }
     if (e.key === "Escape" && R.state().sheet) { R.closeSettings(); return; }
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("search-input")) { e.target.blur(); return; }

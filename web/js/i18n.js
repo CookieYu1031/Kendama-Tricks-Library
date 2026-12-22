@@ -5,6 +5,9 @@
     pageDetail: ["招式詳情", "技の詳細", "Trick Detail"],
     pageInfo: ["其他資料", "その他の情報", "More Info"],
     pageSearch: ["招式搜尋", "技を検索", "Search"],
+    linkTitle: ["即將前往", "次のサイトへ移動します", "You're about to visit"],
+    linkGo: ["前往", "移動する", "Go"],
+    linkClose: ["關閉", "閉じる", "Close"],
     pageAbout: ["關於", "について", "About"],
     aboutName: ["劍玉招式圖鑑\nKendama Tricks Library", "剣玉技図鑑\nKendama Tricks Library", "Kendama Trick Atlas\nKendama Tricks Library"],
     aboutBody: [

@@ -3,6 +3,18 @@
   const { esc } = App.util;
   const exams = () => window.KTAP.exams || [];
 
+  // 官方網站連結（點單位／SLC 大字格會先出現確認視窗）；key 用中文名稱，英文介面用 en 網址，其他語言用日文站
+  const LINKS = {
+    "JKA": { def: "https://kendama.or.jp/", en: "https://kendama.or.jp/english/" },
+    "GLOKEN": { def: "https://kendamakentei.com/", en: "https://kendamakentei.com/en/" },
+    "JKA/SLC": { def: "https://kendama.or.jp/kiteitou/slckitei/", en: "https://kendama.or.jp/english/learn/skill-level-challenge/" },
+  };
+  App.links = { resolve: (key) => { const L = LINKS[key]; return L ? (App.prefs.data.lang === "en" ? L.en : L.def) : ""; } };
+  // 大字格：有對應連結就做成可點的按鈕（data-link），否則維持純文字格
+  const orgTile = (key, span, text) => LINKS[key]
+    ? `<a class="org w-1x${span} press" data-link="${esc(key)}" role="button" tabindex="0">${esc(text)}</a>`
+    : `<div class="org w-1x${span}">${esc(text)}</div>`;
+
   function index() {
     const list = exams();
     const html = list.length
@@ -10,7 +22,7 @@
         const lv = org.levels || [];
         const k = lv.length % 4;
         const span = k === 0 ? 4 : 4 - k;
-        return `<div class="widgets"><div class="org w-1x${span}">${esc(App.i18n.examName(org))}</div>` +
+        return `<div class="widgets">${orgTile(org.tw, span, App.i18n.examName(org))}` +
           lv.map((l, i) => `<a class="lv w-1x1 press" data-go="level:${o}:${i}">${esc(App.i18n.examName(l))}</a>`).join("") + "</div>";
       }).join('<hr class="rule">')
       : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
@@ -49,7 +61,7 @@
     if (lv.menu) { // 選單型（SLC）：級別名稱佔一排的尾端空位，各區段（No.1…）各一格，點進去才有招式格子
       const k = secs.length % 4;
       const span = k === 0 ? 4 : 4 - k;
-      const html = `<div class="widgets"><div class="org w-1x${span}">${esc(App.i18n.examName(lv))}</div>` +
+      const html = `<div class="widgets">${orgTile(org.tw + "/" + lv.tw, span, App.i18n.examName(lv))}` +
         secs.map((sec, i) => `<a class="lv w-1x1 press" data-go="sub:${o}:${l}:${i}">${esc(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
       return { key, title, html };
     }

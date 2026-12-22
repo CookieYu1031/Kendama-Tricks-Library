@@ -49,3 +49,38 @@ button.install:active { transform: scale(.97); filter: brightness(.94); transiti
 /* 英文字母下緣（g、y、p）不被切掉：有裁切的文字容器加高行高並補底部空間 */
 .ptitle, .card b, .video span, .org { line-height: 1.35; padding-bottom: .16em; }
 .org { line-height: 1.3; }
+
+/* 可點的單位／SLC 大字格 */
+a.org { color: inherit; cursor: pointer; text-decoration: none; transition: transform .45s var(--spring-snappy), filter .45s var(--spring-snappy); }
+a.org:active { transform: scale(.97); filter: brightness(.94); transition-duration: .08s; }
+
+/* 外部連結確認視窗：即將前往 <網址>，底下「前往」、右上「×」 */
+.dlg {
+  --u: calc(min(100vw, 460px) / 460);
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .45);
+  animation: dlg-in .18s ease-out;
+}
+@keyframes dlg-in { from { opacity: 0; } }
+.dlg-card {
+  position: relative; box-sizing: border-box;
+  width: calc(var(--u) * 360); max-width: calc(100vw - 32px);
+  padding: calc(var(--u) * 28) calc(var(--u) * 24) calc(var(--u) * 24);
+  border-radius: calc(var(--u) * 28);
+  background: #747474; box-shadow: var(--lift), 0 12px 40px rgba(0, 0, 0, .35);
+  text-align: center;
+}
+.dlg-x {
+  position: absolute; top: calc(var(--u) * 12); right: calc(var(--u) * 12);
+  width: calc(var(--u) * 44); height: calc(var(--u) * 44); padding: calc(var(--u) * 10);
+  border-radius: 50%; color: var(--ink-dim); background: rgba(255, 255, 255, .08);
+}
+.dlg-x svg { width: 100%; height: 100%; display: block; }
+.dlg-t { margin: calc(var(--u) * 8) 0 calc(var(--u) * 8); font-size: calc(var(--u) * 22); color: rgba(255, 255, 255, .6); }
+.dlg-url { margin: 0 0 calc(var(--u) * 22); font-size: calc(var(--u) * 24); font-weight: 700; word-break: break-all; line-height: 1.35; }
+.dlg-go {
+  display: block; padding: calc(var(--u) * 14) 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: #333; font-size: calc(var(--u) * 26); font-weight: 700; text-decoration: none;
+}
+.dlg-go:active, .dlg-x:active { filter: brightness(.9); }
