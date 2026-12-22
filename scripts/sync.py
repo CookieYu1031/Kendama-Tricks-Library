@@ -452,6 +452,16 @@ def new_trick(tid, hold, known, fields, how=""):
     known[tid] = {"path": TRICKS / f"{tid}.md", "front": front, "body": body}
 
 
+def pristine(t):
+    """還沒填過任何內容的招式：除了 id／名稱／分類／持法外的欄位全空，沒有內文"""
+    keep = ("id", "tw", "jp", "en", "category", "hold")
+    for line in t["front"]:
+        k, sep, _ = line.partition(":")
+        if sep and k.strip() not in keep and get(t["front"], k.strip()):
+            return False
+    return not re.sub(r"<!--.*?-->", "", t["body"], flags=re.S).strip()
+
+
 def plan_new(spec, tricks, taken):
     """檢定格子的建檔規格 → (招式id, 欄位)。taken：這次同步已規劃的 {id: 規格鍵}，同名重複用同一招。"""
     lang, name = spec["lang"], spec["name"]
@@ -593,13 +603,43 @@ def sync():
                 names.setdefault(tid, name)
     wanted = [t for _, t in sorted(pairs)]
     wanted += [c for base in set(wanted) for c in kids.get(base, {})]
+    created = []
     for tid in wanted:
         if tid not in tricks:
+            created.append(tid)
             new_trick(tid, hold.get(tid, "ken"), tricks,
                       {"tw": names[tid]} if names.get(tid) else {}, "en 由 id 推得，請確認")
     for tid in sorted(md_new):  # 檢定格子裡寫的新 id
         if tid not in tricks and any(t == tid for _, t in kpairs):
+            created.append(tid)
             new_trick(tid, hold.get(tid, "ken"), tricks, md_new[tid][0], md_new[tid][1])
+
+    # 4b. 改名偵測：這次剛建檔的招式只有一個，而上次同步時有一個「還沒填任何內容」的招式這次完全沒被引用，
+    #     就視為你把名稱／id 改掉了——沿用舊檔改名，不留下兩個
+    if len(created) == 1:
+        new_id = created[0]
+        was_used = {t for _, t in old_pairs} | {t for _, t in old_kpairs}
+        used_now = {t for _, t in pairs} | {t for _, t in kpairs} | set(kids) | {c for v in kids.values() for c in v}
+        cands = [t for t in sorted(was_used) if t in tricks and t != new_id and t not in used_now
+                 and pristine(tricks[t]) and not any(i.stem == t for i in IMAGES.rglob("*") if i.is_file())]
+        if len(cands) == 1:
+            old_id = cands[0]
+            old, new = tricks[old_id], tricks[new_id]
+            derived = old_id.replace("-", " ").title()
+            put(old["front"], "id", new_id)
+            for k in ("tw", "jp", "en"):
+                v = get(new["front"], k)
+                if v:
+                    put(old["front"], k, v)
+                elif k == "en" and get(old["front"], "en") == derived:
+                    put(old["front"], "en", "")
+            tricks[new_id] = {"path": old["path"], "front": old["front"], "body": old["body"]}
+            del tricks[old_id]
+            hold.pop(old_id, None)
+            for c in copies.get(old_id, []):
+                c.unlink()
+                print(f"  刪除 {c.relative_to(ROOT).as_posix()}")
+            print(f"  改名 {old_id} → {new_id}（{old_id} 還沒填其他內容、這次沒被任何地方引用，視為改名而不是新增）")
 
     # 5. 寫回招式檔
     note_index = trick_index(tricks)
