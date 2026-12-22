@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "KTAP 資料同步（監看）",
+      "label": "KTL 資料同步（監看）",
       "type": "process",
       "command": "python",
       "args": ["scripts/sync.py", "--watch"],

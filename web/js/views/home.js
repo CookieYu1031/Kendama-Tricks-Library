@@ -1,7 +1,7 @@
 /* 首頁：劍玉部位圖、部位標籤膠囊與類型標籤。 */
 (() => {
   const { esc } = App.util;
-  /* 標籤在「標籤網格」的格位 [欄(1起), 列(1起)]；欄 1~4、列從構思圖 y=174 起每 41u 一列 */
+  /* 標籤在「標籤網格」的格位 [欄(1起), 列(1起)]；欄 1~4、列從 y=174u 起每 41u 一列 */
   const SLOTS = {
     "ken-01-tip": [3, 1], "ken-02-Spike": [3, 2], "stall-02-upper_rim_of_cup": [4, 1],
     "cup-01-big_small_cup": [4, 2], "stall-03-lower_rim_of_cup": [4, 3], "string": [4, 6],

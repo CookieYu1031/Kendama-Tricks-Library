@@ -278,7 +278,6 @@ def load_kentei():
         want = f"{level['org']}_{level['en']}" if level["org"] else level["en"]
         fresh = f"{level['org']}_{level['en'].lower()}" if level["org"] else level["en"].lower()  # 新建：單位前綴照寫、級別名小寫
         folder = dirs.get(want.lower(), fresh)
-        level["legacy"] = dirs.get(level["en"].lower(), level["en"].lower())  # 舊命名（沒有單位前綴）
         if not level["menu"]:
             claim(folder, level)
         subs = {p.name.lower(): p.name for p in (KENTEI / folder).iterdir() if p.is_dir()} \
@@ -290,39 +289,9 @@ def load_kentei():
             else:
                 sec["loc"] = folder
             claim(sec["loc"], level if not level["menu"] else sec)
-            sec["legacy"] = level["legacy"] + sec["loc"][len(folder):]
         level["folder"] = folder
     return {"files": files, "sections": sections, "levels": levels,
             "locs": {k: v[0] for k, v in locs.items()}}
-
-
-def migrate_folders(kt):
-    """舊命名（級別資料夾沒有單位前綴）→ 新命名：資料夾與 images/kentei 對應資料夾直接改名，
-    招式檔與圖片都跟著走；回傳 {小寫舊路徑: 新路徑}，供狀態檔的配對轉換。"""
-    moved = {}
-    for level in kt["levels"]:
-        old, new = level["legacy"], level["folder"]
-        if old.lower() == new.lower():
-            continue
-        moved[old.lower()] = new
-        for base in (KENTEI, IMAGES / "kentei"):
-            src, dst = base / old, base / new
-            if not src.is_dir():
-                continue
-            if dst.is_dir() and dst.resolve() != src.resolve():  # 兩個都有：逐一搬進新資料夾
-                for item in sorted(src.iterdir()):
-                    if (dst / item.name).exists():
-                        print(f"  警告：{item.relative_to(ROOT).as_posix()} 與新資料夾內容重複，未搬動")
-                    else:
-                        item.replace(dst / item.name)
-                try:
-                    src.rmdir()
-                except OSError:
-                    pass
-            else:
-                src.rename(dst)
-            print(f"  資料夾改名 {src.relative_to(ROOT).as_posix()} → {dst.relative_to(ROOT).as_posix()}")
-    return moved
 
 
 def render_kentei(kfile):
@@ -493,18 +462,12 @@ def plan_new(spec, tricks, taken):
 
 
 def sync():
-    moved = migrate_folders(load_kentei()) if KENTEI.is_dir() else {}
     areas, tricks = load()
     state = json.loads(read(STATE)) if STATE.exists() else {}
     old_pairs = {tuple(x) for x in state.get("pairs", [])}
     old_kids = {tuple(x) for x in state.get("kids", [])}
     old_hold = state.get("hold", {})
     old_kpairs = {tuple(x) for x in state.get("kentei", [])}
-    if moved:  # 舊狀態檔記的是沒有前綴的資料夾名
-        def fix(loc):
-            head, sep, tail = loc.partition("/")
-            return moved[head.lower()] + sep + tail if head.lower() in moved else loc
-        old_kpairs = {(fix(loc), tid) for loc, tid in old_kpairs}
     copies = load_copies()
     orphans = merge_copies(tricks, copies, state.get("text", {}))
 
