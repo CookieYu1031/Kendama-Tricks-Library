@@ -25,6 +25,7 @@
 :root:lang(en) .org { font-size: calc(var(--u) * 34); }
 :root:lang(zh) .lv { font-size: calc(var(--u) * 26); } /* 一行放 3 個字（3×26＝78u ≤ 磚寬 89.75u 扣內距） */
 :root:lang(en) .lv { font-size: calc(var(--u) * 15); }
+:root:lang(zh) .lv.sub, :root:lang(ja) .lv.sub, :root:lang(en) .lv.sub { font-size: calc(var(--u) * 31); white-space: nowrap; } /* SLC No.1～18：單行，字級以最寬的 No.18 放進磚內為準 */
 .slot .no {
   position: absolute;
   inset: 0;

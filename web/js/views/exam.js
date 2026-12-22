@@ -52,8 +52,8 @@
     if (lv.menu) { // 選單型（SLC）：級別名稱佔一排的尾端空位，各區段（No.1…）各一格，點進去才有招式格子
       const k = secs.length % 4;
       const span = k === 0 ? 4 : 4 - k;
-      const html = `<div class="widgets">${orgTile(org.tw + "/" + lv.tw, span, App.i18n.examName(lv))}` +
-        secs.map((sec, i) => `<a class="lv w-1x1 press" data-go="sub:${o}:${l}:${i}">${App.util.tileText(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
+      const html = `<div class="widgets">${orgTile(span, App.i18n.examName(lv))}` +
+        secs.map((sec, i) => `<a class="lv sub w-1x1 press" data-go="sub:${o}:${l}:${i}">${App.util.tileText(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
       return { key, title, html };
     }
     const html = secs.map((sec) => slotsHtml(sec, true)).join('<hr class="rule">');
