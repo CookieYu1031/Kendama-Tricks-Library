@@ -23,6 +23,7 @@
   overflow-wrap: anywhere;
 }
 :root:lang(en) .org { font-size: calc(var(--u) * 34); }
+:root:lang(zh) .lv { font-size: calc(var(--u) * 26); } /* 一行放 3 個字（3×26＝78u ≤ 磚寬 89.75u 扣內距） */
 :root:lang(en) .lv { font-size: calc(var(--u) * 15); }
 .slot .no {
   position: absolute;

@@ -14,7 +14,7 @@
         const k = lv.length % 4;
         const span = k === 0 ? 4 : 4 - k;
         return `<div class="widgets">${orgTile(span, App.i18n.examName(org))}` +
-          lv.map((l, i) => `<a class="lv w-1x1 press" data-go="level:${o}:${i}">${esc(App.i18n.examName(l))}</a>`).join("") + "</div>";
+          lv.map((l, i) => `<a class="lv w-1x1 press" data-go="level:${o}:${i}">${App.util.tileText(App.i18n.examName(l))}</a>`).join("") + "</div>";
       }).join('<hr class="rule">')
       : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
     return { key: "exam", title: App.i18n.tr("pageExam"), html };
@@ -53,7 +53,7 @@
       const k = secs.length % 4;
       const span = k === 0 ? 4 : 4 - k;
       const html = `<div class="widgets">${orgTile(org.tw + "/" + lv.tw, span, App.i18n.examName(lv))}` +
-        secs.map((sec, i) => `<a class="lv w-1x1 press" data-go="sub:${o}:${l}:${i}">${esc(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
+        secs.map((sec, i) => `<a class="lv w-1x1 press" data-go="sub:${o}:${l}:${i}">${App.util.tileText(App.i18n.examName(sec.label))}</a>`).join("") + "</div>";
       return { key, title, html };
     }
     const html = secs.map((sec) => slotsHtml(sec, true)).join('<hr class="rule">');
