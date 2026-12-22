@@ -20,7 +20,7 @@
       if (!list.length) return "";
       return `<h4 class="cap">${esc(App.i18n.tr(key))}</h4><div class="widgets">` +
         list.map((id) => `<a class="lv w-1x1 press" data-go="grip:${esc(id)}">${esc(tileName(all[id]))}</a>`).join("") + "</div>";
-    }).join("");
+    }).filter(Boolean).join('<hr class="rule">'); // 分段方式與清單頁相同
     const ref = `<a href="${esc(REF)}" target="_blank" rel="noopener noreferrer" class="panel collab w-1x4">` +
       `<h3>Davidrusca.com</h3><span class="arrow">${App.icons.arrow}</span><p>${esc(App.i18n.tr("gripRef"))}</p></a>`; // 與設定頁的品牌合作卡同一套樣式
     const html = (body || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`) + `<div class="bottom"><div class="widgets">${ref}</div></div>`;
