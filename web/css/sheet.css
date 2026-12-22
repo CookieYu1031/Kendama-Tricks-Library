@@ -52,7 +52,8 @@ html:not([data-text="none"]) hr.rule:has(+ .cap) { background: transparent; }
 
 /* 1×2 連結磚（設定、關於、參考資料、團練）：實際尺寸 寬 2 格＋1 間距、高 1 格；標題可換行，放不下由 fitText 縮字 */
 .link { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 16); overflow: hidden; box-sizing: border-box; justify-content: center; gap: calc(var(--u) * 2); cursor: pointer; }
-.link h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 24 * var(--fit, 1)); line-height: 1.2; white-space: nowrap; }
+.link h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 24 * var(--fit, 1)); line-height: 1.2; }
+:root:lang(zh) .link h3 { white-space: nowrap; } /* 只有中文要單行；日英可換行 */
 .link p { font-size: calc(var(--u) * 18 * var(--fit, 1)); line-height: 1.25; color: var(--ink-dim); }
 
 /* 社群列：1×4，名稱靠左、連結圖示靠右 */

@@ -52,7 +52,7 @@
     if (!prev) return !!LIST[e.type];
     if (prev.type === "tag" || prev.type === "search" || prev.type === "trick" || prev.type === "grip") return e.type === "trick" || e.type === "grip"; // 延伸招式／備註裡的手勢連結一路向右加欄
     if (prev.type === "grips") return e.type === "grip";
-    if (prev.type === "refs" || prev.type === "club") return (e.type === "refs" || e.type === "club") && e.type !== prev.type; // 從設定開啟時，社群與參考資料可並排
+    if (prev.type === "club") return e.type === "refs"; // 從設定開啟時，社群與參考資料可並排：社群永遠在左、參考資料在右
     if (prev.type === "exam") return e.type === "level";
     if (prev.type === "level") {
       var lv = (window.KTAP.exams[prev.org] || {}).levels[prev.level];
@@ -63,9 +63,9 @@
   }
 
   // 從 location.hash 解析並驗證，每次重算
-  function state() {
+  function state(hash) {
     var s = { stack: [], sheet: null, q: "", keep: false };
-    var raw = String(location.hash || "").replace(/^#/, "");
+    var raw = String(hash == null ? location.hash : hash || "").replace(/^#/, "");
     if (!raw) return s;
     raw.split("&").forEach(function (pair) {
       var i = pair.indexOf("=");
@@ -167,14 +167,19 @@
     var s = state();
     s.q = q;
     history.replaceState({ depth: depth }, "", enc(s));
+    lastHash = location.hash;
   }
 
   try { history.scrollRestoration = "manual"; } catch (e) {}
   history.replaceState({ depth: 0 }, "");
+  // 每一層歷史是從哪個 hash 來的：跟手返回手勢要預覽「真正會回到的那一頁」（例如設定→社群，返回是設定，不是主頁）
+  var lastHash = location.hash, from = {};
   window.addEventListener("popstate", function (e) {
     if (e.state) depth = e.state.depth;
-    else history.replaceState({ depth: ++depth }, "");
+    else { history.replaceState({ depth: ++depth }, ""); from[depth] = lastHash; }
+    lastHash = location.hash;
   });
+  function previous() { return depth > 0 && from[depth] != null ? state(from[depth]) : null; }
 
   window.App.router = {
     HOME: HOME,
@@ -185,6 +190,7 @@
     closeSettings: closeSettings,
     count: count,
     takeDirection: takeDirection,
+    previous: previous,
     replaceQuery: replaceQuery
   };
 })();

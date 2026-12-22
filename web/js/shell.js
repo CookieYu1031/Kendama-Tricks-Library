@@ -486,6 +486,8 @@
   var swipe = null;
   function backState(s) {
     if (s.sheet) return { stack: s.stack, sheet: null, q: s.q };
+    var prev = App.router.previous(); // 與 router.back()（history.back）一致：回到真正的上一頁
+    if (prev && !prev.keep) return prev;
     return { stack: s.stack.slice(0, -1), sheet: null, q: s.q };
   }
   function visiblePane(s) {
@@ -498,15 +500,16 @@
     var cur = visiblePane(s);
     var target = backState(s);
     var idx = App.router.count(target) - 1;
-    var view = viewFor(idx, target);
+    var view = target.sheet ? App.views[target.sheet]() : viewFor(idx, target); // 上一頁可能是設定／關於
     if (!cur || !view) return false;
-    var tp = panes[idx];
+    var tp = target.sheet ? extras[target.sheet] : panes[idx];
     var sig = [view.key, App.prefs.data.lang, "n"].join("|");
     var under = document.createElement("section");
     under.className = "pane under";
     under.setAttribute("data-active", "");
     under.setAttribute("data-page", view.page === "home" ? "home" : "other");
     under.setAttribute("aria-hidden", "true");
+    if (target.sheet) under.setAttribute("data-kind", target.sheet);
     var page = document.createElement("div");
     page.className = "page";
     under.appendChild(page);
