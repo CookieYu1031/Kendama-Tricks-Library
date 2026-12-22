@@ -4,7 +4,7 @@
   const grips = () => window.KTAP.grips || {};
   const LANG_KEY = { zh: "tw", ja: "jp", en: "en" };
   const SECS = [["ken", "secGripKen"], ["tama", "secGripTama"], ["string", "secGripString"]];
-  const REF = "https://davidrusca.com/"; // 參考與改編來源
+  const REF = "https://www.davidrusca.com/static/pdf/KendamaTrickNotation1.2.pdf"; // 參考與改編來源
 
   // 格子上的短名：中文介面把結尾的「手勢」拿掉（持劍手勢 → 持劍），頁面標題與詳情仍用全名
   function tileName(g) {
