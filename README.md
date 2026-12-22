@@ -9,6 +9,7 @@ pip install pillow pykakasi      # pykakasi 只有新增「只有日文名」的
 python scripts/sync.py           # 整理 data/ 並自動建置網站資料
 node scripts/check.mjs "#" 460 975 1 '[{"shot":"home"}]'   # 無頭 Chrome 截圖驗證（輸出到 .shots/）
 ```
+第一次 clone 後執行 `git config core.hooksPath .githooks`（啟用提交時自動整理進度）。
 直接開 `web/index.html` 也能看（開發版）；推到 `main` 會自動發佈到 GitHub Pages。
 
 ## 文件
@@ -17,6 +18,7 @@ node scripts/check.mjs "#" 460 975 1 '[{"shot":"home"}]'   # 無頭 Chrome 截�
 | `CLAUDE.md` | 給代理的工作規範與常見要求的標準流程 |
 | `docs/規格.md` | 現行功能決定與**版面規則**（單位、網格、區段、驗收） |
 | `docs/資料格式.md` | 所有資料檔的寫法、同步行為、命名規則 |
+| `docs/進度.md` | 進行中／待辦／待決定／最近完成（提交時自動整理） |
 | `docs/參考/SLC認定技.md` | JKA SLC No.1～18 認定技日英名（待填進檢定格子，需抽查） |
 
 ## 資料（`data/`、`images/`）
@@ -37,6 +39,7 @@ node scripts/check.mjs "#" 460 975 1 '[{"shot":"home"}]'   # 無頭 Chrome 截�
 | `sync.py` | 雙向同步 `data/`（類型／檢定／副本／持法／延伸招）、補建招式檔、改名偵測、連結與影片檢查；最後呼叫 `build.py`。`--watch` 為監看模式（VS Code 開專案自動啟動） |
 | `build.py` | 產生 `web/data.js`、`web/img/`（WebP）與發佈用 `dist/`（合併檔案＋`sw.js`） |
 | `exams.py` | 把檢定 md 轉成網站的檢定資料（`build.py` 使用） |
+| `progress.py` | 整理 `docs/進度.md`（勾選項移到已完成、只留 10 筆）＋檢查文件失效路徑；提交時由 `.githooks/pre-commit` 自動執行 |
 | `check.mjs` | 驗證工具：自帶伺服器＋無頭 Chrome，截圖、點擊、量尺寸、跑 JS |
 
 ## 網站（`web/`）

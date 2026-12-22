@@ -1,0 +1,3 @@
+#!/bin/sh
+# 提交前自動整理開發進度（docs/進度.md）並檢查文件裡失效的路徑；只警告、不擋提交
+python scripts/progress.py --hook || true
