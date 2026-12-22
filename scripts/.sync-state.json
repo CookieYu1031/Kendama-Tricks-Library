@@ -49,6 +49,34 @@
    "penguin-catch"
   ],
   [
+   "ken-02-Spike",
+   "airplane"
+  ],
+  [
+   "ken-02-Spike",
+   "frying-pan"
+  ],
+  [
+   "ken-02-Spike",
+   "hanging-spike"
+  ],
+  [
+   "ken-02-Spike",
+   "ken-drop"
+  ],
+  [
+   "ken-02-Spike",
+   "spike"
+  ],
+  [
+   "ken-02-Spike",
+   "takoyaki"
+  ],
+  [
+   "ken-02-Spike",
+   "tama-drop"
+  ],
+  [
    "stall-01-wing_stilt",
    "crescent-special"
   ],
@@ -79,6 +107,10 @@
   [
    "tama-01-tama_surface",
    "lunar"
+  ],
+  [
+   "type-01-hanging",
+   "hanging-spike"
   ]
  ],
  "kentei": [],
@@ -93,6 +125,7 @@
   ]
  ],
  "hold": {
+  "airplane": "tama",
   "anchor": "tama",
   "base-cup": "ken",
   "big-cup": "ken",
@@ -100,7 +133,10 @@
   "bird-flip": "ken",
   "candle-stick": "ken",
   "crescent-special": "ken",
+  "frying-pan": "ken",
   "handle-stall": "ken",
+  "hanging-spike": "string",
+  "ken-drop": "tama",
   "lighthouse": "tama",
   "lunar": "tama",
   "moshikame": "ken",
@@ -108,12 +144,16 @@
   "ring-stall": "ken",
   "small-cup": "ken",
   "small-wing": "ken",
+  "spike": "ken",
   "swing-bird": "ken",
+  "takoyaki": "ken",
+  "tama-drop": "ken",
   "turntable": "ken",
   "vacuum": "tama",
   "wing": "ken"
  },
  "text": {
+  "airplane": "---\nid: airplane\ntw: 飛行機\njp: 飛行機\nen: Airplane\ncn:\nhk:\nalias:\ncategory: 劍頂\nhold: tama\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "anchor": "---\nid: anchor\ntw: 船錨\njp: アンカー\nen: Anchor\ncn:\nhk:\nalias:\ncategory: 中皿\nhold: tama\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "base-cup": "---\nid: base-cup\ntw: 中皿\njp: 中皿\nen: Base Cup\ncn:\nhk:\nalias:\ncategory: 中皿\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "big-cup": "---\nid: big-cup\ntw: 大皿\njp: 大皿\nen: Big Cup\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
@@ -121,7 +161,10 @@
   "bird-flip": "---\nid: bird-flip\ntw: 鶯上鶯\njp: \nen: Bird flip\ncn:\nhk:\nalias:\ncategory:\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "candle-stick": "---\nid: candle-stick\ntw: 蠟燭\njp: ろうそく\nen: Candle Stick\ncn:\nhk:\nalias: Candle\ncategory: 中皿\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "crescent-special": "---\nid: crescent-special\ntw: 三日月極意\njp: 三日月極意\nen: Crescent Special\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
+  "frying-pan": "---\nid: frying-pan\ntw: 劍頂\njp: フライパン\nen: Frying Pan\ncn:\nhk:\nalias:\ncategory: 劍頂\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "handle-stall": "---\nid: handle-stall\ntw: 中皿極意\njp: 中皿極意\nen: Handle Stall\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
+  "hanging-spike": "---\nid: hanging-spike\ntw: 提線止劍\njp: つるしとめけん\nen: Hanging Spike\ncn:\nhk:\nalias:\ncategory: 劍頂; 提線\nhold: string\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
+  "ken-drop": "---\nid: ken-drop\ntw: 墜劍飛行機\njp: 落としけん\nen: Ken Drop\ncn:\nhk:\nalias:\ncategory: 劍頂\nhold: tama\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "lighthouse": "---\nid: lighthouse\ntw: 燈台\njp: 灯台\nen: Lighthouse\ncn:\nhk:\nalias: LH\ncategory: 中皿; 球面\nhold: tama\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "lunar": "---\nid: lunar\ntw: 月面\njp: 月面着陸\nen: Lunar\ncn:\nhk:\nalias:\ncategory: 大小皿; 球面\nhold: tama\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "moshikame": "---\nid: moshikame\ntw: 皿上來回\njp: もしかめ\nen: Moshikame\ncn:\nhk:\nalias:\ncategory: 大小皿; 中皿\nhold: ken\ntags:\nnote_tw: 讓球在[[大皿]]與[[中皿]]之間來回\nnote_jp: 玉を[[大皿]]と[[中皿]]の間で交互に行き来させる\nnote_en: Let the tama alternate between the [[Big Cup]] and the [[Base Cup]].\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
@@ -129,7 +172,10 @@
   "ring-stall": "---\nid: ring-stall\ntw: 止滑極意\njp: すべり止め極意\nen: Ring Stall\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "small-cup": "---\nid: small-cup\ntw: 小皿\njp: 小皿\nen: Small Cup\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "small-wing": "---\nid: small-wing\ntw: 小皿極意\njp: 小皿極意\nen: Small Wing\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
+  "spike": "---\nid: spike\ntw: 止劍\njp: とめけん\nen: Spike\ncn:\nhk:\nalias:\ncategory: 劍頂\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "swing-bird": "---\nid: swing-bird\ntw: 飛行鶯\njp: \nen: Swing Bird\ncn:\nhk:\nalias:\ncategory:\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
+  "takoyaki": "---\nid: takoyaki\ntw: 章魚燒\njp: たこやき\nen: Takoyaki\ncn:\nhk:\nalias:\ncategory: 劍頂\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
+  "tama-drop": "---\nid: tama-drop\ntw: 墜球止劍\njp: 落とし玉\nen: Tama Drop\ncn:\nhk:\nalias:\ncategory: 劍頂\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "turntable": "---\nid: turntable\ntw: 茶壺\njp: ターンテーブル\nen: Turntable\ncn:\nhk:\nalias:\ncategory: 大小皿\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "vacuum": "---\nid: vacuum\ntw: 吸玉\njp: ひっつき虫\nen: Vacuum\ncn:\nhk: 玉吸\nalias:\ncategory: 大小皿\nhold: tama\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---",
   "wing": "---\nid: wing\ntw: 大皿極意\njp: 大皿極意\nen: Wing\ncn:\nhk:\nalias:\ncategory: 極意\nhold: ken\ntags:\nnote_tw:\nnote_jp:\nnote_en:\nvideo1_title:\nvideo1_link:\nvideo2_title:\nvideo2_link:\nvideo3_title:\nvideo3_link:\nvideo4_title:\nvideo4_link:\n---"
