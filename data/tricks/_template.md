@@ -1,8 +1,8 @@
 ---
 id:          # 英文名稱轉小寫，空白改「-」(同檔名)
-tw: 
+tw:          # tw／jp／en 至少填 jp 或 en；缺的語言留空
 jp: 
-en: 
+en:          # 有英文名：id 用它轉小寫；只有日文：id 用羅馬字(需 pykakasi)
 cn:
 hk:
 alias:       # 用「;」分隔

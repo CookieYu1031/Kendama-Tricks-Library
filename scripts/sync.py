@@ -108,10 +108,33 @@ def trick_index(tricks):
     return index
 
 
+KANA_RE = re.compile(r"[ぁ-ゖァ-ヺー]")
+HAN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff々〆]")
+ASCII_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 \-_'.&()/,!+]*$")
+
+
+def slugify(text):
+    """英文名 → id：小寫、非英數改 -、去頭尾與重複 -"""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def romaji(text):
+    """日文 → 羅馬字（pykakasi，延遲載入：只有真的要轉拼音才需要）→ id 用的 slug"""
+    try:
+        import pykakasi
+    except ImportError:
+        raise DataError(f"「{text}」需要轉成羅馬字才能建檔，請先安裝：pip install pykakasi") from None
+    parts = pykakasi.kakasi().convert(text)
+    return slugify("-".join(x["hepburn"] for x in parts))
+
+
 def resolve_slot(text, index, known):
-    """解讀檢定格子的文字，回傳 (狀態, 招式id, 名稱)。
+    """解讀檢定格子的文字，回傳 (狀態, 招式id, 名稱或建檔規格)。
     狀態：empty 空格／star 特殊項目（含 *，不處理）／found 對到現有招式／multi 對到多個（取第一個）／
-    new 沒有招式檔但寫成合法的「id」或「id 名稱」（要建檔）／bad 對不到也不是 id（只警告）。"""
+    new 對不到現有招式、但看得出是招式名稱（要建檔；第三項是規格 dict：
+        {"id": 使用者寫的 id 或 None, "lang": tw|jp|en|id, "name": 名稱, "han": 純漢字視為日文}，
+        id 到建檔時才決定）／
+    bad 看不出是什麼（只警告）。這裡不轉拼音，所以不需要 pykakasi。"""
     text = text.strip()
     if not text:
         return "empty", None, ""
@@ -123,11 +146,22 @@ def resolve_slot(text, index, known):
     if found:
         return "found", found[0], ""
     parts = text.split(None, 1) + [""]
-    first, rest = parts[0], parts[1]
+    first, rest = parts[0], parts[1].strip()
     if first in known:
         return "found", first, ""
     if ID_RE.match(first):
-        return "new", first, rest.strip()
+        if not rest:
+            return "new", None, {"id": first, "lang": "id", "name": ""}
+        if not rest.isascii():  # 「id 名稱」：腳本回寫格式，也允許手寫
+            return "new", None, {"id": first, "lang": "jp" if KANA_RE.search(rest) else "tw", "name": rest}
+        if slugify(rest) == first:  # 回寫格式：id + 英文名
+            return "new", None, {"id": first, "lang": "en", "name": rest}
+    if KANA_RE.search(text):
+        return "new", None, {"id": None, "lang": "jp", "name": text}
+    if ASCII_NAME_RE.match(text):
+        return "new", None, {"id": None, "lang": "en", "name": text}
+    if HAN_RE.search(text) and not re.search(r"[A-Za-z]", text):
+        return "new", None, {"id": None, "lang": "jp", "name": text, "han": True}
     return "bad", None, ""
 
 
@@ -151,7 +185,7 @@ def load_kentei():
         if not path.exists():
             continue
         recs = []
-        level = section = None
+        level = section = org = None
         for line in read(path).split("\n"):
             m = KLINE_RE.match(line) if line.strip() else None
             rec = {"kind": "raw", "raw": line}
@@ -161,10 +195,12 @@ def load_kentei():
             depth, text = len(m.group(1)) // 2, m.group(2)
             if depth == 0:
                 rec["kind"] = "org"
+                c = title_cols(text)
+                org = c[2] or c[0]
                 level = section = None
             elif depth == 1:
                 c = title_cols(text)
-                level = {"rec": rec, "tw": c[0], "en": c[2] or c[0], "menu": c[3] in ("選單", "menu"),
+                level = {"rec": rec, "tw": c[0], "en": c[2] or c[0], "org": org, "menu": c[3] in ("選單", "menu"),
                          "sections": []}
                 rec["kind"] = "level"
                 levels.append(level)
@@ -197,7 +233,11 @@ def load_kentei():
         locs[key] = (loc, owner)
 
     for level in levels:
-        folder = dirs.get(level["en"].lower(), level["en"].lower())
+        # 資料夾名＝「單位英文標題_級別英文標題」（例：JKA_Kyu、GLOKEN_basic），不分大小寫
+        want = f"{level['org']}_{level['en']}" if level["org"] else level["en"]
+        fresh = f"{level['org']}_{level['en'].lower()}" if level["org"] else level["en"].lower()  # 新建：單位前綴照寫、級別名小寫
+        folder = dirs.get(want.lower(), fresh)
+        level["legacy"] = dirs.get(level["en"].lower(), level["en"].lower())  # 舊命名（沒有單位前綴）
         if not level["menu"]:
             claim(folder, level)
         subs = {p.name.lower(): p.name for p in (KENTEI / folder).iterdir() if p.is_dir()} \
@@ -209,9 +249,39 @@ def load_kentei():
             else:
                 sec["loc"] = folder
             claim(sec["loc"], level if not level["menu"] else sec)
+            sec["legacy"] = level["legacy"] + sec["loc"][len(folder):]
         level["folder"] = folder
     return {"files": files, "sections": sections, "levels": levels,
             "locs": {k: v[0] for k, v in locs.items()}}
+
+
+def migrate_folders(kt):
+    """舊命名（級別資料夾沒有單位前綴）→ 新命名：資料夾與 images/kentei 對應資料夾直接改名，
+    招式檔與圖片都跟著走；回傳 {小寫舊路徑: 新路徑}，供狀態檔的配對轉換。"""
+    moved = {}
+    for level in kt["levels"]:
+        old, new = level["legacy"], level["folder"]
+        if old.lower() == new.lower():
+            continue
+        moved[old.lower()] = new
+        for base in (KENTEI, IMAGES / "kentei"):
+            src, dst = base / old, base / new
+            if not src.is_dir():
+                continue
+            if dst.is_dir() and dst.resolve() != src.resolve():  # 兩個都有：逐一搬進新資料夾
+                for item in sorted(src.iterdir()):
+                    if (dst / item.name).exists():
+                        print(f"  警告：{item.relative_to(ROOT).as_posix()} 與新資料夾內容重複，未搬動")
+                    else:
+                        item.replace(dst / item.name)
+                try:
+                    src.rmdir()
+                except OSError:
+                    pass
+            else:
+                src.rename(dst)
+            print(f"  資料夾改名 {src.relative_to(ROOT).as_posix()} → {dst.relative_to(ROOT).as_posix()}")
+    return moved
 
 
 def render_kentei(kfile):
@@ -326,23 +396,64 @@ def rel_dir(path):
         return Path("kentei") / path.parent.relative_to(KENTEI)
 
 
-def new_trick(tid, name, hold, known):
+def new_trick(tid, hold, known, fields, how=""):
+    """fields：{tw/jp/en: 名稱}；沒有 jp 也沒有 en 時，en 由 id 推得。how 是要印出的來源說明。"""
     front, body = split_front(TRICKS / "_template.md")
+    fields = dict(fields)
+    if not fields.get("jp") and not fields.get("en"):
+        fields["en"] = tid.replace("-", " ").title()
     put(front, "id", tid)
-    put(front, "tw", name)
-    put(front, "en", tid.replace("-", " ").title())
+    for k in ("tw", "jp", "en"):
+        if fields.get(k):
+            put(front, k, fields[k])
     put(front, "hold", hold)
-    print(f"  新招式 {tid}（en 由 id 推得，請確認）")
+    print(f"  新招式 {tid}（名稱欄位：{'、'.join(k for k in ('tw', 'jp', 'en') if fields.get(k))}；{how}）")
     known[tid] = {"path": TRICKS / f"{tid}.md", "front": front, "body": body}
 
 
+def plan_new(spec, tricks, taken):
+    """檢定格子的建檔規格 → (招式id, 欄位)。taken：這次同步已規劃的 {id: 規格鍵}，同名重複用同一招。"""
+    lang, name = spec["lang"], spec["name"]
+    fields = {lang: name} if name and lang != "id" else {}
+    key = (spec["id"], lang, name.lower())
+    if spec["id"]:
+        taken.setdefault(spec["id"], key)
+        how = "id 由你填寫"
+        return spec["id"], fields, how
+    for tid, k in taken.items():
+        if k == key:
+            return tid, fields, ""
+    if lang == "jp":
+        base, how = romaji(name), "id 由日文拼音產生，請確認"
+        if spec.get("han"):
+            print(f"  提醒：「{name}」是純漢字名稱，視為日文轉拼音，請確認")
+    else:
+        base, how = slugify(name), "id 由英文名產生"
+    if not ID_RE.match(base):
+        raise DataError(f"無法由名稱「{name}」產生合法 id（轉完是「{base}」），請改填「id 名稱」")
+    tid, n = base, 2
+    while tid in tricks or tid in taken:
+        tid = f"{base}-{n}"
+        n += 1
+    if tid != base:
+        print(f"  提醒：id「{base}」已被其他招式使用，「{name}」改用「{tid}」")
+    taken[tid] = key
+    return tid, fields, how
+
+
 def sync():
+    moved = migrate_folders(load_kentei()) if KENTEI.is_dir() else {}
     areas, tricks = load()
     state = json.loads(read(STATE)) if STATE.exists() else {}
     old_pairs = {tuple(x) for x in state.get("pairs", [])}
     old_kids = {tuple(x) for x in state.get("kids", [])}
     old_hold = state.get("hold", {})
     old_kpairs = {tuple(x) for x in state.get("kentei", [])}
+    if moved:  # 舊狀態檔記的是沒有前綴的資料夾名
+        def fix(loc):
+            head, sep, tail = loc.partition("/")
+            return moved[head.lower()] + sep + tail if head.lower() in moved else loc
+        old_kpairs = {(fix(loc), tid) for loc, tid in old_kpairs}
     copies = load_copies()
     orphans = merge_copies(tricks, copies, state.get("text", {}))
 
@@ -368,15 +479,17 @@ def sync():
     locs = kt["locs"]
     index = trick_index(tricks)
     md_pairs, md_new, slots_of, loc_order, kwarn = set(), {}, {}, [], {}
+    taken_ids = {}
     for sec in kt["sections"]:
         fname = KENTEI_FILES[sec["file"]].name
         for rec in sec["slots"]:
-            status, tid, name = resolve_slot(rec["text"], index, tricks)
+            status, tid, spec = resolve_slot(rec["text"], index, tricks)
+            if status == "new":
+                tid, fields, how = plan_new(spec, tricks, taken_ids)
+                md_new.setdefault(tid, (fields, how))
             if status in ("found", "multi", "new"):
                 if status == "multi":
                     print(f"  警告 {fname}：「{rec['text']}」對到多個招式，請改填 id")
-                if status == "new":
-                    md_new.setdefault(tid, name)
                 md_pairs.add((sec["loc"], tid))
                 slots_of.setdefault((sec["loc"], tid), []).append(rec)
                 if sec["loc"] not in loc_order:
@@ -441,10 +554,11 @@ def sync():
     wanted += [c for base in set(wanted) for c in kids.get(base, {})]
     for tid in wanted:
         if tid not in tricks:
-            new_trick(tid, names.get(tid, ""), hold.get(tid, "ken"), tricks)
+            new_trick(tid, hold.get(tid, "ken"), tricks,
+                      {"tw": names[tid]} if names.get(tid) else {}, "en 由 id 推得，請確認")
     for tid in sorted(md_new):  # 檢定格子裡寫的新 id
         if tid not in tricks and any(t == tid for _, t in kpairs):
-            new_trick(tid, md_new[tid], hold.get(tid, "ken"), tricks)
+            new_trick(tid, hold.get(tid, "ken"), tricks, md_new[tid][0], md_new[tid][1])
 
     # 5. 寫回招式檔
     for tid, t in tricks.items():
@@ -454,6 +568,8 @@ def sync():
         result += [areas[aid]["tw"] for aid, x in sorted(pairs)
                    if x == tid and areas[aid]["tw"] not in result]
         check_videos(tid, t["front"])
+        if not any(get(t["front"], k) for k in ("tw", "jp", "en")):
+            print(f"  警告 {tid}.md：tw／jp／en 全空，至少要填 jp 或 en")
         put(t["front"], "category", "; ".join(result))
         put(t["front"], "hold", hold.get(tid) or get(t["front"], "hold") or "ken")
         body = re.sub(r"<!--.*?-->", "", t["body"], flags=re.S).strip()
@@ -530,9 +646,12 @@ def sync():
         for p in sorted(wanted_copies):
             write(p, text)
 
-    def label(tid):
-        tw = get(tricks[tid]["front"], "tw") if tid in tricks else ""
-        return f"{tid} {tw}".rstrip()
+    def label(tid, fallback=False):
+        """區域檔只放 tw；檢定格子用第一個非空名稱（tw → jp → en）"""
+        keys = ("tw", "jp", "en") if fallback else ("tw",)
+        name = next((get(tricks[tid]["front"], k) for k in keys
+                     if tid in tricks and get(tricks[tid]["front"], k)), "")
+        return f"{tid} {name}".rstrip()
 
     # 6. 寫回區域檔
     new_kids = []
@@ -560,7 +679,7 @@ def sync():
     # 7. 寫回檢定檔：格子正規化成「id 名稱」；沒有了的清空；資料夾裡有、格子沒有的補進第一個空格
     def clear_or_label(rec, loc):
         tid = rec["tid"]
-        rec["text"] = label(tid) if (loc, tid) in kpairs else ""
+        rec["text"] = label(tid, True) if (loc, tid) in kpairs else ""
 
     for sec in kt["sections"]:
         for rec in sec["slots"]:
@@ -581,7 +700,7 @@ def sync():
         spot = next(((sec, r) for sec in cands for r in sec["slots"] if not r["text"]), None)
         fname = KENTEI_FILES[cands[0]["file"]].name
         if spot:
-            spot[1]["text"] = label(tid)
+            spot[1]["text"] = label(tid, True)
             spot[1]["tid"] = tid
             print(f"  {tid} 補進 {fname} 的 {loc} 第 {spot[1]['no']} 格")
             continue
@@ -591,7 +710,7 @@ def sync():
         anchor = sec["slots"][-1] if sec["slots"] else (sec["rec"] or sec["level"]["rec"])
         depth = sec["slots"][0]["depth"] if sec["slots"] else (3 if sec["rec"] else 2)
         new = {"kind": "slot", "raw": None, "depth": depth, "no": f"{max(nums, default=0) + 1:02d}",
-               "text": label(tid), "orig": None, "section": sec, "tid": tid}
+               "text": label(tid, True), "orig": None, "section": sec, "tid": tid}
         recs.insert(next(i for i, r in enumerate(recs) if r is anchor) + 1, new)
         sec["slots"].append(new)
         print(f"  {tid} 補進 {fname} 的 {loc} 新增的第 {new['no']} 格")
