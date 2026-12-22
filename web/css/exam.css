@@ -49,7 +49,6 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(var(--u) * 12);
-  margin-top: calc(var(--u) * 40);
   padding: calc(var(--u) * 14) calc(var(--u) * 20);
   background: var(--card);
   box-shadow: var(--lift);
@@ -61,3 +60,6 @@
 .refcard small { font-size: calc(var(--u) * 18); color: rgba(255, 255, 255, .75); }
 .refcard strong { font-size: calc(var(--u) * 26); font-weight: 900; overflow-wrap: anywhere; }
 .refcard svg { width: calc(var(--u) * 44); height: calc(var(--u) * 44); flex: none; color: rgba(255, 255, 255, .5); }
+/* 手勢頁：參考連結卡靠在內容區最底部（同設定頁的品牌合作） */
+.body.grips .col { min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+.body.grips .bottom { margin-top: auto; padding-top: var(--gap); }

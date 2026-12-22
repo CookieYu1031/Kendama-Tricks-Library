@@ -23,8 +23,8 @@
     }).join("");
     const ref = `<a class="refcard press" href="${esc(REF)}" target="_blank" rel="noopener noreferrer">` +
       `<span><small>${esc(App.i18n.tr("gripRef"))}</small><strong>Davidrusca.com</strong></span>${App.icons.arrow}</a>`;
-    const html = (body || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`) + ref;
-    return { key: "grips", title: App.i18n.tr("pageGrips"), html };
+    const html = (body || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`) + `<div class="bottom">${ref}</div>`;
+    return { key: "grips", title: App.i18n.tr("pageGrips"), html, cls: "grips" };
   }
 
   function detail(id) {

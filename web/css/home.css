@@ -65,15 +65,14 @@
 }
 :root:lang(en) .pill, :root:lang(en) .chip { font-size: calc(var(--u) * 14); }
 
-/* 「握持手勢」按鈕：標籤網格左上角，高度略低於兩列 */
+/* 「握持手勢」按鈕：標籤網格左上角，正方形 */
 .gripbtn {
   pointer-events: auto;
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
   align-self: start;
-  justify-self: start;
-  width: calc(var(--u) * 78);
-  height: calc(var(--u) * 50);
+  width: 100%; /* 與一般標籤同寬，高度等於寬度（正方形） */
+  height: var(--cell);
   display: flex;
   align-items: center;
   justify-content: center;
