@@ -63,15 +63,6 @@
   color: var(--ink-dim);
 }
 .plus svg, .arrow svg, .avatar svg { width: 100%; height: 100%; display: block; }
-.collab .arrow {
-  position: absolute;
-  right: calc(var(--u) * 22);
-  top: 50%;
-  transform: translateY(-50%); /* 箭頭垂直置中 */
-  width: calc(var(--u) * 36);
-  height: calc(var(--u) * 36);
-  color: var(--ink-dim);
-}
 a.panel { transition: transform .45s var(--spring-snappy), filter .45s var(--spring-snappy); }
 a.panel:active { transform: scale(.97); filter: brightness(.94); transition-duration: .08s; }
 .widgets + .widgets, .seg + .widgets { margin-top: var(--gap); }

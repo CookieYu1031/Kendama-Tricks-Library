@@ -53,16 +53,17 @@ node scripts/check.mjs "#" 460 975 1 '[{"shot":"home"}]'   # 無頭 Chrome 截�
 | 部位／類型清單、招式卡 | `js/views/list.js` | `css/cards.css` |
 | 招式詳情（名稱、圖、影片、備註、延伸招） | `js/views/detail.js` | `css/detail.css` |
 | 搜尋 | `js/views/search.js`、`js/model.js` | `css/search.css` |
-| 檢定（含官網連結表 `LINKS`） | `js/views/exam.js` | `css/exam.css` |
-| 握持手勢（索引、詳情、參考連結） | `js/views/grip.js` | `css/exam.css`、`css/detail.css` |
-| 關於 | `js/views/about.js` | `css/sheet.css` |
-| 設定（分段控制、加入主畫面、品牌合作） | `js/views/settings.js`、`js/prefs.js` | `css/settings.css`、`css/sheet.css` |
+| 檢定 | `js/views/exam.js` | `css/exam.css` |
+| 握持手勢（索引、詳情） | `js/views/grip.js` | `css/exam.css`、`css/detail.css` |
+| 關於（含品牌推廣磚） | `js/views/about.js` | `css/sheet.css` |
+| 設定（分段控制、加入主畫面、團練／參考資料入口） | `js/views/settings.js`、`js/prefs.js` | `css/settings.css`、`css/sheet.css` |
 | 其他資料（未開放） | `js/views/info.js` | — |
+| 參考資料、臺灣劍玉團練、1×2 連結磚 | `js/views/links.js` | `css/sheet.css`（`.link`） |
 | 影片播放器 | `js/player.js` | `css/player.css` |
 | 介面三語字串、名稱退補順序 | `js/i18n.js` | — |
 | 備註 `[[ ]]` 連結、搜尋比對 | `js/model.js` | — |
 | 圖示、平台判斷 | `js/icons.js` | — |
-| 外部網址（KENDAMA101、作者） | `js/config.js` | — |
+| 外部網址與清單（參考資料 `refs`、團練 `clubs`、品牌 `brands`、作者） | `js/config.js` | — |
 | 頁面骨架、載入順序、meta | `index.html`、`manifest.webmanifest`、`assets/` | — |
 
 產生檔（不要手改、不進 git）：`web/data.js`、`web/img/`、`dist/`、`.shots/`。

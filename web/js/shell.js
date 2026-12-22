@@ -78,6 +78,8 @@
     if (e.type === "sub") return V.exam.sub(e.org, e.level, e.sub);
     if (e.type === "trick") return V.detail(e.id);
     if (e.type === "grips") return V.grip.index();
+    if (e.type === "refs") return V.refs();
+    if (e.type === "club") return V.club();
     if (e.type === "grip") return V.grip.detail(e.id);
     return null;
   }
@@ -428,14 +430,8 @@
     });
     // 固定大小的卡片（關於頁）：內容超出就縮小字級，直到放得下
     Array.prototype.forEach.call(document.querySelectorAll(".fixfit"), function (el) {
-      var fits = function (f) { el.style.setProperty("--fit", String(f)); return el.clientHeight <= 0 || el.scrollHeight <= el.clientHeight + 1; };
-      var cap = 1; // 品牌合作／參考連結卡：單行文字也不能超出寬度（標題要避開右側箭頭）
-      if (el.classList.contains("collab")) {
-        el.style.setProperty("--fit", "1");
-        Array.prototype.forEach.call(el.querySelectorAll("h3, p"), function (t) {
-          if (t.clientWidth > 0 && t.scrollWidth > t.clientWidth) cap = Math.min(cap, Math.floor(t.clientWidth / t.scrollWidth * 100) / 100);
-        });
-      }
+      var fits = function (f) { el.style.setProperty("--fit", String(f)); return el.clientHeight <= 0 || (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1); };
+      var cap = 1;
       if (fits(cap)) return;
       var lo = 0.3, hi = cap; // 二分搜尋放得下的最大字級倍率（換行讓高度不是線性，不能直接按比例縮）
       for (var i = 0; i < 9; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }

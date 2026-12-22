@@ -1,9 +1,9 @@
 // 路由：hash 與狀態互轉、欄位堆疊、站內歷史深度與換頁方向
 // 狀態 { stack:[entry…], sheet:null|"settings"|"about", q }；sheet 是額外一欄：關於加在最左、設定加在最右；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
-// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"grips"} | {type:"grip",id} | {type:"level",org,level} | {type:"sub",org,level,sub} | {type:"trick",id}
+// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"grips"} | {type:"refs"} | {type:"club"} | {type:"grip",id} | {type:"level",org,level} | {type:"sub",org,level,sub} | {type:"trick",id}
 (function () {
   var HOME = { stack: [], sheet: null, q: "" };
-  var LIST = { tag: 1, search: 1, exam: 1, info: 1, grips: 1 };
+  var LIST = { tag: 1, search: 1, exam: 1, info: 1, grips: 1, refs: 1, club: 1 };
   var depth = 0;
   var sheetDepth = -1; // 打開設定時的歷史深度；關閉時若仍在這一層就直接 history.back()
   var direction = null;
@@ -23,6 +23,8 @@
     if (p[0] === "exam") return { type: "exam" };
     if (p[0] === "info") return { type: "info" };
     if (p[0] === "grips") return { type: "grips" };
+    if (p[0] === "refs") return { type: "refs" };
+    if (p[0] === "club") return { type: "club" };
     if (p[0] === "grip" && has(K.grips, p[1])) return { type: "grip", id: p[1] };
     if (p[0] === "tag" && has(K.areas, p[1])) return { type: "tag", id: p[1] };
     if (p[0] === "trick" && has(K.tricks, p[1])) return { type: "trick", id: p[1] };

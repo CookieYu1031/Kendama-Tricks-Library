@@ -26,10 +26,6 @@
 .about-intro p { font-size: calc(var(--u) * 30 * var(--fit, 1)); line-height: 1.4; }
 .about-intro b { font-weight: 900; }
 
-/* 設定：KENDAMA101 卡（白色粗體店名、灰色箭頭） */
-.collab h3 { color: #fff; font-size: calc(var(--u) * 36 * var(--fit, 1)); }
-.collab p { font-size: calc(var(--u) * 22 * var(--fit, 1)); }
-
 /* 小標題：指示句（可由設定「減少文字」隱藏）與分類標題 */
 .hint, .cap { margin: 0; font-size: calc(var(--u) * 18); line-height: 1.4; color: rgba(255, 255, 255, .6); font-weight: 400; }
 .hint { margin-bottom: calc(var(--u) * 14); }
@@ -50,16 +46,12 @@ button.install:active { transform: scale(.97); filter: brightness(.94); transiti
 .ptitle, .card b, .video span, .org { line-height: 1.35; padding-bottom: .16em; }
 .org { line-height: 1.3; }
 
-/* 可點的單位／SLC 大字格 */
-a.org { color: inherit; cursor: pointer; text-decoration: none; transition: transform .45s var(--spring-snappy), filter .45s var(--spring-snappy); }
-a.org:active { transform: scale(.97); filter: brightness(.94); transition-duration: .08s; }
-
 /* 區段分隔：有小標題（文字）隔開時不畫分隔線（保留間距）；減少文字模式小標題隱藏，改由分隔線區隔 */
 html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }
 
-/* 品牌合作／參考連結卡：實際尺寸固定為 1×4（寬 404u、高 1 個單位格 --cell），內容縮緊以放進去 */
-.collab { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 22); overflow: hidden; box-sizing: border-box; }
-.collab h3 { line-height: 1.1; }
-.collab p { line-height: 1.25; }
-.collab h3, .collab p { white-space: nowrap; overflow: hidden; }
-.collab h3 { max-width: calc(100% - var(--u) * 50); } /* 避開右側箭頭 */
+/* 1×2 連結磚（設定、關於、參考資料、團練）：實際尺寸 寬 2 格＋1 間距、高 1 格；標題可換行，放不下由 fitText 縮字 */
+.link { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 16); overflow: hidden; box-sizing: border-box; justify-content: center; gap: calc(var(--u) * 2); cursor: pointer; }
+.link h3 { color: #fff; font-size: calc(var(--u) * 28 * var(--fit, 1)); line-height: 1.2; }
+.link p { font-size: calc(var(--u) * 18 * var(--fit, 1)); line-height: 1.25; color: var(--ink-dim); }
+.link .arrow { position: absolute; right: calc(var(--u) * 12); top: calc(var(--u) * 12); width: calc(var(--u) * 22); height: calc(var(--u) * 22); color: var(--ink-dim); }
+.link:has(.arrow) h3 { padding-right: calc(var(--u) * 20); }

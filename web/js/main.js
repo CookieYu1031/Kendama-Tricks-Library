@@ -11,7 +11,7 @@
     var rest = i < 0 ? "" : v.slice(i + 1);
     var mk = function (stack) { return { stack: stack, sheet: null, q: s.q }; };
     if (v === "home") R.go(R.HOME, "pop"); // 回主頁一律用「向右滑出」的返回轉場
-    else if (v === "info" || v === "exam" || v === "search" || v === "grips") R.go(mk([{ type: v }]));
+    else if (v === "info" || v === "exam" || v === "search" || v === "grips" || v === "refs" || v === "club") R.go(mk([{ type: v }]));
     else if (head === "tag") R.go(mk([{ type: "tag", id: rest }]));
     else if (head === "level") {
       var p = rest.split(":");

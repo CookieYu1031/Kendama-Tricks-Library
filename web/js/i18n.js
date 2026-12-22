@@ -7,7 +7,14 @@
     btnGrips: ["握持\n手勢", "持ち方", "Grips"],
     pageGrips: ["握持手勢", "持ち方", "Grips"],
     lblDesc: ["描述", "説明", "Description"],
-    gripRef: ["參考與改編自", "参考・改編元", "Adapted from"],
+    pageRefs: ["參考資料", "参考資料", "References"],
+    pageClub: ["臺灣劍玉團練", "台湾けん玉の練習会", "Taiwan Kendama Meetups"],
+    clubEmpty: ["團練資訊整理中", "練習会の情報を準備中です", "Meetup info coming soon"],
+    regNorth: ["北部", "北部", "North"],
+    regCentral: ["中部", "中部", "Central"],
+    regSouth: ["南部", "南部", "South"],
+    regEast: ["東部", "東部", "East"],
+    regIsland: ["外島", "離島", "Islands"],
     secGripKen: ["持劍手勢", "けん持ち", "Ken grips"],
     secGripTama: ["持球手勢", "玉持ち", "Tama grips"],
     secGripString: ["持線手勢", "糸持ち", "String grips"],
@@ -37,12 +44,6 @@
       "ウェブアプリがより快適に！\n「共有」→「ホーム画面に追加」をタップ",
       "Smoother as a web app!\nTap \u201CShare\u201D, then \u201CAdd to Home Screen\u201D."
     ],
-    collabTitle: ["KENDAMA101", "KENDAMA101", "KENDAMA101"],
-    collabBody: [
-      "臺灣劍玉第一品牌！",
-      "台湾No.1の剣玉ブランド！",
-      "Taiwan's No.1 kendama brand!"
-    ],
     author: ["網站製作者", "サイト制作者", "Site by"],
     barInfo: ["其他資料", "その他の情報", "More info"],
     barExam: ["檢定", "検定", "Exams"],
@@ -65,7 +66,7 @@
     lblText: ["描述文字", "説明文", "Descriptions"],
     textFull: ["預設", "標準", "Default"],
     textLess: ["減少文字", "文字を減らす", "Less text"],
-    lblBrand: ["品牌合作", "ブランド提携", "Brand partner"],
+    lblBrand: ["品牌推廣", "ブランド紹介", "Featured brands"],
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };

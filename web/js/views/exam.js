@@ -3,17 +3,8 @@
   const { esc } = App.util;
   const exams = () => window.KTAP.exams || [];
 
-  // 官方網站連結（點單位／SLC 大字格直接在新分頁開啟）；key 用中文名稱，英文介面用 en 網址，其他語言用日文站
-  const LINKS = {
-    "JKA": { def: "https://kendama.or.jp/", en: "https://kendama.or.jp/english/" },
-    "GLOKEN": { def: "https://kendamakentei.com/", en: "https://kendamakentei.com/en/" },
-    "JKA/SLC": { def: "https://kendama.or.jp/kiteitou/slckitei/", en: "https://kendama.or.jp/english/learn/skill-level-challenge/" },
-  };
-  App.links = { resolve: (key) => { const L = LINKS[key]; return L ? (App.prefs.data.lang === "en" ? L.en : L.def) : ""; } };
-  // 大字格：有對應連結就做成超連結（新分頁），否則維持純文字格
-  const orgTile = (key, span, text) => LINKS[key]
-    ? `<a class="org w-1x${span} press" href="${esc(App.links.resolve(key))}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
-    : `<div class="org w-1x${span}">${esc(text)}</div>`;
+  // 單位大字格（純文字，不可點）
+  const orgTile = (span, text) => `<div class="org w-1x${span}">${esc(text)}</div>`;
 
   function index() {
     const list = exams();
@@ -22,7 +13,7 @@
         const lv = org.levels || [];
         const k = lv.length % 4;
         const span = k === 0 ? 4 : 4 - k;
-        return `<div class="widgets">${orgTile(org.tw, span, App.i18n.examName(org))}` +
+        return `<div class="widgets">${orgTile(span, App.i18n.examName(org))}` +
           lv.map((l, i) => `<a class="lv w-1x1 press" data-go="level:${o}:${i}">${esc(App.i18n.examName(l))}</a>`).join("") + "</div>";
       }).join('<hr class="rule">')
       : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;

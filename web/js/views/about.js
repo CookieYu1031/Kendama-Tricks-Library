@@ -17,7 +17,9 @@
     const name = `<div class="panel fixfit about-name w-2x4"><h3>KTL</h3><p>${br(tr("aboutName"))}</p></div>`;
     const body = br(tr("aboutBody")).replace(/^KTL/, "<b>KTL</b>");
     const intro = `<div class="panel fixfit about-intro w-2x4"><p>${body}</p><p>${br(tr("aboutBody2"))}</p></div>`;
-    return { key: "about", title: tr("pageAbout"), html: `<div class="widgets">${name}${intro}</div>` + author };
+    const brands = (cfg.brands || []).map((b) => App.views.tile({ title: b.name, href: b.url })).join("");
+    const bottom = brands ? `<div class="bottom"><h4 class="cap desc">${esc(tr("lblBrand"))}</h4><div class="widgets">${brands}</div></div>` : "";
+    return { key: "about", title: tr("pageAbout"), html: `<div class="widgets">${name}${intro}</div>` + author + bottom };
   }
 
   App.views.about = about;

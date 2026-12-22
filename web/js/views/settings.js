@@ -1,13 +1,11 @@
-/* 設定頁：語言、慣用手、加入主畫面說明、合作與作者資訊。 */
+/* 設定頁：語言、慣用手、加入主畫面說明、社群連結。 */
 (() => {
   const { esc } = App.util;
 
   function settings() {
     const tr = App.i18n.tr;
     const d = App.prefs.data;
-    const cfg = App.config;
     const btn = (set, label, on) => `<button data-set="${set}" aria-pressed="${on ? "true" : "false"}">${esc(label)}</button>`;
-    const br = (s) => esc(s).replace(/\n/g, "<br>");
     const lines = (s) => s.split("\n").map((l) => `<span class="ln">${esc(l)}</span>`).join("");
     const langs = [["zh", "中文"], ["ja", "日本語"], ["en", "English"]];
 
@@ -20,13 +18,9 @@
     const desktop = !!window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const install = (standalone || desktop) ? "" : `<button type="button" class="panel install w-2x4" data-install><h3>${esc(tr("installTitle"))}</h3><span class="plus">${App.icons.plus}</span><p>${lines(tr("installBody"))}</p></button>`;
 
-    const kurl = cfg.kendama101 && cfg.kendama101.url;
-    const collabInner = `<h3>${esc(tr("collabTitle"))}</h3>${kurl ? `<span class="arrow">${App.icons.arrow}</span>` : ""}<p>${br(tr("collabBody"))}</p>`;
-    const collab = kurl
-      ? `<a href="${esc(kurl)}" target="_blank" rel="noopener noreferrer" class="panel collab fixfit w-1x4">${collabInner}</a>`
-      : `<div class="panel collab fixfit w-1x4">${collabInner}</div>`;
+    const tiles = App.views.tile({ title: tr("pageClub"), go: "club" }) + App.views.tile({ title: tr("pageRefs"), go: "refs" });
 
-    return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + textSeg + (install ? `<div class="widgets">${install}</div>` : "") + `<div class="bottom">${cap("lblBrand")}<div class="widgets">${collab}</div></div>` };
+    return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + textSeg + (install ? `<div class="widgets">${install}</div>` : "") + `<div class="bottom"><div class="widgets">${tiles}</div></div>` };
   }
 
   App.views.settings = settings;
