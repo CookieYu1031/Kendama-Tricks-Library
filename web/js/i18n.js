@@ -4,7 +4,7 @@
     pageHome: ["劍玉圖鑑", "剣玉図鑑", "Kendama Atlas"],
     pageDetail: ["招式詳情", "技の詳細", "Trick Detail"],
     pageInfo: ["其他資料", "その他の情報", "More Info"],
-    btnGrips: ["握持\n手勢", "グリップ", "Grips"],
+    btnGrips: ["握持\n手勢", "持ち方", "Grips"],
     pageGrips: ["握持手勢", "持ち方", "Grips"],
     lblDesc: ["描述", "説明", "Description"],
     gripRef: ["參考與改編自", "参考・改編元", "Adapted from"],
