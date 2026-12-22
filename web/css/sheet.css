@@ -56,3 +56,8 @@ a.org:active { transform: scale(.97); filter: brightness(.94); transition-durati
 
 /* 區段分隔：有小標題（文字）隔開時不畫分隔線（保留間距）；減少文字模式小標題隱藏，改由分隔線區隔 */
 html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }
+
+/* 品牌合作／參考連結卡：實際尺寸固定為 1×4（寬 404u、高 1 個單位格 --cell），內容縮緊以放進去 */
+.collab { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 22); overflow: hidden; box-sizing: border-box; }
+.collab h3 { line-height: 1.1; }
+.collab p { line-height: 1.25; }
