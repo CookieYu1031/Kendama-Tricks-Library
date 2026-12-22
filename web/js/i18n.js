@@ -4,6 +4,13 @@
     pageHome: ["劍玉圖鑑", "剣玉図鑑", "Kendama Atlas"],
     pageDetail: ["招式詳情", "技の詳細", "Trick Detail"],
     pageInfo: ["其他資料", "その他の情報", "More Info"],
+    btnGrips: ["握持\n手勢", "グリップ", "Grips"],
+    pageGrips: ["握持手勢", "握り方", "Grips"],
+    lblDesc: ["描述", "説明", "Description"],
+    gripRef: ["參考與改編自", "参考・改編元", "Adapted from"],
+    secGripKen: ["持劍手勢", "けん持ちのグリップ", "Ken grips"],
+    secGripTama: ["持球手勢", "玉持ちのグリップ", "Tama grips"],
+    secGripString: ["持線手勢", "糸持ちのグリップ", "String grips"],
     pageSearch: ["招式搜尋", "技を検索", "Search"],
     pageAbout: ["關於", "について", "About"],
     aboutName: ["劍玉招式圖鑑\nKendama Tricks Library", "剣玉技図鑑\nKendama Tricks Library", "Kendama Trick Atlas\nKendama Tricks Library"],
@@ -80,6 +87,7 @@
       return a ? a[IDX[lang()]] : key;
     },
     trickName: function (t) { return first(t, ORDER[lang()]); },
+    gripName: function (g) { return first(g, ORDER[lang()]); },
     areaName: function (a) { return first(a, ORDER[lang()]); },
     examName: function (x) {
       var l = lang();

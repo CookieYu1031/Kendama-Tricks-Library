@@ -87,3 +87,15 @@
   cursor: pointer;
 }
 .note-text .tlink:active { opacity: .7; }
+
+/* 手勢頁：下方描述框（左上小標題＋內文） */
+.gdesc {
+  min-width: 0;
+  padding: calc(var(--u) * 16) calc(var(--u) * 20);
+  background: var(--card);
+  box-shadow: var(--lift);
+  border-radius: var(--r);
+  overflow: auto;
+}
+.gdesc i { display: block; font-style: normal; font-size: calc(var(--u) * 18); color: rgba(255, 255, 255, .6); margin-bottom: calc(var(--u) * 6); }
+.gdesc p { margin: 0; font-size: calc(var(--u) * 20); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }

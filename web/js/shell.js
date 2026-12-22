@@ -77,6 +77,8 @@
     if (e.type === "level") return V.exam.level(e.org, e.level);
     if (e.type === "sub") return V.exam.sub(e.org, e.level, e.sub);
     if (e.type === "trick") return V.detail(e.id);
+    if (e.type === "grips") return V.grip.index();
+    if (e.type === "grip") return V.grip.detail(e.id);
     return null;
   }
 

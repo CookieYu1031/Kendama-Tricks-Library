@@ -11,7 +11,7 @@
     var rest = i < 0 ? "" : v.slice(i + 1);
     var mk = function (stack) { return { stack: stack, sheet: null, q: s.q }; };
     if (v === "home") R.go(R.HOME, "pop"); // 回主頁一律用「向右滑出」的返回轉場
-    else if (v === "info" || v === "exam" || v === "search") R.go(mk([{ type: v }]));
+    else if (v === "info" || v === "exam" || v === "search" || v === "grips") R.go(mk([{ type: v }]));
     else if (head === "tag") R.go(mk([{ type: "tag", id: rest }]));
     else if (head === "level") {
       var p = rest.split(":");
@@ -21,10 +21,10 @@
       var q = rest.split(":");
       R.go(mk([{ type: "exam" }, { type: "level", org: +q[0], level: +q[1] }, { type: "sub", org: +q[0], level: +q[1], sub: +q[2] }]));
     }
-    else if (head === "trick") {
+    else if (head === "trick" || head === "grip") {
       var c = Math.max(0, srcIdx || 0);
       var base = s.stack.slice(0, c);
-      R.go(mk(base.concat([{ type: "trick", id: rest }])));
+      R.go(mk(base.concat([{ type: head, id: rest }])));
     }
     else if (v === "settings" || v === "about") {
       // 再點一次關閉；開另一個時直接換（點到別欄＝原本那欄失焦）

@@ -32,7 +32,7 @@
       tag("chip", id, App.colors.of(id), (i % 4) + 1, BASE_ROWS + 1 + Math.floor(i / 4))).join("");
     const html = `<p class="hint desc">${esc(App.i18n.tr("hintHome"))}</p><div class="stage"><svg class="diagram" viewBox="0 174 460 567" role="img" aria-label="kendama">` +
       `<g transform="translate(58 174) scale(.508)">${svg}</g></svg>` +
-      `<div class="tagrid">${pills}${chips}</div></div>`;
+      `<div class="tagrid"><a class="gripbtn press" data-go="grips">${esc(App.i18n.tr("btnGrips"))}</a>${pills}${chips}</div></div>`;
     return { key: "home", title: App.i18n.tr("pageHome"), html, page: "home", cls: "home" };
   }
 

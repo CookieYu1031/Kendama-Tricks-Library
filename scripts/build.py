@@ -41,24 +41,31 @@ def clear_dir(folder, keep=()):
                 pass
 
 
-def build_images(tricks):
-    """回傳 {招式 id: 網址}；網址帶內容雜湊，圖片更新後瀏覽器一定會重新抓"""
+def build_images(tricks, grips):
+    """回傳 ({招式 id: 網址}, {手勢 id: 網址})；網址帶內容雜湊，圖片更新後瀏覽器一定會重新抓。
+    招式圖在 images/<類型>/，手勢圖在 images/grip/（輸出檔名加 grip- 前綴，避免與招式 id 撞名）。"""
     out_dir = WEB / "img"
-    plan = {}
+    plan = {}  # 輸出鍵 → (來源, 輸出檔名)
     for p in sorted(sync.IMAGES.rglob("*")):
         ext = p.suffix.lower()
-        if p.stem not in tricks or ext not in RASTER + (".svg",):
+        if ext not in RASTER + (".svg",):
             continue
-        if ext == ".svg" or Image is None:
-            plan[p.stem] = (p, p.stem + ext)
+        if sync.IMAGES / "grip" in p.parents:
+            if p.stem not in grips:
+                continue
+            key, base = ("grip", p.stem), "grip-" + p.stem
         else:
-            plan[p.stem] = (p, p.stem + ".webp")
+            if p.stem not in tricks:
+                continue
+            key, base = ("trick", p.stem), p.stem
+        keep_ext = ext == ".svg" or Image is None
+        plan[key] = (p, base + (ext if keep_ext else ".webp"))
     if Image is None and any(p.suffix.lower() in RASTER for p, _ in plan.values()):
         print("  提醒：沒有安裝 Pillow，圖片未縮小（pip install pillow）")
 
     clear_dir(out_dir, keep={name for _, name in plan.values()})
-    urls = {}
-    for tid, (src, name) in plan.items():
+    tr, gr = {}, {}
+    for (kind, ident), (src, name) in plan.items():
         dest = out_dir / name
         fresh = dest.exists() and dest.stat().st_mtime >= src.stat().st_mtime
         if not fresh:
@@ -70,13 +77,14 @@ def build_images(tricks):
                     im.save(dest, "WEBP", quality=IMG_Q, method=6)
             else:
                 shutil.copyfile(src, dest)
-        urls[tid] = f"img/{name}?v={short_hash(dest.read_bytes())}"
-    return urls
+        (tr if kind == "trick" else gr)[ident] = f"img/{name}?v={short_hash(dest.read_bytes())}"
+    return tr, gr
 
 
 def build_data():
     areas, tricks = sync.load()
-    images = build_images(tricks)
+    grips = sync.load_grips()
+    images, grip_images = build_images(tricks, grips)
 
     out_tricks = {}
     for tid, t in tricks.items():
@@ -109,7 +117,16 @@ def build_data():
         out_areas[aid] = {**{k: sync.get(a["front"], k) for k in ("tw", "jp", "en")},
                           "sections": sections}
 
-    data = json.dumps({"areas": out_areas, "tricks": out_tricks,
+    out_grips = {}
+    for gid, g in sorted(grips.items(), key=lambda kv: (sync.get(kv[1]["front"], "order").zfill(4), kv[0])):
+        f = g["front"]
+        hold = sync.get(f, "hold")
+        out_grips[gid] = {**{k: sync.get(f, k) for k in ("tw", "jp", "en")},
+                          "hold": hold if hold in sync.HOLDS else "ken",
+                          "desc": {k: sync.get(f, f"desc_{k}") for k in ("tw", "jp", "en")},
+                          "image": grip_images.get(gid)}
+
+    data = json.dumps({"areas": out_areas, "tricks": out_tricks, "grips": out_grips,
                        "exams": exams.parse(tricks)},
                       ensure_ascii=False, separators=(",", ":"))
     (WEB / "data.js").write_text(f"window.KTAP = {data};\n", encoding="utf-8", newline="\n")

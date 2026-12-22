@@ -1,9 +1,9 @@
 // 路由：hash 與狀態互轉、欄位堆疊、站內歷史深度與換頁方向
 // 狀態 { stack:[entry…], sheet:null|"settings"|"about", q }；sheet 是額外一欄：關於加在最左、設定加在最右；第 0 欄（主頁）永遠存在，stack[i] 是第 i+1 欄
-// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"level",org,level} | {type:"sub",org,level,sub} | {type:"trick",id}
+// entry：{type:"tag",id} | {type:"search"} | {type:"exam"} | {type:"info"} | {type:"grips"} | {type:"grip",id} | {type:"level",org,level} | {type:"sub",org,level,sub} | {type:"trick",id}
 (function () {
   var HOME = { stack: [], sheet: null, q: "" };
-  var LIST = { tag: 1, search: 1, exam: 1, info: 1 };
+  var LIST = { tag: 1, search: 1, exam: 1, info: 1, grips: 1 };
   var depth = 0;
   var sheetDepth = -1; // 打開設定時的歷史深度；關閉時若仍在這一層就直接 history.back()
   var direction = null;
@@ -22,6 +22,8 @@
     if (p[0] === "search") return { type: "search" };
     if (p[0] === "exam") return { type: "exam" };
     if (p[0] === "info") return { type: "info" };
+    if (p[0] === "grips") return { type: "grips" };
+    if (p[0] === "grip" && has(K.grips, p[1])) return { type: "grip", id: p[1] };
     if (p[0] === "tag" && has(K.areas, p[1])) return { type: "tag", id: p[1] };
     if (p[0] === "trick" && has(K.tricks, p[1])) return { type: "trick", id: p[1] };
     if (p[0] === "level") {
@@ -46,7 +48,8 @@
   // 這個 entry 能不能接在 prev 後面（prev 為 null 代表第 2 欄）
   function fits(e, prev) {
     if (!prev) return !!LIST[e.type];
-    if (prev.type === "tag" || prev.type === "search" || prev.type === "trick") return e.type === "trick"; // 延伸招式一路向右加欄
+    if (prev.type === "tag" || prev.type === "search" || prev.type === "trick" || prev.type === "grip") return e.type === "trick" || e.type === "grip"; // 延伸招式／備註裡的手勢連結一路向右加欄
+    if (prev.type === "grips") return e.type === "grip";
     if (prev.type === "exam") return e.type === "level";
     if (prev.type === "level") {
       var lv = (window.KTAP.exams[prev.org] || {}).levels[prev.level];
@@ -86,7 +89,7 @@
 
   function encEntry(e) {
     var x = encodeURIComponent;
-    if (e.type === "tag" || e.type === "trick") return e.type + ":" + x(e.id);
+    if (e.type === "tag" || e.type === "trick" || e.type === "grip") return e.type + ":" + x(e.id);
     if (e.type === "level") return "level:" + e.org + ":" + e.level;
     if (e.type === "sub") return "sub:" + e.org + ":" + e.level + ":" + e.sub;
     return e.type;

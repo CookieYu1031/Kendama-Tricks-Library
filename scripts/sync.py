@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 AREAS = ROOT / "data" / "tags"
 TRICKS = ROOT / "data" / "tricks"
 IMAGES = ROOT / "images"
+GRIPS = ROOT / "data" / "grip"
 KENTEI = ROOT / "data" / "kentei"
 KENTEI_FILES = [KENTEI / "Kentei_JKA.md", KENTEI / "Kentei_GLOKEN.md"]  # 順序即網站上單位的順序
 STATE = ROOT / "scripts" / ".sync-state.json"
@@ -57,7 +58,7 @@ def get(lines, key):
     for line in lines:
         k, sep, v = line.partition(":")
         if sep and k.strip() == key:
-            return v.strip() if key.startswith("note_") else COMMENT_RE.sub("", v).strip()
+            return v.strip() if key.startswith(("note_", "desc_")) else COMMENT_RE.sub("", v).strip()
     return ""
 
 
@@ -76,7 +77,7 @@ def put(lines, key, value):
 
 def strip_comments(lines):
     """填寫說明只留在 _template.md，一般資料檔不需要。"""
-    return [line if line.startswith("note_") else COMMENT_RE.sub("", line) for line in lines]
+    return [line if line.startswith(("note_", "desc_")) else COMMENT_RE.sub("", line) for line in lines]
 
 
 def split_list(value):
@@ -124,6 +125,27 @@ def trick_index(tricks):
         for name in names + split_list(get(t["front"], "alias")):
             if name:
                 index.setdefault(name.lower(), set()).add(tid)
+    return index
+
+
+def load_grips():
+    """握持手勢：data/grip/<id>.md → {id: {path, front}}"""
+    grips = {}
+    if GRIPS.is_dir():
+        for p in sorted(GRIPS.glob("*.md")):
+            if not p.name.startswith("_"):
+                front, _ = split_front(p)
+                grips[p.stem] = {"path": p, "front": front}
+    return grips
+
+
+def grip_index(grips):
+    """名稱（id、台日英名，小寫）→ 手勢 id 集合"""
+    index = {}
+    for gid, g in grips.items():
+        for name in (gid, get(g["front"], "tw"), get(g["front"], "jp"), get(g["front"], "en")):
+            if name:
+                index.setdefault(name.lower(), set()).add(gid)
     return index
 
 
@@ -581,6 +603,14 @@ def sync():
 
     # 5. 寫回招式檔
     note_index = trick_index(tricks)
+    grips = load_grips()
+    for k, v in grip_index(grips).items():
+        note_index.setdefault(k, set()).update(v)
+    for gid, g in grips.items():
+        for lang in ("tw", "jp", "en"):
+            for m in NOTE_LINK_RE.finditer(get(g["front"], f"desc_{lang}")):
+                if m.group(1).rpartition("|")[2].strip().lower() not in note_index:
+                    print(f"  警告 grip/{gid}.md：desc_{lang} 的 [[{m.group(1)}]] 找不到對應招式或手勢")
     for tid, t in tricks.items():
         current = split_list(get(t["front"], "category"))
         result = [n for n in current
@@ -764,7 +794,7 @@ def run():
 
 
 def snapshot():
-    return {p: p.stat().st_mtime_ns for d in (AREAS, TRICKS, IMAGES, KENTEI)
+    return {p: p.stat().st_mtime_ns for d in (AREAS, TRICKS, IMAGES, KENTEI, GRIPS)
             for p in d.rglob("*") if p.is_file()}
 
 

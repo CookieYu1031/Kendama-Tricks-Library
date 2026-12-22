@@ -64,3 +64,26 @@
   inset: calc(var(--u) * -3) calc(var(--u) * -6);
 }
 :root:lang(en) .pill, :root:lang(en) .chip { font-size: calc(var(--u) * 14); }
+
+/* 「握持手勢」按鈕：標籤網格左上角，高度略低於兩列 */
+.gripbtn {
+  pointer-events: auto;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  justify-self: start;
+  width: calc(var(--u) * 78);
+  height: calc(var(--u) * 50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-line;
+  border-radius: calc(var(--u) * 14);
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: #fff;
+  font-size: calc(var(--u) * 17);
+  line-height: 1.25;
+}
+:root:lang(en) .gripbtn { font-size: calc(var(--u) * 15); }

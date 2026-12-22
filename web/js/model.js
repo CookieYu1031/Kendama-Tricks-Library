@@ -54,11 +54,18 @@
   function resolveTrick(ref) {
     var k = lc(ref).trim(), ts = K().tricks;
     if (!k) return "";
-    if (Object.prototype.hasOwnProperty.call(ts, ref.trim())) return ref.trim();
+    if (Object.prototype.hasOwnProperty.call(ts, ref.trim())) return "trick:" + ref.trim();
     var hit = "";
     Object.keys(ts).some(function (id) {
       var t = ts[id];
       if ([t.tw, t.jp, t.en, t.cn, t.hk].concat(t.alias || []).some(function (n) { return n && lc(n).trim() === k; })) { hit = id; return true; }
+      return false;
+    });
+    if (hit) return "trick:" + hit;
+    var gs = K().grips || {};
+    Object.keys(gs).some(function (id) {
+      var g = gs[id];
+      if (id === ref.trim() || [g.tw, g.jp, g.en].some(function (n) { return n && lc(n).trim() === k; })) { hit = "grip:" + id; return true; }
       return false;
     });
     return hit;
@@ -69,7 +76,7 @@
       var bar = m[1].indexOf("|");
       var label = (bar >= 0 ? m[1].slice(0, bar) : m[1]).trim();
       var id = resolveTrick(bar >= 0 ? m[1].slice(bar + 1) : m[1]);
-      out += esc(text.slice(last, m.index)) + (id ? '<a class="tlink" data-go="trick:' + esc(id) + '">' + esc(label) + "</a>" : esc(label));
+      out += esc(text.slice(last, m.index)) + (id ? '<a class="tlink" data-go="' + esc(id) + '">' + esc(label) + "</a>" : esc(label));
       last = re.lastIndex;
     }
     return out + esc(text.slice(last));
