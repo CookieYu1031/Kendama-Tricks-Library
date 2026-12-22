@@ -62,7 +62,7 @@
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };
-  var ORDER = { zh: ["tw", "en"], ja: ["jp", "en", "tw"], en: ["en", "tw", "jp"] };
+  var ORDER = { zh: ["tw", "en", "jp"], ja: ["jp", "en", "tw"], en: ["en", "jp", "tw"] }; // 缺該語言名稱時的退補順序（中：英→日；英：日→中）
 
   function lang() { return App.prefs.data.lang; }
   function first(o, keys) {

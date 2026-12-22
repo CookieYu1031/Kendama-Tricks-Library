@@ -26,9 +26,8 @@
     const tagHtml = tags.length
       ? `<div class="tags">${tags.map((g) => `<span class="tag">#${esc(String(g).replace(/^#/, ""))}</span>`).join("")}</div>` : "";
     const nt = t.note || {};
-    const noteOrder = { zh: ["tw", "en"], ja: ["jp", "en", "tw"], en: ["en", "tw", "jp"] }[App.prefs.data.lang] || ["tw"]; // 備註跟名稱一樣：缺該語言時退而求其次
-    const noteText = pick(...noteOrder.map((k) => nt[k]));
-    const noteHtml = noteText !== "—" ? `<p class="note-text">${esc(noteText)}</p>` : "";
+    const noteText = (nt[{ zh: "tw", ja: "jp", en: "en" }[App.prefs.data.lang] || "tw"] || "").trim(); // 備註只顯示該語言自己的（有些備註本來就只給某個語言），缺就不顯示
+    const noteHtml = noteText ? `<p class="note-text">${App.model.linkNote(noteText, esc)}</p>` : "";
     const meta = tagHtml || noteHtml ? `<div class="meta w-1x4">${tagHtml}${noteHtml}</div>` : "";
 
     const ext = (t.ext || []).filter((e) => window.KTAP.tricks[e]);

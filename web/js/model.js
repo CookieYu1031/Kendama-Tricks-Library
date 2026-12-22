@@ -50,7 +50,33 @@
     });
   }
 
+  // 備註裡的 [[招式]] 或 [[顯示文字|招式]]：招式可寫 id、任何語言的名稱或別稱（不分大小寫）；對得到就變成可點的連結，對不到就只顯示文字
+  function resolveTrick(ref) {
+    var k = lc(ref).trim(), ts = K().tricks;
+    if (!k) return "";
+    if (Object.prototype.hasOwnProperty.call(ts, ref.trim())) return ref.trim();
+    var hit = "";
+    Object.keys(ts).some(function (id) {
+      var t = ts[id];
+      if ([t.tw, t.jp, t.en, t.cn, t.hk].concat(t.alias || []).some(function (n) { return n && lc(n).trim() === k; })) { hit = id; return true; }
+      return false;
+    });
+    return hit;
+  }
+  function linkNote(text, esc) {
+    var out = "", last = 0, re = /\[\[([^\[\]]+?)\]\]/g, m;
+    while ((m = re.exec(text))) {
+      var bar = m[1].indexOf("|");
+      var label = (bar >= 0 ? m[1].slice(0, bar) : m[1]).trim();
+      var id = resolveTrick(bar >= 0 ? m[1].slice(bar + 1) : m[1]);
+      out += esc(text.slice(last, m.index)) + (id ? '<a class="tlink" data-go="trick:' + esc(id) + '">' + esc(label) + "</a>" : esc(label));
+      last = re.lastIndex;
+    }
+    return out + esc(text.slice(last));
+  }
+
   App.model = {
+    linkNote: linkNote,
     listOf: listOf,
     hasTricks: function (areaId) { return listOf(areaId).length > 0; },
     search: search

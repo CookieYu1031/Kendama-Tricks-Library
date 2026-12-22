@@ -83,6 +83,18 @@ def split_list(value):
     return [s.strip() for s in re.split(r"[;；]", value) if s.strip()]
 
 
+NOTE_LINK_RE = re.compile(r"\[\[([^\[\]]+?)\]\]")
+
+
+def check_note_links(tid, front, index):
+    """備註裡的 [[招式]]／[[顯示文字|招式]] 要對得到招式（id、名稱或別稱）；對不到只警告。"""
+    for lang in ("tw", "jp", "en"):
+        for m in NOTE_LINK_RE.finditer(get(front, f"note_{lang}")):
+            ref = m.group(1).rpartition("|")[2].strip()
+            if ref.lower() not in index:
+                print(f"  警告 {tid}.md：note_{lang} 的 [[{m.group(1)}]] 找不到對應招式")
+
+
 def check_videos(tid, front):
     """只警告不中止：標題超長或缺網址。"""
     for n in range(1, 5):
@@ -561,6 +573,7 @@ def sync():
             new_trick(tid, hold.get(tid, "ken"), tricks, md_new[tid][0], md_new[tid][1])
 
     # 5. 寫回招式檔
+    note_index = trick_index(tricks)
     for tid, t in tricks.items():
         current = split_list(get(t["front"], "category"))
         result = [n for n in current
@@ -568,6 +581,7 @@ def sync():
         result += [areas[aid]["tw"] for aid, x in sorted(pairs)
                    if x == tid and areas[aid]["tw"] not in result]
         check_videos(tid, t["front"])
+        check_note_links(tid, t["front"], note_index)
         if not any(get(t["front"], k) for k in ("tw", "jp", "en")):
             print(f"  警告 {tid}.md：tw／jp／en 全空，至少要填 jp 或 en")
         put(t["front"], "category", "; ".join(result))
