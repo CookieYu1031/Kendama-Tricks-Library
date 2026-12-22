@@ -80,3 +80,6 @@ a.panel:active { transform: scale(.97); filter: brightness(.94); transition-dura
 .avatar svg { width: 50%; height: 50%; color: var(--ink-dim); }
 .author .panel { justify-content: center; padding: calc(var(--u) * 10) calc(var(--u) * 22); }
 .author .panel p { font-size: calc(var(--u) * 24 * var(--fit, 1)); line-height: 1.35; }
+
+/* 日文「文字を減らす」在三等分的分段控制裡會換行：縮小字級、不換行 */
+:root:lang(ja) .seg button[data-set="text:less"] { font-size: calc(var(--u) * 20); white-space: nowrap; }
