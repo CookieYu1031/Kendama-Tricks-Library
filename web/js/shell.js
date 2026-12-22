@@ -40,19 +40,9 @@
 
   // 決定底部列左邊按鈕與各項 dim（純函式，方便測試）
   function barState(s, wide) {
-    var left, leftDim = false;
     var n = s.stack.length;
-    if (wide) {
-      left = "home"; // 多欄也保留主頁按鈕；整個畫面只有主頁時變灰
-      leftDim = n === 0 && !s.sheet;
-    } else if (s.sheet) {
-      left = "back"; // 窄螢幕的關於／設定是疊上去的一頁，返回＝關閉
-    } else if (n === 0) {
-      left = "home";
-      leftDim = true;
-    } else {
-      left = n === 1 ? "home" : "back";
-    }
+    var left = "home"; // 左下角固定是主頁鍵（影片播放時另有專屬列）；上一頁靠右滑手勢
+    var leftDim = n === 0 && !s.sheet; // 已在主頁（沒有任何開著的頁面）時變灰
     var t = n ? s.stack[0].type : "";
     return {
       left: left,
