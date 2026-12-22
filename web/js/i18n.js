@@ -79,16 +79,6 @@
       var a = S[key];
       return a ? a[IDX[lang()]] : key;
     },
-    // 影片標籤：資料檔寫「教學（解說同義）／示範」（或日英寫法、英文代號）就會依目前語言顯示；其他文字原樣顯示
-    videoLabel: function (title) {
-      var P = [
-        { k: ["教學", "解說", "解説", "講座", "tutorial", "lesson", "guide", "explain", "explanation", "howto", "how-to"], t: ["教學", "講座", "Lesson"] },
-        { k: ["示範", "実演", "demo", "demonstration"], t: ["示範", "実演", "Demo"] }
-      ];
-      var s = String(title || "").trim().toLowerCase();
-      for (var i = 0; i < P.length; i++) if (P[i].k.indexOf(s) >= 0) return P[i].t[IDX[lang()]];
-      return String(title || "");
-    },
     trickName: function (t) { return first(t, ORDER[lang()]); },
     areaName: function (a) { return first(a, ORDER[lang()]); },
     examName: function (x) {

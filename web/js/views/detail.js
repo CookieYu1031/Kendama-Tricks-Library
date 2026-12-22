@@ -17,7 +17,8 @@
     for (let i = 0; i < 4; i++) {
       const v = (t.videos || [])[i];
       if (v && v.url) {
-        const label = v.title ? `<span>${esc(App.i18n.videoLabel(v.title))}</span>` : "";
+        const vt = ((v.title || {})[{ zh: "tw", ja: "jp", en: "en" }[App.prefs.data.lang] || "tw"] || "").trim(); // 標題只顯示目前語言自己的，缺就只有圖示
+        const label = vt ? `<span>${esc(vt)}</span>` : "";
         vids.push(`<button type="button" class="video w-1x1 press" data-play="${esc(v.url)}">${App.icons.platform(v.url)}${label}</button>`);
       } else vids.push('<span class="video empty w-1x1"></span>');
     }

@@ -406,6 +406,11 @@
 
   // 加入主畫面卡片：每句一行，太長就縮小字級（以倍率 --fit 表示，隨欄寬等比縮放），各語言行數一致
   function fitText() {
+    // 影片按鈕標題：太寬（例如 8 個大寫字母）就縮小字級，一定放進一格
+    Array.prototype.forEach.call(document.querySelectorAll(".video span"), function (s) {
+      s.style.setProperty("--fit", "1");
+      if (s.clientWidth > 0 && s.scrollWidth > s.clientWidth) s.style.setProperty("--fit", String(Math.max(0.5, Math.floor(s.clientWidth / s.scrollWidth * 100) / 100)));
+    });
     // 固定大小的卡片（關於頁）：內容超出就縮小字級，直到放得下
     Array.prototype.forEach.call(document.querySelectorAll(".fixfit"), function (el) {
       var fits = function (f) { el.style.setProperty("--fit", String(f)); return el.clientHeight <= 0 || el.scrollHeight <= el.clientHeight + 1; };

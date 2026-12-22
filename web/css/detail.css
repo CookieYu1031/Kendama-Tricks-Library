@@ -45,9 +45,9 @@
 }
 .video svg { width: calc(var(--u) * 40); height: calc(var(--u) * 40); flex: none; }
 .video span {
-  font-size: calc(var(--u) * 19);
+  font-size: calc(var(--u) * 15 * var(--fit, 1)); /* 標題至多 8 半形字，這個字級放得進一格 */
   line-height: 1.2;
-  max-width: 90%;
+  max-width: 94%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

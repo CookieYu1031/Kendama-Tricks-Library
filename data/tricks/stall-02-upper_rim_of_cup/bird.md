@@ -12,8 +12,12 @@ tags:
 note_tw:
 note_jp:
 note_en:
-video1: 教學 | https://youtu.be/9dFKM7ZdY4Q?si=80WpMWe90FuhdhXm
-video2:
-video3:
-video4:
+video1_title: 教學;講座;Lesson
+video1_link: https://youtu.be/9dFKM7ZdY4Q?si=80WpMWe90FuhdhXm
+video2_title:
+video2_link:
+video3_title:
+video3_link:
+video4_title:
+video4_link:
 ---

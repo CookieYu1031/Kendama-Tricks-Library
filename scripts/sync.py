@@ -95,18 +95,25 @@ def check_note_links(tid, front, index):
                 print(f"  警告 {tid}.md：note_{lang} 的 [[{m.group(1)}]] 找不到對應招式")
 
 
+def video_titles(value):
+    """「中;日;英」→ {tw, jp, en}，缺的為空字串。"""
+    parts = [s.strip() for s in re.split(r"[;；]", value)] + ["", "", ""]
+    return dict(zip(("tw", "jp", "en"), parts[:3]))
+
+
 def check_videos(tid, front):
-    """只警告不中止：標題超長或缺網址。"""
+    """只警告不中止：標題超長、有標題沒網址、網址格式不對。"""
     for n in range(1, 5):
-        value = get(front, f"video{n}")
-        if not value:
+        titles = get(front, f"video{n}_title")
+        url = get(front, f"video{n}_link")
+        if not titles and not url:
             continue
-        title, sep, url = (s.strip() for s in value.partition("|"))
-        width = sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in title)
-        if not sep or not url.startswith(("http://", "https://")):
-            print(f"  警告 {tid}.md：video{n} 格式應為「標題 | 網址」")
-        elif width > 6:
-            print(f"  警告 {tid}.md：video{n} 標題「{title}」超過 3 全形字")
+        if not url.startswith(("http://", "https://")):
+            print(f"  警告 {tid}.md：video{n}_link 要填 http(s) 網址")
+        for lang, title in video_titles(titles).items():
+            width = sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in title)
+            if width > 8:
+                print(f"  警告 {tid}.md：video{n}_title 的{lang}標題「{title}」超過 8 半形字")
 
 
 def trick_index(tricks):

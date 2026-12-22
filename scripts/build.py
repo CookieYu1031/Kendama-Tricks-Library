@@ -87,7 +87,8 @@ def build_data():
         item["note"] = {k: sync.get(front, f"note_{k}") for k in ("tw", "jp", "en")}  # 三語備註（缺的留空）
         item["videos"] = []
         for n in range(1, 5):
-            title, _, url = (s.strip() for s in sync.get(front, f"video{n}").partition("|"))
+            title = sync.video_titles(sync.get(front, f"video{n}_title"))  # {tw, jp, en}
+            url = sync.get(front, f"video{n}_link")
             ok = url.startswith(("http://", "https://"))
             item["videos"].append({"title": title, "url": url} if ok else None)
         item["image"] = images.get(tid)

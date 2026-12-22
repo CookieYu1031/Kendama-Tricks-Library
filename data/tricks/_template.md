@@ -12,10 +12,14 @@ tags:        # 用「;」分隔
 note_tw:
 note_jp:
 note_en:
-video1:      # 標題 | 網址 (標題至多 6 半形字)
-video2:
-video3:
-video4:
+video1_title: # 中;日;英 用「;」分隔，每種語言至多 8 半形字（1 全形＝2 半形），缺的留空
+video1_link:  # 網址
+video2_title:
+video2_link:
+video3_title:
+video3_link:
+video4_title:
+video4_link:
 ---
 
 <!--
