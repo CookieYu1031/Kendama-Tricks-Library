@@ -23,8 +23,8 @@
     const kurl = cfg.kendama101 && cfg.kendama101.url;
     const collabInner = `<h3>${esc(tr("collabTitle"))}</h3>${kurl ? `<span class="arrow">${App.icons.arrow}</span>` : ""}<p>${br(tr("collabBody"))}</p>`;
     const collab = kurl
-      ? `<a href="${esc(kurl)}" target="_blank" rel="noopener noreferrer" class="panel collab w-1x4">${collabInner}</a>`
-      : `<div class="panel collab w-1x4">${collabInner}</div>`;
+      ? `<a href="${esc(kurl)}" target="_blank" rel="noopener noreferrer" class="panel collab fixfit w-1x4">${collabInner}</a>`
+      : `<div class="panel collab fixfit w-1x4">${collabInner}</div>`;
 
     return { key: "settings", title: tr("pageSettings"), html: langSeg + handSeg + textSeg + (install ? `<div class="widgets">${install}</div>` : "") + `<div class="bottom">${cap("lblBrand")}<div class="widgets">${collab}</div></div>` };
   }

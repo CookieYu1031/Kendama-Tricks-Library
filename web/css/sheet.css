@@ -27,8 +27,8 @@
 .about-intro b { font-weight: 900; }
 
 /* 設定：KENDAMA101 卡（白色粗體店名、灰色箭頭） */
-.collab h3 { color: #fff; font-size: calc(var(--u) * 36); }
-.collab p { font-size: calc(var(--u) * 22); }
+.collab h3 { color: #fff; font-size: calc(var(--u) * 36 * var(--fit, 1)); }
+.collab p { font-size: calc(var(--u) * 22 * var(--fit, 1)); }
 
 /* 小標題：指示句（可由設定「減少文字」隱藏）與分類標題 */
 .hint, .cap { margin: 0; font-size: calc(var(--u) * 18); line-height: 1.4; color: rgba(255, 255, 255, .6); font-weight: 400; }
@@ -61,3 +61,5 @@ html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }
 .collab { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 22); overflow: hidden; box-sizing: border-box; }
 .collab h3 { line-height: 1.1; }
 .collab p { line-height: 1.25; }
+.collab h3, .collab p { white-space: nowrap; overflow: hidden; }
+.collab h3 { max-width: calc(100% - var(--u) * 50); } /* 避開右側箭頭 */

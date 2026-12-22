@@ -77,7 +77,8 @@
 .collab .arrow {
   position: absolute;
   right: calc(var(--u) * 22);
-  top: calc(var(--u) * 22);
+  top: 50%;
+  transform: translateY(-50%); /* 箭頭垂直置中 */
   width: calc(var(--u) * 36);
   height: calc(var(--u) * 36);
   color: var(--ink-dim);
