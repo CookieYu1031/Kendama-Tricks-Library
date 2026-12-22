@@ -5,6 +5,9 @@
     python scripts/sync.py --watch  持續監看，存檔後自動同步
 
 三方比對：拿上次同步結果 (scripts/.sync-state.json) 判斷哪一邊新增或刪除。
+
+檢定招式：架構在 data/kentei/Kentei_*.md，招式在 data/kentei/ 底下對應級別的資料夾，
+做法與類型標籤相同（本檔 + `_<id>.md` 副本，雙向同步）。
 """
 import json
 import re
@@ -18,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 AREAS = ROOT / "data" / "tags"
 TRICKS = ROOT / "data" / "tricks"
 IMAGES = ROOT / "images"
-EXAMS = ROOT / "data" / "exams.md"
+KENTEI = ROOT / "data" / "kentei"
+KENTEI_FILES = [KENTEI / "Kentei_JKA.md", KENTEI / "Kentei_GLOKEN.md"]  # 順序即網站上單位的順序
 STATE = ROOT / "scripts" / ".sync-state.json"
 
 HOLDS = {"ken": "持劍", "tama": "持球", "string": "持線"}
@@ -93,29 +97,140 @@ def check_videos(tid, front):
             print(f"  警告 {tid}.md：video{n} 標題「{title}」超過 3 全形字")
 
 
-def check_exams(tricks):
-    """exams.md 只讀不改：填的招式名要能對到招式檔。含 * 的行是特殊項目，略過。"""
-    if not EXAMS.exists():
-        return
+def trick_index(tricks):
+    """名稱（id、台日英中港名、別稱，小寫）→ 招式 id 集合"""
     index = {}
     for tid, t in tricks.items():
         names = [tid] + [get(t["front"], k) for k in ("tw", "jp", "en", "cn", "hk")]
         for name in names + split_list(get(t["front"], "alias")):
             if name:
                 index.setdefault(name.lower(), set()).add(tid)
-    missing = []
-    for line in read(EXAMS).split("\n"):
-        m = re.match(r"^\s*-\s*\d+\s*[:：]\s*(\S.*?)\s*$", line)
-        if not m or "*" in m.group(1):
+    return index
+
+
+def resolve_slot(text, index, known):
+    """解讀檢定格子的文字，回傳 (狀態, 招式id, 名稱)。
+    狀態：empty 空格／star 特殊項目（含 *，不處理）／found 對到現有招式／multi 對到多個（取第一個）／
+    new 沒有招式檔但寫成合法的「id」或「id 名稱」（要建檔）／bad 對不到也不是 id（只警告）。"""
+    text = text.strip()
+    if not text:
+        return "empty", None, ""
+    if "*" in text:
+        return "star", None, ""
+    found = sorted(index.get(text.lower(), []))
+    if len(found) > 1:
+        return "multi", found[0], ""
+    if found:
+        return "found", found[0], ""
+    parts = text.split(None, 1) + [""]
+    first, rest = parts[0], parts[1]
+    if first in known:
+        return "found", first, ""
+    if ID_RE.match(first):
+        return "new", first, rest.strip()
+    return "bad", None, ""
+
+
+# ---- 檢定檔（Kentei_*.md）----
+KSLOT_RE = re.compile(r"^(\d+)\s*[:：]\s*(.*)$")
+KLINE_RE = re.compile(r"^( *)-\s*(.*?)\s*$")
+
+
+def title_cols(text):
+    """「台 | 日 | 英 | 旗標」→ 四欄（缺的為空字串）"""
+    return ([c.strip() for c in text.split("|")] + ["", "", "", ""])[:4]
+
+
+def load_kentei():
+    """讀兩個檢定檔。每一行是一筆紀錄，改過的格子會依紀錄重寫，其他行原樣保留。
+    回傳 {files: [{path, recs}], sections: [...], locs: {小寫路徑: 路徑}}；
+    section 的 loc 是該區段招式所在的資料夾（相對 data/kentei）。"""
+    dirs = {p.name.lower(): p.name for p in KENTEI.iterdir() if p.is_dir()} if KENTEI.is_dir() else {}
+    files, sections, levels = [], [], []
+    for path in KENTEI_FILES:
+        if not path.exists():
             continue
-        name = m.group(1)
-        found = index.get(name.lower(), set())
-        if not found and name not in missing:
-            missing.append(name)
-        elif len(found) > 1:
-            print(f"  警告 exams.md：「{name}」對到多個招式 {sorted(found)}，請改填 id")
-    if missing:
-        print("  警告 exams.md：還沒有招式檔的名稱：" + "、".join(missing))
+        recs = []
+        level = section = None
+        for line in read(path).split("\n"):
+            m = KLINE_RE.match(line) if line.strip() else None
+            rec = {"kind": "raw", "raw": line}
+            recs.append(rec)
+            if not m:
+                continue
+            depth, text = len(m.group(1)) // 2, m.group(2)
+            if depth == 0:
+                rec["kind"] = "org"
+                level = section = None
+            elif depth == 1:
+                c = title_cols(text)
+                level = {"rec": rec, "tw": c[0], "en": c[2] or c[0], "menu": c[3] in ("選單", "menu"),
+                         "sections": []}
+                rec["kind"] = "level"
+                levels.append(level)
+                section = None
+            elif depth >= 2 and level is not None:
+                slot = KSLOT_RE.match(text)
+                if depth == 2 and not slot:
+                    c = title_cols(text)
+                    section = {"rec": rec, "level": level, "label": c[2] or c[0], "slots": [], "file": len(files)}
+                    rec["kind"] = "section"
+                    level["sections"].append(section)
+                    sections.append(section)
+                elif slot and (depth == 2 or section is not None):
+                    if depth == 2 and (section is None or section["rec"] is not None):
+                        section = {"rec": None, "level": level, "label": "", "slots": [], "file": len(files)}
+                        level["sections"].append(section)
+                        sections.append(section)
+                    rec.update(kind="slot", depth=depth, no=slot.group(1), text=slot.group(2).strip(),
+                               orig=slot.group(2).strip(), section=section)
+                    section["slots"].append(rec)
+        files.append({"path": path, "recs": recs})
+
+    # 級別 → 資料夾（不分大小寫比對現有資料夾，沒有就用小寫名稱）；選單型級別的區段 → no<n>
+    locs = {}
+
+    def claim(loc, owner):
+        key = loc.lower()
+        if locs.get(key, (loc, owner))[1] is not owner:
+            raise DataError(f"檢定檔的兩個級別對到同一個資料夾「{loc}」")
+        locs[key] = (loc, owner)
+
+    for level in levels:
+        folder = dirs.get(level["en"].lower(), level["en"].lower())
+        if not level["menu"]:
+            claim(folder, level)
+        subs = {p.name.lower(): p.name for p in (KENTEI / folder).iterdir() if p.is_dir()} \
+            if (KENTEI / folder).is_dir() else {}
+        for sec in level["sections"]:
+            if level["menu"] and sec["label"]:
+                sub = re.sub(r"[.\s]", "", sec["label"]).lower()
+                sec["loc"] = f"{folder}/{subs.get(sub, sub)}"
+            else:
+                sec["loc"] = folder
+            claim(sec["loc"], level if not level["menu"] else sec)
+        level["folder"] = folder
+    return {"files": files, "sections": sections, "levels": levels,
+            "locs": {k: v[0] for k, v in locs.items()}}
+
+
+def render_kentei(kfile):
+    out = []
+    for rec in kfile["recs"]:
+        if rec["kind"] == "slot" and (rec.get("raw") is None or rec["text"] != rec["orig"]):
+            out.append("  " * rec["depth"] + f"- {rec['no']} : {rec['text']}")
+        else:
+            out.append(rec["raw"])
+    return "\n".join(out)
+
+
+def kentei_loc(path, locs):
+    """檔案所在的資料夾 → loc 字串；不屬於任何級別回傳 None"""
+    try:
+        rel = path.parent.relative_to(KENTEI).as_posix()
+    except ValueError:
+        return None
+    return locs.get(rel.lower())
 
 
 def load_area(path):
@@ -155,7 +270,10 @@ def load():
     areas = {p.stem: load_area(p) for p in sorted(AREAS.glob("*.md"))
              if not p.name.startswith("_")}
     tricks = {}
-    for p in sorted(TRICKS.rglob("*.md")):
+    files = sorted(TRICKS.rglob("*.md"))
+    if KENTEI.is_dir():
+        files += sorted(p for p in KENTEI.rglob("*.md") if p not in KENTEI_FILES)
+    for p in files:
         if not p.name.startswith("_"):
             if p.stem in tricks:
                 raise DataError(f"招式 {p.stem} 有兩個檔案："
@@ -166,9 +284,10 @@ def load():
 
 
 def load_copies():
-    """其他類型資料夾中的副本：_<招式id>.md（最外層的 _template.md 不算）。"""
+    """其他類型／檢定資料夾中的副本：_<招式id>.md（最外層的 _template.md 不算）。"""
     copies = {}
-    for p in sorted(TRICKS.glob("*/_*.md")):
+    kentei = sorted(p for p in KENTEI.rglob("_*.md") if p.parent != KENTEI) if KENTEI.is_dir() else []
+    for p in sorted(TRICKS.glob("*/_*.md")) + kentei:
         copies.setdefault(p.stem[1:], []).append(p)
     return copies
 
@@ -199,6 +318,14 @@ def merge_copies(tricks, copies, old_text):
     return orphans
 
 
+def rel_dir(path):
+    """招式檔所在資料夾（相對 data/tricks，檢定招式為 kentei/…）；圖片依此放同名資料夾"""
+    try:
+        return path.parent.relative_to(TRICKS)
+    except ValueError:
+        return Path("kentei") / path.parent.relative_to(KENTEI)
+
+
 def new_trick(tid, name, hold, known):
     front, body = split_front(TRICKS / "_template.md")
     put(front, "id", tid)
@@ -215,6 +342,7 @@ def sync():
     old_pairs = {tuple(x) for x in state.get("pairs", [])}
     old_kids = {tuple(x) for x in state.get("kids", [])}
     old_hold = state.get("hold", {})
+    old_kpairs = {tuple(x) for x in state.get("kentei", [])}
     copies = load_copies()
     orphans = merge_copies(tricks, copies, state.get("text", {}))
 
@@ -234,6 +362,43 @@ def sync():
                 print(f"  警告 {tid}.md：沒有名為「{name}」的類別")
     from_areas = {(aid, tid) for aid, a in areas.items() for tid in a["entries"]}
     pairs = (from_tricks & from_areas) | ((from_tricks | from_areas) - old_pairs)
+
+    # 1b. 檢定：Kentei_*.md 的格子 vs 級別資料夾裡的招式檔（本檔與副本）
+    kt = load_kentei()
+    locs = kt["locs"]
+    index = trick_index(tricks)
+    md_pairs, md_new, slots_of, loc_order, kwarn = set(), {}, {}, [], {}
+    for sec in kt["sections"]:
+        fname = KENTEI_FILES[sec["file"]].name
+        for rec in sec["slots"]:
+            status, tid, name = resolve_slot(rec["text"], index, tricks)
+            if status in ("found", "multi", "new"):
+                if status == "multi":
+                    print(f"  警告 {fname}：「{rec['text']}」對到多個招式，請改填 id")
+                if status == "new":
+                    md_new.setdefault(tid, name)
+                md_pairs.add((sec["loc"], tid))
+                slots_of.setdefault((sec["loc"], tid), []).append(rec)
+                if sec["loc"] not in loc_order:
+                    loc_order.append(sec["loc"])
+                rec["tid"] = tid
+            elif status == "bad":
+                kwarn.setdefault(fname, [])
+                if rec["text"] not in kwarn[fname]:
+                    kwarn[fname].append(rec["text"])
+    dir_pairs, unmapped = set(), set()
+    for tid, t in tricks.items():
+        for p in [t["path"], *copies.get(tid, [])]:
+            if p.parent == TRICKS or TRICKS in p.parents:
+                continue
+            loc = kentei_loc(p, locs)
+            if loc:
+                dir_pairs.add((loc, tid))
+            else:
+                unmapped.add(p.parent.relative_to(KENTEI).as_posix() if p.parent != KENTEI else "（最外層）")
+    for folder in sorted(unmapped):
+        print(f"  警告：data/kentei/{folder} 沒有對應的檢定級別，裡面的招式會被移走（副本刪除）")
+    kpairs = (md_pairs & dir_pairs) | ((md_pairs | dir_pairs) - old_kpairs)
 
     # 2. 持法：招式檔的 hold vs 區域檔的分段
     hold = {}
@@ -277,6 +442,9 @@ def sync():
     for tid in wanted:
         if tid not in tricks:
             new_trick(tid, names.get(tid, ""), hold.get(tid, "ken"), tricks)
+    for tid in sorted(md_new):  # 檢定格子裡寫的新 id
+        if tid not in tricks and any(t == tid for _, t in kpairs):
+            new_trick(tid, md_new[tid], hold.get(tid, "ken"), tricks)
 
     # 5. 寫回招式檔
     for tid, t in tricks.items():
@@ -300,13 +468,28 @@ def sync():
     for aid in [*areas, "other"]:
         (TRICKS / aid).mkdir(exist_ok=True)
         (IMAGES / aid).mkdir(parents=True, exist_ok=True)
+    for loc in sorted(set(locs.values())):
+        (KENTEI / loc).mkdir(parents=True, exist_ok=True)
+        (IMAGES / "kentei" / loc).mkdir(parents=True, exist_ok=True)
+
+    def kentei_locs(tid):
+        """這招出現在哪些檢定資料夾：先依 md 的順序，再補只在資料夾裡的"""
+        have = {l for l, t in kpairs if t == tid}
+        return [l for l in loc_order if l in have] + sorted(have - set(loc_order))
+
     for tid, t in tricks.items():
         folder = first_area(tid)
         if not folder:
             folder = next((first_area(base) for base, children in kids.items()
                            if tid in children and base in tricks and first_area(base)), None)
-        # 沒有類型也不是延伸招（多半是檢定專用招）放 other
-        target = TRICKS / (folder or "other") / f"{tid}.md"
+        home = TRICKS / (folder or "other")
+        if not folder:
+            # 沒有類型：放第一個出現的檢定資料夾（本檔已在其中之一就不動）；都沒有（檢定專用招被清掉）放 other
+            mine = kentei_locs(tid)
+            here = kentei_loc(t["path"], locs)
+            if mine:
+                home = KENTEI / (here if here in mine else mine[0])
+        target = home / f"{tid}.md"
         if t["path"] != target:
             target.parent.mkdir(exist_ok=True)
             t["path"].replace(target)
@@ -317,9 +500,10 @@ def sync():
     for img in sorted(IMAGES.rglob("*")):
         if img.suffix.lower() not in (".svg", ".png") or img.stem not in tricks:
             continue
-        target = IMAGES / tricks[img.stem]["path"].parent.relative_to(TRICKS) / img.name
+        target = IMAGES / rel_dir(tricks[img.stem]["path"]) / img.name
         if img == target:
             continue
+        target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
             print(f"  警告：圖片重複 {img.relative_to(ROOT).as_posix()}，"
                   f"已有 {target.relative_to(ROOT).as_posix()}")
@@ -338,6 +522,8 @@ def sync():
         wanted_copies = {TRICKS / by_name[n] / f"_{tid}.md"
                          for n in split_list(get(t["front"], "category"))
                          if n in by_name and TRICKS / by_name[n] != t["path"].parent}
+        wanted_copies |= {KENTEI / loc / f"_{tid}.md" for loc in kentei_locs(tid)
+                          if KENTEI / loc != t["path"].parent}
         for p in set(copies.get(tid, [])) - wanted_copies:
             p.unlink()
             print(f"  刪除 {p.relative_to(ROOT).as_posix()}")
@@ -371,9 +557,51 @@ def sync():
     for base in sorted(lost):
         print(f"  注意：{base} 已不在任何類別，它的延伸招清單一併移除")
 
-    check_exams(tricks)
+    # 7. 寫回檢定檔：格子正規化成「id 名稱」；沒有了的清空；資料夾裡有、格子沒有的補進第一個空格
+    def clear_or_label(rec, loc):
+        tid = rec["tid"]
+        rec["text"] = label(tid) if (loc, tid) in kpairs else ""
+
+    for sec in kt["sections"]:
+        for rec in sec["slots"]:
+            if "tid" in rec:
+                clear_or_label(rec, sec["loc"])
+                if not rec["text"]:
+                    print(f"  清空 {KENTEI_FILES[sec['file']].name} 的 {sec['loc']} 第 {rec['no']} 格（{rec['tid']}）")
+    for loc, tid in sorted(kpairs):
+        if (loc, tid) in slots_of:
+            continue
+        cands = [s for s in kt["sections"] if s["loc"] == loc]
+        if not cands:  # 級別底下完全沒有區段：補一個沒有標題的
+            lv = next(l for l in kt["levels"] if l["folder"] == loc.split("/")[0])
+            cands = [{"rec": None, "level": lv, "label": "", "slots": [], "loc": loc,
+                      "file": next(i for i, f in enumerate(kt["files"]) if lv["rec"] in f["recs"])}]
+            lv["sections"].append(cands[0])
+            kt["sections"].append(cands[0])
+        spot = next(((sec, r) for sec in cands for r in sec["slots"] if not r["text"]), None)
+        fname = KENTEI_FILES[cands[0]["file"]].name
+        if spot:
+            spot[1]["text"] = label(tid)
+            spot[1]["tid"] = tid
+            print(f"  {tid} 補進 {fname} 的 {loc} 第 {spot[1]['no']} 格")
+            continue
+        sec = cands[0]
+        nums = [int(r["no"]) for r in sec["slots"]]
+        recs = kt["files"][sec["file"]]["recs"]
+        anchor = sec["slots"][-1] if sec["slots"] else (sec["rec"] or sec["level"]["rec"])
+        depth = sec["slots"][0]["depth"] if sec["slots"] else (3 if sec["rec"] else 2)
+        new = {"kind": "slot", "raw": None, "depth": depth, "no": f"{max(nums, default=0) + 1:02d}",
+               "text": label(tid), "orig": None, "section": sec, "tid": tid}
+        recs.insert(next(i for i, r in enumerate(recs) if r is anchor) + 1, new)
+        sec["slots"].append(new)
+        print(f"  {tid} 補進 {fname} 的 {loc} 新增的第 {new['no']} 格")
+    for kfile in kt["files"]:
+        write(kfile["path"], render_kentei(kfile))
+    for fname, names_ in kwarn.items():
+        print(f"  警告 {fname}：還沒有招式檔的名稱：" + "、".join(names_))
 
     state = {"pairs": sorted(map(list, pairs)),
+             "kentei": sorted(map(list, kpairs)),
              "kids": sorted({tuple(k) for k in new_kids}),
              "hold": {t: h for t, h in sorted(hold.items())},
              "text": dict(sorted(texts.items()))}
@@ -396,9 +624,8 @@ def run():
 
 
 def snapshot():
-    return {p: p.stat().st_mtime_ns for d in (AREAS, TRICKS, IMAGES)
-            for p in d.rglob("*") if p.is_file()} | (
-        {EXAMS: EXAMS.stat().st_mtime_ns} if EXAMS.exists() else {})
+    return {p: p.stat().st_mtime_ns for d in (AREAS, TRICKS, IMAGES, KENTEI)
+            for p in d.rglob("*") if p.is_file()}
 
 
 def main():

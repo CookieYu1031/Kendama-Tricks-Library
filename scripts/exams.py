@@ -1,4 +1,4 @@
-"""讀 data/exams.md，轉成網站用的 exams 結構（單位 > 級別 > 區段 > 格子）。"""
+"""讀 data/kentei/Kentei_*.md，轉成網站用的 exams 結構（單位 > 級別 > 區段 > 格子）。"""
 import re
 
 import sync
@@ -14,31 +14,24 @@ def title(text):
 
 
 def trick_index(tricks):
-    index = {}
-    for tid, t in tricks.items():
-        names = [tid] + [sync.get(t["front"], k) for k in ("tw", "jp", "en", "cn", "hk")]
-        for name in names + sync.split_list(sync.get(t["front"], "alias")):
-            if name:
-                index.setdefault(name.lower(), set()).add(tid)
-    return index
+    return sync.trick_index(tricks)
 
 
-def make_slot(no, text, index):
+def make_slot(no, text, index, tricks):
     text = text.strip()
     if "*" in text:
         name = text.split("*")[0].rstrip(" \t(（")
         return {"no": no, "name": name.strip(), "trick": None}
-    found = sorted(index.get(text.lower(), [])) if text else []
-    return {"no": no, "name": text, "trick": found[0] if found else None}
+    status, tid, _ = sync.resolve_slot(text, index, tricks)
+    return {"no": no, "name": text, "trick": tid if status in ("found", "multi") else None}
 
 
 def parse(tricks):
-    if not sync.EXAMS.exists():
-        return []
+    texts = [sync.read(p) for p in sync.KENTEI_FILES if p.exists()]
     index = trick_index(tricks)
     exams = []
     org = level = section = None
-    for line in sync.read(sync.EXAMS).split("\n"):
+    for line in "\n".join(texts).split("\n"):
         m = LINE_RE.match(line)
         if not m or not line.strip():
             continue
@@ -66,5 +59,5 @@ def parse(tricks):
                         level["sections"].append(section)
                 elif section is None:
                     continue
-                section["slots"].append(make_slot(slot.group(1), slot.group(2), index))
+                section["slots"].append(make_slot(slot.group(1), slot.group(2), index, tricks))
     return exams
