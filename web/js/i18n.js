@@ -60,7 +60,7 @@
     lblText: ["小標題", "見出し", "Subheadings"],
     textFull: ["預設", "標準", "Default"],
     textNone: ["無", "なし", "None"],
-    textLess: ["減少文字", "文字を減らす", "Less text"],
+    textLess: ["減少文字", "少なめ", "Less text"],
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };
