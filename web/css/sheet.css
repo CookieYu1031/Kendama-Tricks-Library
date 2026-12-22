@@ -53,8 +53,6 @@ html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }
 .link { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 16); overflow: hidden; box-sizing: border-box; justify-content: center; gap: calc(var(--u) * 2); cursor: pointer; }
 .link h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 28 * var(--fit, 1)); line-height: 1.2; }
 .link p { font-size: calc(var(--u) * 18 * var(--fit, 1)); line-height: 1.25; color: var(--ink-dim); }
-.link .arrow { position: absolute; right: calc(var(--u) * 12); top: calc(var(--u) * 12); width: calc(var(--u) * 22); height: calc(var(--u) * 22); color: var(--ink-dim); }
-.link:has(.arrow) h3 { padding-right: calc(var(--u) * 20); }
 
 /* 社群列：1×4，名稱靠左、連結圖示靠右 */
 .row { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 24); overflow: hidden; box-sizing: border-box; flex-direction: row; align-items: center; justify-content: space-between; gap: calc(var(--u) * 12); }

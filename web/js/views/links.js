@@ -6,7 +6,7 @@
 
   // 磚：href＝外部連結（新分頁，右上小箭頭）；go＝站內頁面（data-go）
   function tile({ title, sub, href, go }) {
-    const inner = `<h3>${esc(title)}</h3>${href ? `<span class="arrow">${App.icons.arrow}</span>` : ""}${sub ? `<p>${esc(sub)}</p>` : ""}`;
+    const inner = `<h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ""}`;
     return href
       ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="panel link fixfit w-1x2">${inner}</a>`
       : `<a class="panel link fixfit w-1x2" data-go="${esc(go)}">${inner}</a>`;
