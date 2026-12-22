@@ -43,23 +43,6 @@
 /* 單位／區段的大字上下置中：sheet.css 的底部留白（給英文下伸字母用）會把大寫字往上推，這裡改小，使大寫字母視覺上落在格子正中間 */
 .widgets > .org { padding-bottom: .104em; } /* sheet.css 較晚載入，這裡用較高的優先權 */
 
-/* 握持手勢頁底部的「參考與改編自」連結卡 */
-.refcard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--u) * 12);
-  padding: calc(var(--u) * 14) calc(var(--u) * 20);
-  background: var(--card);
-  box-shadow: var(--lift);
-  border-radius: var(--r);
-  color: inherit;
-  text-decoration: none;
-}
-.refcard span { display: flex; flex-direction: column; min-width: 0; }
-.refcard small { font-size: calc(var(--u) * 18); color: rgba(255, 255, 255, .75); }
-.refcard strong { font-size: calc(var(--u) * 26); font-weight: 900; overflow-wrap: anywhere; }
-.refcard svg { width: calc(var(--u) * 44); height: calc(var(--u) * 44); flex: none; color: rgba(255, 255, 255, .5); }
 /* 手勢頁：參考連結卡靠在內容區最底部（同設定頁的品牌合作） */
 .body.grips .col { min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
 .body.grips .bottom { margin-top: auto; padding-top: var(--gap); }
