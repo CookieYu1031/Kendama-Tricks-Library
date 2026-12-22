@@ -60,7 +60,7 @@
       info: t === "info",
       exam: t === "exam",
       search: t === "search",
-      gear: s.sheet === "settings"
+      gear: s.sheet === "settings" || !!s.keep
     };
   }
 
@@ -359,9 +359,11 @@
     var first = wide ? Math.max(0, L - cap) : L - 1; // 可見的最左欄
     var last = L - 1;                                // 可見的最右欄
     // 關於加在最左、設定加在最右；放不下時暫時蓋住該側最外面的一欄
-    if (s.sheet && last - first + 2 > cap) {
+    var over = last - first + 1 + (s.sheet ? 1 : 0) + (s.keep ? 1 : 0) - cap;
+    if (s.sheet && over > 0) {
       var top = s.stack.length ? s.stack[0].type : "";
-      if (s.sheet === "about" || top === "refs" || top === "club") first++; else last--; // 從設定開啟的參考資料／社群頁要看得到，改蓋住最左欄
+      if (top === "refs" || top === "club") first = Math.min(last, first + over); // 從設定開啟的參考資料／社群頁要看得到，改蓋住最左欄
+      else if (s.sheet === "about") first++; else last--;
     }
     var bar = barHtml(s, wide);
     document.getElementById("app").setAttribute("data-cols", String(cap));
@@ -391,7 +393,7 @@
       show(p, i >= first && i <= last ? viewFor(i, s) : null);
     });
     show(extras.about, s.sheet === "about" ? App.views.about() : null);
-    show(extras.settings, s.sheet === "settings" ? App.views.settings() : null);
+    show(extras.settings, s.sheet === "settings" || s.keep ? App.views.settings() : null);
     if (bar !== barHtmlCache) {
       barHtmlCache = bar;
       barfix.innerHTML = bar;

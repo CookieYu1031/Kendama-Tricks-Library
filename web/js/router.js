@@ -52,6 +52,7 @@
     if (!prev) return !!LIST[e.type];
     if (prev.type === "tag" || prev.type === "search" || prev.type === "trick" || prev.type === "grip") return e.type === "trick" || e.type === "grip"; // 延伸招式／備註裡的手勢連結一路向右加欄
     if (prev.type === "grips") return e.type === "grip";
+    if (prev.type === "refs" || prev.type === "club") return (e.type === "refs" || e.type === "club") && e.type !== prev.type; // 從設定開啟時，社群與參考資料可並排
     if (prev.type === "exam") return e.type === "level";
     if (prev.type === "level") {
       var lv = (window.KTAP.exams[prev.org] || {}).levels[prev.level];
@@ -63,7 +64,7 @@
 
   // 從 location.hash 解析並驗證，每次重算
   function state() {
-    var s = { stack: [], sheet: null, q: "" };
+    var s = { stack: [], sheet: null, q: "", keep: false };
     var raw = String(location.hash || "").replace(/^#/, "");
     if (!raw) return s;
     raw.split("&").forEach(function (pair) {
@@ -84,8 +85,12 @@
         if (v === "settings" || v === "about") s.sheet = v;
       } else if (k === "q") {
         s.q = dec(v);
+      } else if (k === "keep") {
+        s.keep = v === "1";
       }
     });
+    // keep＝關於開在最右、設定也保持開啟；只在「關於＋最左為社群／參考資料」時成立
+    if (s.keep && !(s.sheet === "about" && s.stack.length && (s.stack[0].type === "refs" || s.stack[0].type === "club"))) s.keep = false;
     return s;
   }
 
@@ -102,6 +107,7 @@
     var out = [];
     if (s.stack && s.stack.length) out.push("p=" + s.stack.map(encEntry).join("/"));
     if (s.sheet) out.push("sheet=" + s.sheet);
+    if (s.keep) out.push("keep=1");
     if (s.q) out.push("q=" + encodeURIComponent(s.q));
     return "#" + out.join("&");
   }
@@ -131,6 +137,7 @@
   function closeSettings() {
     var s = state();
     if (!s.sheet) return;
+    if (s.sheet === "about" && s.keep) { go({ stack: s.stack, sheet: "settings", q: s.q }); return; } // 關閉關於，回到保持開啟的設定
     if (sheetDepth > 0 && depth === sheetDepth) {
       direction = "pop";
       history.back();

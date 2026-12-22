@@ -3,6 +3,9 @@
   var App = window.App;
   var R = App.router;
 
+  // 最左的頁面是從設定開啟的社群／參考資料
+  function pinnedStack(s) { return s.stack.length > 0 && (s.stack[0].type === "refs" || s.stack[0].type === "club"); }
+
   // srcIdx：點擊發生在第幾欄（0＝主頁）；新內容開在它的右邊一欄
   function act(v, srcIdx) {
     var s = R.state();
@@ -11,7 +14,11 @@
     var rest = i < 0 ? "" : v.slice(i + 1);
     var mk = function (stack) { return { stack: stack, sheet: null, q: s.q }; };
     if (v === "home") R.go(R.HOME, "pop"); // 回主頁一律用「向右滑出」的返回轉場
-    else if ((v === "refs" || v === "club") && s.sheet === "settings" && App.shell.isWide()) R.go({ stack: [{ type: v }], sheet: "settings", q: s.q }); // 多欄：新頁開在設定左邊，設定保持開啟
+    else if ((v === "refs" || v === "club") && (s.sheet === "settings" || s.keep) && App.shell.isWide()) { // 多欄：新頁開在設定左邊，設定保持開啟；放得下（主頁＋已開＋新＋設定）就兩頁並排
+      var cur = s.stack.filter(function (e) { return e.type === "refs" || e.type === "club"; });
+      var both = cur.length && cur.every(function (e) { return e.type !== v; }) && cur.length + 3 <= App.shell.capacity();
+      R.go({ stack: both ? cur.concat([{ type: v }]) : [{ type: v }], sheet: "settings", q: s.q });
+    }
     else if (v === "info" || v === "exam" || v === "search" || v === "grips" || v === "refs" || v === "club") R.go(mk([{ type: v }]));
     else if (head === "tag") R.go(mk([{ type: "tag", id: rest }]));
     else if (head === "level") {
@@ -30,6 +37,7 @@
     else if (v === "settings" || v === "about") {
       // 再點一次關閉；開另一個時直接換（點到別欄＝原本那欄失焦）
       if (s.sheet === v) R.closeSettings();
+      else if (v === "about" && s.sheet === "settings" && pinnedStack(s) && s.stack.length + 2 <= App.shell.capacity()) R.go({ stack: s.stack, sheet: "about", keep: true, q: s.q }); // 設定保持開啟，關於開在最左
       else R.go({ stack: s.stack, sheet: v, q: s.q });
     }
     else if (v === "closeset") R.closeSettings();
@@ -60,10 +68,14 @@
     var t = e.target.closest ? e.target.closest("[data-go],[data-set],[data-play],[data-install]") : null;
     // 關於／設定失焦即關閉：點在該欄以外的任何位置（有 data-go 的按鈕由 act 處理）
     var sh = R.state().sheet;
-    var outside = sh && !(e.target.closest && e.target.closest('.pane[data-kind="' + sh + '"]'));
     var st = R.state();
-    var pinned = sh === "settings" && st.stack.length && (st.stack[0].type === "refs" || st.stack[0].type === "club") && App.shell.isWide(); // 從設定開啟的參考資料／社群頁：設定不因點別處而關閉
-    if (outside && !pinned && (!t || t.hasAttribute("data-play"))) R.closeSettings();
+    var inPane = function (k) { return !!(e.target.closest && e.target.closest('.pane[data-kind="' + k + '"]')); };
+    var outside = sh && !inPane(sh);
+    if (sh && pinnedStack(st) && App.shell.isWide() && (sh === "settings" || st.keep)) {
+      // 社群／參考資料還開著：設定不因點別處而關閉；關於（若開著）失焦時只關關於
+      outside = sh === "about" && !inPane("about") && !inPane("settings");
+    }
+    if (outside && (!t || t.hasAttribute("data-play"))) R.closeSettings();
     if (!t) return;
     if (t.hasAttribute("data-install")) { e.preventDefault(); install(); return; }
     if (t.hasAttribute("data-play")) { e.preventDefault(); App.player.open(t.getAttribute("data-play")); return; }

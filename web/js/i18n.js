@@ -57,7 +57,7 @@
     secString: ["持線", "糸持ち", "String"],
     lblLang: ["語言", "言語", "Language"],
     lblHand: ["慣用手", "利き手", "Handedness"],
-    lblText: ["描述文字", "説明文", "Descriptions"],
+    lblText: ["小標題", "見出し", "Subheadings"],
     textFull: ["預設", "標準", "Default"],
     textNone: ["無", "なし", "None"],
     textLess: ["減少文字", "文字を減らす", "Less text"],
