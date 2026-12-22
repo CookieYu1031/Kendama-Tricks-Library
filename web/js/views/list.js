@@ -33,7 +33,7 @@
     const order = ORDERS[kind] || ["ken", "tama", "string"];
     const secs = a ? order.map((k) => ({ k, ids: (a.sections && a.sections[k]) || [] })).filter((s) => s.ids.length) : [];
     const html = secs.length
-      ? secs.map((s) => `<h4 class="cap desc">${esc(App.i18n.tr(SEC_KEY[s.k]))}</h4>${grid(s.ids)}`).join('<hr class="rule">')
+      ? secs.map((s) => `<h4 class="cap desc sec">${esc(App.i18n.tr(SEC_KEY[s.k]))}</h4>${grid(s.ids)}`).join('<hr class="rule">')
       : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
     return { key: "tag:" + areaId, title, html };
   }

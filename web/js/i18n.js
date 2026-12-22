@@ -59,6 +59,7 @@
     lblHand: ["慣用手", "利き手", "Handedness"],
     lblText: ["描述文字", "説明文", "Descriptions"],
     textFull: ["預設", "標準", "Default"],
+    textNone: ["無", "なし", "None"],
     textLess: ["減少文字", "文字を減らす", "Less text"],
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };

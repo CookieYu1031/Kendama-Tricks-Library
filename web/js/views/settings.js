@@ -12,7 +12,7 @@
     const cap = (k) => `<h4 class="cap desc">${esc(tr(k))}</h4>`;
     const langSeg = cap("lblLang") + `<div class="seg" role="group">${langs.map(([v, n]) => btn("lang:" + v, n, d.lang === v)).join("")}</div>`;
     const handSeg = cap("lblHand") + `<div class="seg" role="group">${btn("mirror:true", tr("lefty"), !!d.mirror)}${btn("mirror:false", tr("righty"), !d.mirror)}</div>`;
-    const textSeg = cap("lblText") + `<div class="seg" role="group">${btn("text:full", tr("textFull"), d.text !== "less")}${btn("text:less", tr("textLess"), d.text === "less")}</div>`;
+    const textSeg = cap("lblText") + `<div class="seg" role="group">${btn("text:full", tr("textFull"), d.text !== "less" && d.text !== "none")}${btn("text:less", tr("textLess"), d.text === "less")}${btn("text:none", tr("textNone"), d.text === "none")}</div>`;
     // 只在觸控為主的手機／平板顯示（桌面有精準指標且可 hover，一律不顯示）；已是獨立視窗也不顯示；否則點擊會呼叫安裝（Chrome）或分享頁（Safari，可從中選「加入主畫面」）
     const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
     const desktop = !!window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;

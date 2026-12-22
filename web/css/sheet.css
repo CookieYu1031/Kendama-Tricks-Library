@@ -33,7 +33,8 @@
 .cap { margin: calc(var(--u) * 6) 0 calc(var(--u) * 8) calc(var(--u) * 6); }
 .cap:first-child { margin-top: 0; }
 .rule + .cap { margin-top: calc(var(--u) * 4); }
-html[data-text="less"] .desc { display: none; }
+/* 小標題：「減少文字」只留區段標題（.sec，例：持劍／持球／持線、3rd／2nd／1st、延伸招式）；「無」全部隱藏 */
+html[data-text="less"] .desc:not(.sec), html[data-text="none"] .desc { display: none; }
 
 /* 加入主畫面卡片：每句固定一行，必要時由 JS 設定 --fit 縮小字級，語言切換後行數不變 */
 .install p { font-size: calc(var(--u) * 20 * var(--fit, 1)); }
@@ -47,11 +48,11 @@ button.install:active { transform: scale(.97); filter: brightness(.94); transiti
 .org { line-height: 1.3; }
 
 /* 區段分隔：有小標題（文字）隔開時不畫分隔線（保留間距）；減少文字模式小標題隱藏，改由分隔線區隔 */
-html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }
+html:not([data-text="none"]) hr.rule:has(+ .cap) { background: transparent; }
 
 /* 1×2 連結磚（設定、關於、參考資料、團練）：實際尺寸 寬 2 格＋1 間距、高 1 格；標題可換行，放不下由 fitText 縮字 */
 .link { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 16); overflow: hidden; box-sizing: border-box; justify-content: center; gap: calc(var(--u) * 2); cursor: pointer; }
-.link h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 28 * var(--fit, 1)); line-height: 1.2; }
+.link h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 24 * var(--fit, 1)); line-height: 1.2; white-space: nowrap; }
 .link p { font-size: calc(var(--u) * 18 * var(--fit, 1)); line-height: 1.25; color: var(--ink-dim); }
 
 /* 社群列：1×4，名稱靠左、連結圖示靠右 */

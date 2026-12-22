@@ -11,6 +11,7 @@
     var rest = i < 0 ? "" : v.slice(i + 1);
     var mk = function (stack) { return { stack: stack, sheet: null, q: s.q }; };
     if (v === "home") R.go(R.HOME, "pop"); // 回主頁一律用「向右滑出」的返回轉場
+    else if ((v === "refs" || v === "club") && s.sheet === "settings" && App.shell.isWide()) R.go({ stack: [{ type: v }], sheet: "settings", q: s.q }); // 多欄：新頁開在設定左邊，設定保持開啟
     else if (v === "info" || v === "exam" || v === "search" || v === "grips" || v === "refs" || v === "club") R.go(mk([{ type: v }]));
     else if (head === "tag") R.go(mk([{ type: "tag", id: rest }]));
     else if (head === "level") {
@@ -60,7 +61,9 @@
     // 關於／設定失焦即關閉：點在該欄以外的任何位置（有 data-go 的按鈕由 act 處理）
     var sh = R.state().sheet;
     var outside = sh && !(e.target.closest && e.target.closest('.pane[data-kind="' + sh + '"]'));
-    if (outside && (!t || t.hasAttribute("data-play"))) R.closeSettings();
+    var st = R.state();
+    var pinned = sh === "settings" && st.stack.length && (st.stack[0].type === "refs" || st.stack[0].type === "club") && App.shell.isWide(); // 從設定開啟的參考資料／社群頁：設定不因點別處而關閉
+    if (outside && !pinned && (!t || t.hasAttribute("data-play"))) R.closeSettings();
     if (!t) return;
     if (t.hasAttribute("data-install")) { e.preventDefault(); install(); return; }
     if (t.hasAttribute("data-play")) { e.preventDefault(); App.player.open(t.getAttribute("data-play")); return; }

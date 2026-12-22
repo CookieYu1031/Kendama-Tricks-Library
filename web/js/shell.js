@@ -360,7 +360,8 @@
     var last = L - 1;                                // 可見的最右欄
     // 關於加在最左、設定加在最右；放不下時暫時蓋住該側最外面的一欄
     if (s.sheet && last - first + 2 > cap) {
-      if (s.sheet === "about") first++; else last--;
+      var top = s.stack.length ? s.stack[0].type : "";
+      if (s.sheet === "about" || top === "refs" || top === "club") first++; else last--; // 從設定開啟的參考資料／社群頁要看得到，改蓋住最左欄
     }
     var bar = barHtml(s, wide);
     document.getElementById("app").setAttribute("data-cols", String(cap));
@@ -415,7 +416,7 @@
       var kv = b.getAttribute("data-set"), j = kv.indexOf(":"), k = kv.slice(0, j), v = kv.slice(j + 1), on;
       if (k === "lang") on = d.lang === v;
       else if (k === "mirror") on = !!d.mirror === (v === "true");
-      else if (k === "text") on = v === "less" ? d.text === "less" : d.text !== "less";
+      else if (k === "text") on = d.text === v || (v === "full" && d.text !== "less" && d.text !== "none");
       else return;
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });

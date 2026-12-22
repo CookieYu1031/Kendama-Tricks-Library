@@ -8,7 +8,7 @@
     if (raw && typeof raw === "object") {
       if (LANGS[raw.lang]) data.lang = raw.lang;
       if (typeof raw.mirror === "boolean") data.mirror = raw.mirror;
-      if (raw.text === "full" || raw.text === "less") data.text = raw.text;
+      if (raw.text === "full" || raw.text === "less" || raw.text === "none") data.text = raw.text;
     }
   } catch (e) {}
 
@@ -17,7 +17,7 @@
     set: function (key, value) {
       if (key === "lang" && LANGS[value]) data.lang = value;
       else if (key === "mirror") data.mirror = !!value;
-      else if (key === "text" && (value === "full" || value === "less")) data.text = value;
+      else if (key === "text" && (value === "full" || value === "less" || value === "none")) data.text = value;
       else return;
       try { localStorage.setItem(KEY, JSON.stringify({ lang: data.lang, mirror: data.mirror, text: data.text })); } catch (e) {}
       this.apply();
