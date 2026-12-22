@@ -10,7 +10,7 @@ window.App = { views: {} };
     ],
     // 台灣劍玉社群：每筆一列（1×4），links 的 type＝web｜ig，圖示靠右
     clubs: [
-      { name: "Kendama101", links: [{ type: "web", url: "https://kendama101.co/" }, { type: "ig", url: "https://www.instagram.com/kendama101.co/" }] },
+      { name: "Kendama101", links: [{ type: "web", url: "https://kendama101.co/" }, { type: "line", url: "https://line.me/ti/g2/b2RZrkfxTac2FwSvx4z3NAqaNkSeVNmHwOigww" }, { type: "ig", url: "https://www.instagram.com/kendama101.co/" }] },
       { name: "台中劍玉部", links: [{ type: "ig", url: "https://www.instagram.com/centralkendama/" }] },
       { name: "超朋友劍玉糖", links: [{ type: "ig", url: "https://www.instagram.com/superfriendskendy/" }] },
       { name: "南方劍客", links: [{ type: "web", url: "https://southkendama.com/" }, { type: "ig", url: "https://www.instagram.com/southkendama/" }] },

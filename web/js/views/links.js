@@ -25,7 +25,7 @@
   function club() {
     const all = App.config.clubs || [];
     const row = (c) => `<div class="panel row fixfit w-1x4"><h3>${esc(pick(c.name))}</h3><span class="icons">` +
-      (c.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.type)}">${l.type === "ig" ? App.icons.instagram : App.icons.link}</a>`).join("") + "</span></div>";
+      (c.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.type)}">${App.icons[{ ig: "instagram", line: "line" }[l.type] || "link"]}</a>`).join("") + "</span></div>";
     const html = all.length ? `<div class="widgets">${all.map(row).join("")}</div>` : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
     return { key: "club", title: App.i18n.tr("pageClub"), html };
   }

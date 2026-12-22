@@ -56,8 +56,8 @@ html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }
 
 /* 社群列：1×4，名稱靠左、連結圖示靠右 */
 .row { height: var(--cell); padding: calc(var(--u) * 10) calc(var(--u) * 24); overflow: hidden; box-sizing: border-box; flex-direction: row; align-items: center; justify-content: space-between; gap: calc(var(--u) * 12); }
-.row h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 32 * var(--fit, 1)); line-height: 1.2; min-width: 0; }
-.row .icons { display: flex; flex: none; gap: calc(var(--u) * 14); }
-.row .icons a { display: block; width: calc(var(--u) * 44); height: calc(var(--u) * 44); color: var(--ink-dim); transition: transform .45s var(--spring-snappy), opacity .45s var(--spring-snappy); }
+.row h3 { color: #fff; font-weight: 400; font-size: calc(var(--u) * 26 * var(--fit, 1)); line-height: 1.2; min-width: 0; }
+.row .icons { display: flex; flex: none; gap: calc(var(--u) * 14); align-items: center; }
+.row .icons a { display: block; width: calc(var(--u) * 40); height: calc(var(--u) * 40); color: var(--ink-dim); transition: transform .45s var(--spring-snappy), opacity .45s var(--spring-snappy); }
 .row .icons a:active { transform: scale(.88); opacity: .7; transition-duration: .08s; }
 .row .icons svg { width: 100%; height: 100%; display: block; }
