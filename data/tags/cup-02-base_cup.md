@@ -9,6 +9,7 @@ en: Base Cup
 - base-cup 中皿
 - candle-stick 蠟燭
 - penguin-catch 企鵝
+- moshikame 皿上來回
 
 ## 持球
 - lighthouse 燈台

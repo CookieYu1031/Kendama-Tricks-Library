@@ -9,6 +9,7 @@ en: B&S Cup
 - big-cup 大皿
 - small-cup 小皿
 - turntable 茶壺
+- moshikame 皿上來回
 
 ## 持球
 - vacuum 吸玉
