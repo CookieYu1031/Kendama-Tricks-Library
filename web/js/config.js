@@ -2,19 +2,20 @@
 window.App = { views: {} };
 (function () {
   App.config = {
-    // 參考資料頁：title／sub 為 [中, 日, 英]；en 為英文介面專用網址（沒有就用 url）
+    // 參考資料頁：title 為 [中, 日, 英] 或單一字串
     refs: [
-      { title: ["JKA 官方網站", "JKA 公式サイト", "JKA Official Site"], url: "https://kendama.or.jp/", en: "https://kendama.or.jp/english/" },
-      { title: ["JKA SLC 規定", "JKA SLC 規定", "JKA SLC Rules"], url: "https://kendama.or.jp/kiteitou/slckitei/", en: "https://kendama.or.jp/english/learn/skill-level-challenge/" },
-      { title: ["GLOKEN 官方網站", "GLOKEN 公式サイト", "GLOKEN Official Site"], url: "https://kendamakentei.com/", en: "https://kendamakentei.com/en/" },
-      { title: "Davidrusca.com", sub: "Trick Notation (v1.2)", url: "https://www.davidrusca.com/static/pdf/KendamaTrickNotation1.2.pdf" }
+      { title: "JKA", url: "https://kendama.or.jp/" },
+      { title: "GLOKEN", url: "https://kendamakentei.com/" },
+      { title: "Davidrusca", url: "https://www.davidrusca.com/" }
     ],
-    // 臺灣劍玉團練：region＝north|central|south|east|island；name、sub 為 [中, 日, 英] 或單一字串；url 為報名／社群連結
-    clubs: [],
-    // 關於頁底部的品牌推廣
-    brands: [
-      { name: "Kendama101", url: "https://kendama101.co/" },
-      { name: "南方劍客", url: "https://southkendama.com/" }
-    ],    author: { handle: "@Cookie_Yu_1031", url: "https://www.instagram.com/cookie_yu_1031/", avatar: "assets/avatar.jpg" }
+    // 台灣劍玉社群：每筆一列（1×4），links 的 type＝web｜ig，圖示靠右
+    clubs: [
+      { name: "Kendama101", links: [{ type: "web", url: "https://kendama101.co/" }, { type: "ig", url: "https://www.instagram.com/kendama101.co/" }] },
+      { name: "台中劍玉部", links: [{ type: "ig", url: "https://www.instagram.com/centralkendama/" }] },
+      { name: "超朋友劍玉糖", links: [{ type: "ig", url: "https://www.instagram.com/superfriendskendy/" }] },
+      { name: "南方劍客", links: [{ type: "web", url: "https://southkendama.com/" }, { type: "ig", url: "https://www.instagram.com/southkendama/" }] },
+      { name: "臺灣劍玉公開賽TKO", links: [{ type: "web", url: "https://taiwankendamaopen.southkendama.com/" }, { type: "ig", url: "https://www.instagram.com/twkendamaopen/" }] }
+    ],
+    author: { handle: "@Cookie_Yu_1031", url: "https://www.instagram.com/cookie_yu_1031/", avatar: "assets/avatar.jpg" }
   };
 })();

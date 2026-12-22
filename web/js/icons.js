@@ -12,6 +12,8 @@
     gear: svg('<path fill="currentColor" fill-rule="evenodd" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4L9.6 5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5zM12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/>'),
     close: svg('<path ' + S + ' stroke-width="2.4" d="M6 6l12 12M18 6 6 18"/>'),
     plus: svg('<rect ' + S + ' stroke-width="1.8" x="3" y="3" width="18" height="18" rx="4.5"/><path ' + S + ' stroke-width="1.8" d="M12 7.5v9M7.5 12h9"/>'),
+    link: svg('<path ' + S + ' stroke-width="2" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path ' + S + ' stroke-width="2" d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+    instagram: svg('<rect ' + S + ' stroke-width="2" x="3.5" y="3.5" width="17" height="17" rx="5"/><circle ' + S + ' stroke-width="2" cx="12" cy="12" r="4"/><circle fill="currentColor" cx="17.2" cy="6.8" r="1.2"/>'),
     arrow: svg('<path ' + S + ' stroke-width="2.2" d="M7 17 17 7M8.5 7H17v8.5"/>'),
     person: svg('<circle fill="currentColor" cx="12" cy="8" r="4.2"/><path fill="currentColor" d="M3.8 21.2c0-4.6 3.6-7.4 8.2-7.4s8.2 2.8 8.2 7.4a.8.8 0 0 1-.8.8H4.6a.8.8 0 0 1-.8-.8z"/>'),
     flip: svg('<path ' + S + ' stroke-width="1.8" stroke-dasharray="2.4 2.4" d="M12 3v18"/><path ' + S + ' stroke-width="1.8" d="M9 7 3.5 17H9z"/><path fill="currentColor" d="M15 7l5.5 10H15z"/>'),

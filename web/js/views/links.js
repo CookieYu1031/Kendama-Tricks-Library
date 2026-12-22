@@ -21,17 +21,12 @@
     return { key: "refs", title: App.i18n.tr("pageRefs"), html };
   }
 
-  // 團練：依地區分段，只顯示有資料的地區；資料寫在 config.js 的 clubs（region、name、sub、url）
-  const REGIONS = [["north", "regNorth"], ["central", "regCentral"], ["south", "regSouth"], ["east", "regEast"], ["island", "regIsland"]];
+  // 社群：每筆一列 1×4，名稱靠左、連結圖示靠右（可多個）；資料寫在 config.js 的 clubs
   function club() {
     const all = App.config.clubs || [];
-    const body = REGIONS.map(([id, key]) => {
-      const list = all.filter((c) => c.region === id);
-      if (!list.length) return "";
-      return `<h4 class="cap desc">${esc(App.i18n.tr(key))}</h4><div class="widgets">` +
-        list.map((c) => tile({ title: pick(c.name), sub: pick(c.sub), href: c.url })).join("") + "</div>";
-    }).filter(Boolean).join('<hr class="rule">');
-    const html = body || `<p class="empty">${esc(App.i18n.tr("clubEmpty"))}</p>`;
+    const row = (c) => `<div class="panel row fixfit w-1x4"><h3>${esc(pick(c.name))}</h3><span class="icons">` +
+      (c.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.type)}">${l.type === "ig" ? App.icons.instagram : App.icons.link}</a>`).join("") + "</span></div>";
+    const html = all.length ? `<div class="widgets">${all.map(row).join("")}</div>` : `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`;
     return { key: "club", title: App.i18n.tr("pageClub"), html };
   }
 

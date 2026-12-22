@@ -8,13 +8,7 @@
     pageGrips: ["握持手勢", "持ち方", "Grips"],
     lblDesc: ["描述", "説明", "Description"],
     pageRefs: ["參考資料", "参考資料", "References"],
-    pageClub: ["臺灣劍玉團練", "台湾けん玉の練習会", "Taiwan Kendama Meetups"],
-    clubEmpty: ["團練資訊整理中", "練習会の情報を準備中です", "Meetup info coming soon"],
-    regNorth: ["北部", "北部", "North"],
-    regCentral: ["中部", "中部", "Central"],
-    regSouth: ["南部", "南部", "South"],
-    regEast: ["東部", "東部", "East"],
-    regIsland: ["外島", "離島", "Islands"],
+    pageClub: ["台灣劍玉社群", "台湾けん玉コミュニティ", "Taiwan Kendama Community"],
     secGripKen: ["持劍手勢", "けん持ち", "Ken grips"],
     secGripTama: ["持球手勢", "玉持ち", "Tama grips"],
     secGripString: ["持線手勢", "糸持ち", "String grips"],
@@ -66,7 +60,6 @@
     lblText: ["描述文字", "説明文", "Descriptions"],
     textFull: ["預設", "標準", "Default"],
     textLess: ["減少文字", "文字を減らす", "Less text"],
-    lblBrand: ["品牌推廣", "ブランド紹介", "Featured brands"],
     pLock: ["請將裝置轉為直向", "縦向きでご利用ください", "Please rotate to portrait"]
   };
   var IDX = { zh: 0, ja: 1, en: 2 };
