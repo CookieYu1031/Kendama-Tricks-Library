@@ -53,3 +53,6 @@ button.install:active { transform: scale(.97); filter: brightness(.94); transiti
 /* 可點的單位／SLC 大字格 */
 a.org { color: inherit; cursor: pointer; text-decoration: none; transition: transform .45s var(--spring-snappy), filter .45s var(--spring-snappy); }
 a.org:active { transform: scale(.97); filter: brightness(.94); transition-duration: .08s; }
+
+/* 區段分隔：有小標題（文字）隔開時不畫分隔線（保留間距）；減少文字模式小標題隱藏，改由分隔線區隔 */
+html:not([data-text="less"]) hr.rule:has(+ .cap) { background: transparent; }

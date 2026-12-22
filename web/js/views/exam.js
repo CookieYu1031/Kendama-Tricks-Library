@@ -48,7 +48,7 @@
   // 區段（3rd／2nd／1st 等）的名稱是格子上方靠左的小標題，不佔格子；showLabel=false 時不顯示（選單型級別的子頁，標題列已寫了名稱）
   function slotsHtml(sec, showLabel) {
     const lb = showLabel && sec.label ? App.i18n.examName(sec.label) : "";
-    return (lb ? `<h4 class="cap">${esc(lb)}</h4>` : "") + `<div class="widgets">${(sec.slots || []).map(slot).join("")}</div>`;
+    return (lb ? `<h4 class="cap desc">${esc(lb)}</h4>` : "") + `<div class="widgets">${(sec.slots || []).map(slot).join("")}</div>`;
   }
 
   function level(o, l) {

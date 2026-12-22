@@ -18,7 +18,7 @@
     const body = SECS.map(([hold, key]) => {
       const list = ids.filter((id) => all[id].hold === hold);
       if (!list.length) return "";
-      return `<h4 class="cap">${esc(App.i18n.tr(key))}</h4><div class="widgets">` +
+      return `<h4 class="cap desc">${esc(App.i18n.tr(key))}</h4><div class="widgets">` +
         list.map((id) => `<a class="lv w-1x1 press" data-go="grip:${esc(id)}">${esc(tileName(all[id]))}</a>`).join("") + "</div>";
     }).filter(Boolean).join('<hr class="rule">'); // 分段方式與清單頁相同
     const ref = `<a href="${esc(REF)}" target="_blank" rel="noopener noreferrer" class="panel collab w-1x4">` +
