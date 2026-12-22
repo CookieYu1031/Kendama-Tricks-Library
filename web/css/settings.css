@@ -38,18 +38,7 @@
   transition: font-weight .2s ease, transform .45s var(--spring-snappy);
 }
 .seg button:active { transform: scale(.96); transition-duration: .08s; }
-.seg button + button::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 25%;
-  height: 50%;
-  width: 1px;
-  background: rgba(255, 255, 255, .6);
-}
 .seg button[aria-pressed="true"] { font-weight: 700; }
-.seg button[aria-pressed="true"]::before,
-.seg button[aria-pressed="true"] + button::before { display: none; }
 
 .panel {
   position: relative;

@@ -259,6 +259,7 @@
     var sig = view ? [view.key, prefs.lang, mode].join("|") : "";
     if (sig === p.sig) return;
     var same = view && p.key === view.key; // 只是換語言／縮放：保留捲動位置
+    var prevSig = p.sig;
     stash(p);
     p.sig = sig;
     if (!view) {
@@ -276,7 +277,19 @@
       p.want = hit.top; // 此時欄位還是 display:none，設 scrollTop 無效；等 show() 加上 data-active 後再還原
       return;
     }
+    var oldSegs = [], prev = same && p.cache.get(prevSig); // 舊頁面剛被收進快取
+    if (prev) {
+      oldSegs = Array.prototype.slice.call(prev.frag.querySelectorAll(".seg"));
+      if (oldSegs.length) p.cache.delete(prevSig); // 分段控制被拿去重用，舊快取不完整，丟掉（回來時重建）
+    }
     p.page.innerHTML = headHtml(p, view, mode) + '<main class="body' + (view.cls ? " " + view.cls : "") + '"><div class="col">' + view.html + "</div></main>";
+    // 設定頁換語言：分段控制的節點保留下來（只更新文字），滑塊動畫才不會被重繪打斷、重頭來過
+    Array.prototype.forEach.call(p.page.querySelectorAll(".seg"), function (seg, i) {
+      var old = oldSegs[i];
+      if (!old || old.children.length !== seg.children.length) return;
+      Array.prototype.forEach.call(seg.children, function (b, j) { old.children[j].textContent = b.textContent; });
+      seg.parentNode.replaceChild(old, seg);
+    });
     if (!quiet) p.page.querySelector(".col").classList.add("enter"); // 進場動畫只掛在新內容上
     enhance(p.page);
     var saved = scrolls[p.id + "|" + view.key];
