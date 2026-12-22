@@ -57,7 +57,7 @@ def get(lines, key):
     for line in lines:
         k, sep, v = line.partition(":")
         if sep and k.strip() == key:
-            return v.strip() if key == "note" else COMMENT_RE.sub("", v).strip()
+            return v.strip() if key.startswith("note_") else COMMENT_RE.sub("", v).strip()
     return ""
 
 
@@ -76,7 +76,7 @@ def put(lines, key, value):
 
 def strip_comments(lines):
     """填寫說明只留在 _template.md，一般資料檔不需要。"""
-    return [line if line.startswith("note:") else COMMENT_RE.sub("", line) for line in lines]
+    return [line if line.startswith("note_") else COMMENT_RE.sub("", line) for line in lines]
 
 
 def split_list(value):

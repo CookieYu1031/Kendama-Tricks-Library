@@ -25,7 +25,10 @@
     const tags = (t.tags || []).filter(Boolean);
     const tagHtml = tags.length
       ? `<div class="tags">${tags.map((g) => `<span class="tag">#${esc(String(g).replace(/^#/, ""))}</span>`).join("")}</div>` : "";
-    const noteHtml = t.note ? `<p class="note-text">${esc(t.note)}</p>` : "";
+    const nt = t.note || {};
+    const noteOrder = { zh: ["tw", "en"], ja: ["jp", "en", "tw"], en: ["en", "tw", "jp"] }[App.prefs.data.lang] || ["tw"]; // 備註跟名稱一樣：缺該語言時退而求其次
+    const noteText = pick(...noteOrder.map((k) => nt[k]));
+    const noteHtml = noteText !== "—" ? `<p class="note-text">${esc(noteText)}</p>` : "";
     const meta = tagHtml || noteHtml ? `<div class="meta w-1x4">${tagHtml}${noteHtml}</div>` : "";
 
     const ext = (t.ext || []).filter((e) => window.KTAP.tricks[e]);

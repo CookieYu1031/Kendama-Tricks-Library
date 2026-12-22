@@ -9,7 +9,9 @@ alias:
 category: 大小皿
 hold: ken
 tags:
-note:
+note_tw:
+note_jp:
+note_en:
 video1:
 video2:
 video3:
