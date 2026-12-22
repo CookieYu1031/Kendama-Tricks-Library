@@ -1,7 +1,7 @@
 ---
 id: tornado-grip
 tw: 龍捲風手勢
-jp: トルネードグリップ
+jp: たつまき持ち
 en: Tornado Grip
 hold: string
 order: 4
