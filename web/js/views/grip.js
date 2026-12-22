@@ -21,9 +21,9 @@
       return `<h4 class="cap">${esc(App.i18n.tr(key))}</h4><div class="widgets">` +
         list.map((id) => `<a class="lv w-1x1 press" data-go="grip:${esc(id)}">${esc(tileName(all[id]))}</a>`).join("") + "</div>";
     }).join("");
-    const ref = `<a class="refcard press" href="${esc(REF)}" target="_blank" rel="noopener noreferrer">` +
+    const ref = `<a class="refcard w-1x4 press" href="${esc(REF)}" target="_blank" rel="noopener noreferrer">` +
       `<span><small>${esc(App.i18n.tr("gripRef"))}</small><strong>Davidrusca.com</strong></span>${App.icons.arrow}</a>`;
-    const html = (body || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`) + `<div class="bottom">${ref}</div>`;
+    const html = (body || `<p class="empty">${esc(App.i18n.tr("empty"))}</p>`) + `<div class="bottom"><div class="widgets">${ref}</div></div>`;
     return { key: "grips", title: App.i18n.tr("pageGrips"), html, cls: "grips" };
   }
 
