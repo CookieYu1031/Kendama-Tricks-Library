@@ -1,7 +1,7 @@
 ---
 id: hanging-grip
 tw: 提線手勢
-jp: ハンギンググリップ
+jp: つるし持ち
 en: Hanging Grip
 hold: string
 order: 1

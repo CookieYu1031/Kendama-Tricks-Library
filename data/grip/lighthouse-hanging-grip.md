@@ -1,7 +1,7 @@
 ---
 id: lighthouse-hanging-grip
 tw: 燈台提線手勢
-jp: ライトハウスハンギンググリップ
+jp: 灯台つるし持ち
 en: Lighthouse Hanging Grip
 hold: string
 order: 3

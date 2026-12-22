@@ -1,7 +1,7 @@
 ---
 id: sara-grip
 tw: 持皿手勢
-jp: サラグリップ
+jp: 皿持ち
 en: Sara Grip
 hold: ken
 order: 2

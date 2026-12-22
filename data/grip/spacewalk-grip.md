@@ -1,7 +1,7 @@
 ---
 id: spacewalk-grip
 tw: 劍尾手勢
-jp: スペースウォークグリップ
+jp: 宇宙遊泳持ち
 en: Spacewalk Grip
 hold: ken
 order: 7

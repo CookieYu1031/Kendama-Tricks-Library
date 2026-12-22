@@ -1,7 +1,7 @@
 ---
 id: ken-grip
 tw: 持劍手勢
-jp: ケングリップ
+jp: けん持ち
 en: Ken Grip
 hold: ken
 order: 1

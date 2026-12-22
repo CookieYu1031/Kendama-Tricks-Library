@@ -1,7 +1,7 @@
 ---
 id: downspike-grip
 tw: 殺手勢
-jp: ダウンスパイクグリップ
+jp: ダウンスパイク持ち
 en: Downspike Grip
 hold: ken
 order: 5

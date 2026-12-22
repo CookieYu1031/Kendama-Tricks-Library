@@ -1,7 +1,7 @@
 ---
 id: gunslinger-grip
 tw: 轉劍手勢
-jp: ガンスリンガーグリップ
+jp: 風車持ち
 en: Gunslinger Grip
 hold: ken
 order: 6

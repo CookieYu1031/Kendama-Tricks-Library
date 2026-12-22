@@ -1,7 +1,7 @@
 ---
 id: swivel-ken-grip
 tw: 扣皿手勢
-jp: スイベルケングリップ
+jp: スイベル持ち
 en: Swivel Ken Grip
 hold: ken
 order: 8

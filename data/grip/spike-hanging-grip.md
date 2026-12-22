@@ -1,7 +1,7 @@
 ---
 id: spike-hanging-grip
 tw: 收劍提線手勢
-jp: スパイクハンギンググリップ
+jp: けんつるし持ち
 en: Spike Hanging Grip
 hold: string
 order: 2

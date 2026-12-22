@@ -1,7 +1,7 @@
 ---
 id: candle-grip
 tw: 蠟燭手勢
-jp: キャンドルグリップ
+jp: ろうそく持ち
 en: Candle Grip
 hold: ken
 order: 3

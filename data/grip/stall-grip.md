@@ -1,7 +1,7 @@
 ---
 id: stall-grip
 tw: 極意手勢
-jp: ストールグリップ
+jp: 極意持ち
 en: Stall Grip
 hold: ken
 order: 4
