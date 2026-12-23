@@ -106,7 +106,7 @@
       '<button class="tab icon' + d(st.exam) + '" data-go="exam" aria-label="' + App.util.esc(tr("barExam")) + '">' + I.exam + "</button>" +
       '<button class="tab icon' + d(st.search) + '" data-go="search" aria-label="' + App.util.esc(tr("aSearch")) + '">' + I.search + "</button>" +
       "</div>";
-    h += '<button class="round press' + d(st.gear) + '" data-go="settings" aria-label="' + App.util.esc(tr("aSettings")) + '">' + I.gear + "</button>";
+    h += '<button class="round press' + d(st.gear) + '" data-go="settings"' + (wide && st.gear ? " disabled" : "") + ' aria-label="' + App.util.esc(tr("aSettings")) + '">' + I.gear + "</button>";
     return h + "</nav>";
   }
 
@@ -352,7 +352,7 @@
     var over = last - first + 1 + (s.sheet ? 1 : 0) + (s.keep ? 1 : 0) - cap;
     if (s.sheet && over > 0) {
       var top = s.stack.length ? s.stack[0].type : "";
-      if (top === "refs" || top === "club") first = Math.min(last, first + over); // 從設定開啟的參考資料／社群頁要看得到，改蓋住最左欄
+      if (wide && (top === "refs" || top === "club")) first = Math.min(last, first + over); // 從設定開啟的參考資料／社群頁要看得到，改蓋住最左欄
       else if (s.sheet === "about") first++; else last--;
     }
     var bar = barHtml(s, wide);
