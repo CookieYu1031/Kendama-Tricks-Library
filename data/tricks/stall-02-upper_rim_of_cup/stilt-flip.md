@@ -7,7 +7,7 @@ cn:
 hk:
 alias:
 category:
-hold: ken
+hold: tama
 tags:
 note_tw:
 note_jp:
