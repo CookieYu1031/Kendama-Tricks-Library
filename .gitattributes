@@ -1,0 +1,6 @@
+# 文字檔一律 LF（避免 Windows／OneDrive 改成 CRLF）
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary

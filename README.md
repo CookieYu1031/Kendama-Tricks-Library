@@ -9,7 +9,7 @@ pip install pillow pykakasi      # pykakasi 只有新增「只有日文名」的
 python scripts/sync.py           # 整理 data/ 並自動建置網站資料
 node scripts/check.mjs "#" 460 975 1 '[{"shot":"home"}]'   # 無頭 Chrome 截圖驗證（輸出到 .shots/）
 ```
-第一次 clone 後執行 `git config core.hooksPath .githooks`（啟用提交時自動整理進度）。
+第一次 clone 後執行 `git config core.hooksPath .githooks`（啟用提交時自動整理進度）。`.gitattributes` 強制文字檔一律 LF。
 直接開 `web/index.html` 也能看（開發版）；推到 `main` 會自動發佈到 GitHub Pages。
 
 ## 文件
