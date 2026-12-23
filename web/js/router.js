@@ -123,9 +123,36 @@
     });
   }
 
+  // 單欄時畫面上實際看到的那一頁（設定／關於優先，否則最右一欄，沒有就是主頁）
+  function visible(s) {
+    if (s.sheet) return "sheet:" + s.sheet;
+    return s.stack.length ? encEntry(s.stack[s.stack.length - 1]) : "home";
+  }
+
+  // 單欄：要開的頁面已在站內歷史裡 → 退回那一筆，中間的頁面一併關閉（避免設定→社群→設定→社群 返回時兩頁來回）
+  function rewind(next) {
+    var sh = window.App.shell;
+    if (!(sh && sh.isWide) || sh.isWide()) return false;
+    var key = visible(next);
+    for (var d = depth - 1; d >= 0; d--) {
+      if (hist[d] == null || visible(state(hist[d])) !== key) continue;
+      if (state(hist[d]).sheet) { // 退到設定／關於：關閉時要能 history.back() 回到開設定前那一頁
+        var k = d;
+        while (k > 0 && hist[k - 1] != null && state(hist[k - 1]).sheet) k--;
+        sheetDepth = k;
+      }
+      if (next.q !== state(hist[d]).q) pendingQ = next.q;
+      direction = "pop";
+      history.go(d - depth);
+      return true;
+    }
+    return false;
+  }
+
   function go(next, dir) {
     var target = enc(next);
     if (strip(target) === strip(location.hash)) return;
+    if (rewind(next)) return;
     var cur = state();
     if (dir) direction = dir;
     else if (sameStack(cur, next)) direction = cur.sheet === next.sheet ? null : (next.sheet ? "push" : "pop"); // 關於／設定與一般頁面相同
@@ -167,19 +194,26 @@
     var s = state();
     s.q = q;
     history.replaceState({ depth: depth }, "", enc(s));
-    lastHash = location.hash;
+    hist[depth] = location.hash;
   }
 
   try { history.scrollRestoration = "manual"; } catch (e) {}
   history.replaceState({ depth: 0 }, "");
-  // 每一層歷史是從哪個 hash 來的：跟手返回手勢要預覽「真正會回到的那一頁」（例如設定→社群，返回是設定，不是主頁）
-  var lastHash = location.hash, from = {};
+  // 記住每一層歷史的 hash：跟手返回手勢要預覽「真正會回到的那一頁」（例如設定→社群，返回是設定，不是主頁）
+  // hist[d]：第 d 層歷史的 hash（重新整理後會遺失，只影響返回預覽與單欄去重）
+  var hist = [location.hash], pendingQ = null;
   window.addEventListener("popstate", function (e) {
     if (e.state) depth = e.state.depth;
-    else { history.replaceState({ depth: ++depth }, ""); from[depth] = lastHash; }
-    lastHash = location.hash;
+    else { history.replaceState({ depth: ++depth }, ""); hist.length = depth; }
+    if (pendingQ != null) { // 去重退回的那一頁帶著舊的搜尋字，換成目前的
+      var s = state();
+      s.q = pendingQ;
+      pendingQ = null;
+      history.replaceState({ depth: depth }, "", enc(s));
+    }
+    hist[depth] = location.hash;
   });
-  function previous() { return depth > 0 && from[depth] != null ? state(from[depth]) : null; }
+  function previous() { return depth > 0 && hist[depth - 1] != null ? state(hist[depth - 1]) : null; }
 
   window.App.router = {
     HOME: HOME,
