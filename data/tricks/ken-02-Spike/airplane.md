@@ -6,7 +6,7 @@ en: Airplane
 cn:
 hk:
 alias:
-category: 劍頂
+category: 劍頭
 hold: tama
 tags:
 note_tw:

@@ -1,7 +1,7 @@
 ---
 id: bird-flip
 tw: 鶯上鶯
-jp: 
+jp: うぐいすとんぼ返り
 en: Bird flip
 cn:
 hk:

@@ -6,7 +6,7 @@ en: Small Wing
 cn:
 hk:
 alias:
-category: 極意
+category: 
 hold: ken
 tags:
 note_tw:

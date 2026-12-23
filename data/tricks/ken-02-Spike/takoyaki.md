@@ -6,7 +6,7 @@ en: Takoyaki
 cn:
 hk:
 alias:
-category: 劍頂
+category: 劍頭
 hold: ken
 tags:
 note_tw:

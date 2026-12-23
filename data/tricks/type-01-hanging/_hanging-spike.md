@@ -6,7 +6,7 @@ en: Hanging Spike
 cn:
 hk:
 alias:
-category: 劍頂; 提線
+category: 劍頭; 提線
 hold: string
 tags:
 note_tw:

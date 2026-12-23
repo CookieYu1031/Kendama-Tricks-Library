@@ -1,7 +1,7 @@
 ---
 id: swing-bird
 tw: 飛行鶯
-jp: 
+jp: ふりうぐいす
 en: Swing Bird
 cn:
 hk:
